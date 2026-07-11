@@ -1,6 +1,5 @@
 # server/ai_service.py
 import json
-import os
 import re
 from openai import OpenAI
 from config import Config
@@ -61,11 +60,13 @@ FOLLOW UP:
 If the context does not contain the answer, say: "I don't have specific information about that in my knowledge base. You can reach Justin directly at StutlerJustin@gmail.com."
 """
 
+
 def extract_json(text):
-    match = re.search(r'\[.*\]', text, re.DOTALL)
+    match = re.search(r"\[.*\]", text, re.DOTALL)
     if match:
         return match.group(0)
     return text
+
 
 def select_context(user_query, history_last_4):
     """Select relevant vault page IDs for the given query.
@@ -77,7 +78,15 @@ def select_context(user_query, history_last_4):
 
     # Quick short-circuit for trivial greetings (exact match or standalone words only)
     query_lower = user_query.lower().strip()
-    greeting_only = query_lower in ("hello", "hi", "hey", "thanks", "thank you", "bye", "goodbye")
+    greeting_only = query_lower in (
+        "hello",
+        "hi",
+        "hey",
+        "thanks",
+        "thank you",
+        "bye",
+        "goodbye",
+    )
     if greeting_only:
         return []
 
@@ -96,8 +105,7 @@ User Query: "{user_query}"
 
     try:
         response = client.chat.completions.create(
-            model=MODEL_NAME,
-            messages=[{"role": "user", "content": prompt}]
+            model=MODEL_NAME, messages=[{"role": "user", "content": prompt}]
         )
         # free-tier models occasionally return content=None; coalesce so we
         # fall back cleanly instead of crashing on .strip()
@@ -111,6 +119,7 @@ User Query: "{user_query}"
     except Exception as e:
         print(f"Context selection error: {e}")
         return ["tell-me-about"]
+
 
 def generate_answer(user_query, history, page_ids):
     """Generate an answer using selected vault pages as context."""
@@ -136,20 +145,20 @@ def generate_answer(user_query, history, page_ids):
             f"---END CONTEXT---"
         )
 
-    final_prompt = f"{context_text}\n\nUser's current query: \"{user_query}\""
+    final_prompt = f'{context_text}\n\nUser\'s current query: "{user_query}"'
 
     # 2. Convert history to SDK format
     messages = [{"role": "system", "content": ANSWER_SYSTEM_INSTRUCTION}]
-    
+
     if history:
         for turn in history:
-            role = 'user' if turn.get('role') == 'user' else 'assistant'
+            role = "user" if turn.get("role") == "user" else "assistant"
             text_content = ""
-            if 'parts' in turn and len(turn['parts']) > 0:
-                text_content = turn['parts'][0].get('text', "")
+            if "parts" in turn and len(turn["parts"]) > 0:
+                text_content = turn["parts"][0].get("text", "")
             if text_content:
                 messages.append({"role": role, "content": text_content})
-                
+
     messages.append({"role": "user", "content": final_prompt})
 
     # 3. Generate — free-tier routing intermittently returns content=None on a
@@ -158,13 +167,14 @@ def generate_answer(user_query, history, page_ids):
     for attempt in range(3):
         try:
             response = client.chat.completions.create(
-                model=MODEL_NAME,
-                messages=messages
+                model=MODEL_NAME, messages=messages
             )
             content = (response.choices[0].message.content or "").strip()
             if content:
                 return content
-            print(f"Generation returned empty content (attempt {attempt + 1}/3); retrying")
+            print(
+                f"Generation returned empty content (attempt {attempt + 1}/3); retrying"
+            )
         except Exception as e:
             print(f"Generation error details (attempt {attempt + 1}/3): {e}")
 

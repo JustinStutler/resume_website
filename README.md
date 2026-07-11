@@ -16,7 +16,7 @@ I wanted a portfolio that was more engaging than my previous one, and I also wan
 
 ## Preview
 
-![Portfolio AI Assistant](readme_image.png)
+![Portfolio AI Assistant](docs/readme_image.png)
 
 ## Features
 
