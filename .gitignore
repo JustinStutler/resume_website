@@ -53,6 +53,7 @@ build/
 tips.txt
 next_changes.txt
 run.bat
+_.txt
 
 # --- Claude Code / Agent Tooling ---
 .claude/
