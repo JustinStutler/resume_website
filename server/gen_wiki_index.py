@@ -8,16 +8,17 @@ Page bodies are NOT included -- they are fetched live from the .md files on clic
 Reuses vault_loader's frontmatter parser. Wiki pages only (sources stay private).
 Run after any wiki content change:  python server/gen_wiki_index.py
 """
+
 import os
 import json
 
 import vault_loader
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
-WIKI_ROOT = os.path.abspath(os.path.join(_HERE, '..', 'client', 'vault', 'wiki'))
-CLIENT_ROOT = os.path.abspath(os.path.join(_HERE, '..', 'client'))
-OUT_PATH = os.path.join(_HERE, '..', 'client', 'vault', 'wiki-index.json')
-HOME_ID = 'justin-stutler'
+WIKI_ROOT = os.path.abspath(os.path.join(_HERE, "..", "client", "vault", "wiki"))
+CLIENT_ROOT = os.path.abspath(os.path.join(_HERE, "..", "client"))
+OUT_PATH = os.path.join(_HERE, "..", "client", "vault", "wiki-index.json")
+HOME_ID = "justin-stutler"
 
 
 def build_manifest():
@@ -26,34 +27,34 @@ def build_manifest():
     entries = {}
     for pid, page in pages.items():
         # web path relative to the client/ root (the deployed web root)
-        rel = os.path.relpath(page['file_path'], CLIENT_ROOT).replace(os.sep, '/')
+        rel = os.path.relpath(page["file_path"], CLIENT_ROOT).replace(os.sep, "/")
         entries[pid] = {
-            'id': pid,
-            'path': rel,
-            'title': page['title'],
-            'summary': page['summary'],
-            'hook': page.get('hook', ''),
-            'tags': page['tags'],
-            'parent': page['parent'],
-            'related': page['related'],
+            "id": pid,
+            "path": rel,
+            "title": page["title"],
+            "summary": page["summary"],
+            "hook": page.get("hook", ""),
+            "tags": page["tags"],
+            "parent": page["parent"],
+            "related": page["related"],
         }
     return {
-        'home': HOME_ID,
-        'generated_from': 'client/vault/wiki',
-        'count': len(entries),
-        'pages': entries,
+        "home": HOME_ID,
+        "generated_from": "client/vault/wiki",
+        "count": len(entries),
+        "pages": entries,
     }
 
 
 def main():
     manifest = build_manifest()
-    with open(OUT_PATH, 'w', encoding='utf-8') as f:
+    with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(manifest, f, indent=2, ensure_ascii=False)
-        f.write('\n')
+        f.write("\n")
     print(f"Wrote {os.path.abspath(OUT_PATH)} ({manifest['count']} wiki pages)")
-    if HOME_ID not in manifest['pages']:
+    if HOME_ID not in manifest["pages"]:
         print(f"WARNING: home id '{HOME_ID}' not found among wiki pages")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()
