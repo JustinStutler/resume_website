@@ -6,8 +6,8 @@ import re
 # truth for the wiki UI); the raw sources stay private at the repo root and are
 # loaded for the AI pipeline only.
 _HERE = os.path.dirname(__file__)
-WIKI_PATH = os.path.join(_HERE, '..', 'client', 'vault', 'wiki')
-SOURCES_PATH = os.path.join(_HERE, '..', 'Portfolio_Website_Vault', 'sources')
+WIKI_PATH = os.path.join(_HERE, "..", "client", "vault", "wiki")
+SOURCES_PATH = os.path.join(_HERE, "..", "Portfolio_Website_Vault", "sources")
 VAULT_PATHS = [WIKI_PATH, SOURCES_PATH]
 # back-compat alias used by tooling; points at the public wiki root
 VAULT_PATH = WIKI_PATH
@@ -30,25 +30,25 @@ def parse_frontmatter(content):
     Returns ({}, content) if no frontmatter block found.
     Only single-line values are supported (scalars and `[a, b]` lists).
     """
-    match = re.match(r'^---\s*\n(.*?)\n---\s*\n', content, re.DOTALL)
+    match = re.match(r"^---\s*\n(.*?)\n---\s*\n", content, re.DOTALL)
     if not match:
         return {}, content
 
     raw_fm = match.group(1)
-    body = content[match.end():]
+    body = content[match.end() :]
     metadata = {}
 
-    for line in raw_fm.strip().split('\n'):
-        colon_idx = line.find(':')
+    for line in raw_fm.strip().split("\n"):
+        colon_idx = line.find(":")
         if colon_idx == -1:
             continue
 
         key = line[:colon_idx].strip()
-        value = line[colon_idx + 1:].strip()
+        value = line[colon_idx + 1 :].strip()
 
         # Parse list values: [tag1, tag2, tag3]
-        if value.startswith('[') and value.endswith(']'):
-            items = value[1:-1].split(',')
+        if value.startswith("[") and value.endswith("]"):
+            items = value[1:-1].split(",")
             metadata[key] = [item.strip() for item in items if item.strip()]
         else:
             metadata[key] = _strip_quotes(value)
@@ -81,12 +81,12 @@ def load_vault(vault_path):
 
     for dirpath, _dirnames, filenames in os.walk(resolved_path):
         for filename in filenames:
-            if not filename.endswith('.md'):
+            if not filename.endswith(".md"):
                 continue
 
             file_path = os.path.join(dirpath, filename)
             try:
-                with open(file_path, 'r', encoding='utf-8') as f:
+                with open(file_path, "r", encoding="utf-8") as f:
                     raw = f.read()
             except (IOError, OSError) as e:
                 print(f"WARNING: Could not read {file_path}: {e}")
@@ -94,29 +94,31 @@ def load_vault(vault_path):
 
             metadata, body = parse_frontmatter(raw)
 
-            if not metadata.get('id'):
+            if not metadata.get("id"):
                 continue
-            if metadata.get('type') == 'meta' or metadata.get('scope') == 'meta':
+            if metadata.get("type") == "meta" or metadata.get("scope") == "meta":
                 continue
 
-            page_id = metadata['id']
+            page_id = metadata["id"]
 
             if page_id in vault:
-                print(f"WARNING: Duplicate vault page id '{page_id}' "
-                      f"in {file_path} (already loaded from {vault[page_id]['file_path']})")
+                print(
+                    f"WARNING: Duplicate vault page id '{page_id}' "
+                    f"in {file_path} (already loaded from {vault[page_id]['file_path']})"
+                )
 
             vault[page_id] = {
-                'id': page_id,
-                'title': metadata.get('title', filename.replace('.md', '')),
-                'tags': _as_list(metadata.get('tags', [])),
-                'type': metadata.get('type', 'source'),
-                'parent': metadata.get('parent', ''),
-                'related': _as_list(metadata.get('related', [])),
-                'sources': _as_list(metadata.get('sources', [])),
-                'summary': metadata.get('summary', ''),
-                'hook': metadata.get('hook', ''),
-                'file_path': file_path,
-                'content': body.strip(),
+                "id": page_id,
+                "title": metadata.get("title", filename.replace(".md", "")),
+                "tags": _as_list(metadata.get("tags", [])),
+                "type": metadata.get("type", "source"),
+                "parent": metadata.get("parent", ""),
+                "related": _as_list(metadata.get("related", [])),
+                "sources": _as_list(metadata.get("sources", [])),
+                "summary": metadata.get("summary", ""),
+                "hook": metadata.get("hook", ""),
+                "file_path": file_path,
+                "content": body.strip(),
             }
 
     print(f"Vault loaded: {len(vault)} pages from {resolved_path}")
@@ -129,8 +131,10 @@ def load_vault_roots(paths):
     for path in paths:
         for pid, page in load_vault(path).items():
             if pid in vault:
-                print(f"WARNING: Duplicate vault page id '{pid}' across roots "
-                      f"({page['file_path']} vs {vault[pid]['file_path']})")
+                print(
+                    f"WARNING: Duplicate vault page id '{pid}' across roots "
+                    f"({page['file_path']} vs {vault[pid]['file_path']})"
+                )
             vault[pid] = page
     return vault
 
@@ -146,11 +150,11 @@ def build_index_summary(vault):
     children = {}
     roots = []
     for page in vault.values():
-        parent = page.get('parent', '')
+        parent = page.get("parent", "")
         if parent and parent in vault:
-            children.setdefault(parent, []).append(page['id'])
+            children.setdefault(parent, []).append(page["id"])
         else:
-            roots.append(page['id'])
+            roots.append(page["id"])
 
     def sort_key(pid):
         # hubs (own children) first, then alphabetical for stable output
@@ -160,10 +164,10 @@ def build_index_summary(vault):
 
     def render(pid, depth):
         page = vault[pid]
-        indent = '  ' * depth
-        desc = page.get('summary') or page.get('title')
-        tags = ', '.join(page['tags']) if page['tags'] else 'none'
-        marker = ' (source)' if page.get('type') == 'source' else ''
+        indent = "  " * depth
+        desc = page.get("summary") or page.get("title")
+        tags = ", ".join(page["tags"]) if page["tags"] else "none"
+        marker = " (source)" if page.get("type") == "source" else ""
         lines.append(f'{indent}- "{pid}"{marker} — {desc} [tags: {tags}]')
         for child in sorted(children.get(pid, []), key=sort_key):
             render(child, depth + 1)
@@ -171,7 +175,7 @@ def build_index_summary(vault):
     for root in sorted(roots, key=sort_key):
         render(root, 0)
 
-    return '\n'.join(lines)
+    return "\n".join(lines)
 
 
 def expand_related(vault, selected_ids, max_pages=MAX_CONTEXT_PAGES):
@@ -189,7 +193,7 @@ def expand_related(vault, selected_ids, max_pages=MAX_CONTEXT_PAGES):
     for pid in list(result):
         if len(result) >= max_pages:
             break
-        for rel in vault[pid].get('related', []):
+        for rel in vault[pid].get("related", []):
             if len(result) >= max_pages:
                 break
             if rel in vault and rel not in result:

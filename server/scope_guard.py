@@ -45,11 +45,13 @@ HARD_REFUSAL = (
     "Justin I can help you with?"
 )
 
+
 def extract_json(text):
-    match = re.search(r'\{.*\}', text, re.DOTALL)
+    match = re.search(r"\{.*\}", text, re.DOTALL)
     if match:
         return match.group(0)
     return text
+
 
 def check_scope(user_query, client, model_name):
     """Classify whether a user query is in-scope for this portfolio assistant.
@@ -65,8 +67,8 @@ def check_scope(user_query, client, model_name):
             model=model_name,
             messages=[
                 {"role": "system", "content": SCOPE_CHECK_INSTRUCTION},
-                {"role": "user", "content": f'User query: "{user_query}"'}
-            ]
+                {"role": "user", "content": f'User query: "{user_query}"'},
+            ],
         )
         # free-tier models occasionally return content=None; coalesce so a
         # blank reply just fails open (in-scope) instead of crashing
