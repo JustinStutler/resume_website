@@ -32,6 +32,7 @@ def build_manifest():
             "id": pid,
             "path": rel,
             "title": page["title"],
+            "short_title": page.get("short_title", ""),
             "summary": page["summary"],
             "hook": page.get("hook", ""),
             "tags": page["tags"],

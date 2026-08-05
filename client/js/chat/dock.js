@@ -8,7 +8,7 @@ import * as API from '../api.js';
 import * as Config from '../config.js';
 
 const GREETING = "Hi! I'm Justin's portfolio AI. Ask me anything about his projects, " +
-    "skills, education, or experience — or browse the wiki above.";
+    "skills, education, or experience, or browse the wiki above.";
 
 export function initDock() {
     const dock = document.getElementById('chat-dock');

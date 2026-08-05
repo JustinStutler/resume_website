@@ -1,5 +1,5 @@
 // js/wiki/frontmatter.js
-// Client-side frontmatter parser — mirrors server/vault_loader.py (single-line
+// Client-side frontmatter parser, mirrors server/vault_loader.py (single-line
 // scalars and [a, b] lists only). Returns { meta, body }.
 
 export function parseFrontmatter(text) {

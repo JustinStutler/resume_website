@@ -9,11 +9,11 @@ class Config:
     # API Keys
     OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
 
-    # Rate Limiting — per IP
+    # Rate Limiting, per IP
     RATE_LIMIT_PER_MINUTE = "20 per minute"
     RATE_LIMIT_PER_DAY = "100 per day"
 
-    # Rate Limiting — global (all users combined)
+    # Rate Limiting, global (all users combined)
     RATE_LIMIT_GLOBAL_PER_MINUTE = "50 per minute"
     RATE_LIMIT_GLOBAL_PER_DAY = "500 per day"
 
