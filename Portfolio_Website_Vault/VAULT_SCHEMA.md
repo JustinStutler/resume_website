@@ -16,11 +16,11 @@ LLM-wiki pattern: https://gist.github.com/karpathy/442a6bf555914893e9891c11519de
 
 ## Three Layers
 
-1. **sources/** — raw, effectively immutable documents (resume, statement of purpose,
+1. **sources/**: raw, effectively immutable documents (resume, statement of purpose,
    transcript, GRE, personal background, bio). The source of truth. `type: source`.
-2. **wiki/** — the synthesized, navigable layer. A root person page links to section hubs,
+2. **wiki/**: the synthesized, navigable layer. A root person page links to section hubs,
    which link to small section-level pages. `type: wiki`.
-3. **meta** — vault infrastructure (`VAULT_SCHEMA.md`, `index.md`, `log.md`). `type: meta`,
+3. **meta**: vault infrastructure (`VAULT_SCHEMA.md`, `index.md`, `log.md`). `type: meta`,
    skipped by the loader.
 
 ## The Tree
@@ -59,8 +59,8 @@ Wiki pages also carry provenance: `sources: [source-id-1, source-id-2]`.
 - `id` must be unique across the entire vault.
 - Every non-root content page has a `parent` that resolves to a real page.
 - Every id in `related` must resolve to a real page. `related` must be a **single-line** list
-  (`[a, b, c]`) — the frontmatter parser only supports single-line values.
-- Every content page has a one-line `summary` — it is surfaced to the context selector.
+  (`[a, b, c]`), the frontmatter parser only supports single-line values.
+- Every content page has a one-line `summary`, surfaced to the context selector.
 - **Page-granularity heuristic:** a page is one distinct entity you would link to. Split
   reference aggregations (skills by category, schooling by institution) into section pages;
   keep cohesive narratives (a single project) whole.

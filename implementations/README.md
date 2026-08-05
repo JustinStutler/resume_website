@@ -32,3 +32,12 @@ Rules:
 | 2026-07-11 | [Empty answer response — free-tier `content=None` → "empty response"](./2026-07-11-empty-answer-response/) | Fix applied, awaiting redeploy |
 | 2026-07-10 | [Single toolbar + rainbow theme (nav/search/chat rework)](./2026-07-10-toolbar-rainbow-ui/) | Complete |
 | 2026-07-10 | [Home + color + nav polish (card rainbow, Explore header, hide nav on home)](./2026-07-10-home-color-nav-polish/) | Complete |
+| 2026-08-03 | [First-person voice, de-AI formatting, red theme](./2026-08-03-first-person-red-overhaul/) | Complete (live query gate pending API key) |
+| 2026-08-03 | [60-30-10 accent retreat: neutral rules, card depth, sticky TOC](./2026-08-03-6030-10-accent-retreat/) | Complete |
+| 2026-08-04 | [Card deck: one card at a time, unique glyphs, quieter card chrome](./2026-08-04-card-deck-one-at-a-time/) | Complete |
+| 2026-08-04 | [TOC selection highlight + full-width card header rule](./2026-08-04-toc-selection-card-header-rule/) | Complete |
+| 2026-08-04 | [Concise TOC entries via short_title frontmatter](./2026-08-04-toc-short-titles/) | Complete |
+| 2026-08-04 | [Card carousel: scroll-jacked deck → native scroll-snap](./2026-08-04-card-carousel/) | Complete |
+| 2026-08-04 | [Card carousel ii: preview panels, expand control, deck-tracking title](./2026-08-04-card-preview-panels/) | Complete |
+| 2026-08-05 | [Card carousel iii: derived panel height, next-card peek under the chat bar](./2026-08-05-card-panel-peek/) | Complete |
+| 2026-08-05 | [Click-to-fold cards: natural card heights, panel + Read more removed](./2026-08-05-click-to-fold-cards/) | Complete |

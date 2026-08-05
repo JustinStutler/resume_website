@@ -5,7 +5,7 @@ tags: [motivation, goals, academic-journey, ai, usf, ksu, magmutual, career]
 type: source
 parent: justin-stutler
 related: [architecture-and-story, career-direction, education-usf-graduate]
-summary: Justin's statement of purpose — the narrative of his academic and career journey from AlphaGo to the MSDI program and this website.
+summary: Justin's statement of purpose, the narrative of his academic and career journey from AlphaGo to the MSDI program and this website.
 last_updated: 2026-07-10
 ---
 # My-Academic and Career Journey

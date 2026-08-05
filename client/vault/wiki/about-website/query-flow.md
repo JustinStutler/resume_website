@@ -3,8 +3,8 @@ id: query-flow
 title: Query Flow
 type: wiki
 parent: about-this-website
-related: [architecture-and-story, tech-stack]
-summary: How a visitor's question becomes a grounded answer — scope classification, context retrieval from the markdown knowledge base, and grounded generation, plus failure cases.
+related: [tech-stack]
+summary: How a visitor's question becomes a grounded answer, covering scope classification, context retrieval from the markdown knowledge base, and grounded generation, plus failure cases.
 tags: [query-flow, pipeline, scope-guard, retrieval, generation, failure-cases]
 sources: [sop]
 last_updated: 2026-07-10
@@ -22,6 +22,6 @@ last_updated: 2026-07-10
 
 ### Failure Cases
 
-If a query is deemed inappropriate, the LLM immediately responds with a set message: "I'm only able to answer questions about Justin Stutler — his background, education, skills, projects, and experience. Is there something about Justin I can help you with?"
+If a query is deemed inappropriate, the LLM immediately responds with a set message: "I'm only able to answer questions about Justin Stutler: his background, education, skills, projects, and experience. Is there something about Justin I can help you with?"
 
 If a query is appropriate but the information needed to answer it cannot be found, the model responds with a set message: "I don't have specific information about that in my knowledge base. You can reach Justin directly at StutlerJustin@gmail.com."

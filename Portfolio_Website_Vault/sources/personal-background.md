@@ -5,7 +5,7 @@ tags: [personal, hobbies, social-links, contact, djing, bjj, atlanta, tampa]
 type: source
 parent: personal
 related: [interests-and-values, hobbies, contact-and-links]
-summary: Raw personal background — basic facts, interests and values, hobbies, education summary, career goals, and links.
+summary: Raw personal background, basic facts, interests and values, hobbies, education summary, career goals, and links.
 last_updated: 2026-07-10
 ---
 # Personal Background

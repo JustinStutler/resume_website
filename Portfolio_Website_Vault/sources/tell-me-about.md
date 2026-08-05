@@ -5,7 +5,7 @@ tags: [bio, summary, overview, introduction, background]
 type: source
 parent: justin-stutler
 related: [autotelic-personality, interests-and-values, skills, academics]
-summary: Short bio of Justin — interests, academic and professional background, and his autotelic personality.
+summary: Short bio of Justin, interests, academic and professional background, and his autotelic personality.
 last_updated: 2026-07-10
 ---
 # About Justin Stutler
