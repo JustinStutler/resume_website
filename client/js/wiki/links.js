@@ -11,7 +11,7 @@ export function rewriteLinks(container) {
         const href = a.getAttribute('href');
         if (!href) return;
 
-        // Absolute URLs / mailto / tel / in-page anchors / rooted or relative paths — leave alone.
+        // Absolute URLs / mailto / tel / in-page anchors / rooted or relative paths: leave alone.
         if (/^(https?:|mailto:|tel:|#|\/|\.)/i.test(href)) {
             if (/^https?:/i.test(href)) {
                 a.target = '_blank';
@@ -20,7 +20,7 @@ export function rewriteLinks(container) {
             return;
         }
 
-        // Relative document/asset links (PDFs, images) — open in a new tab, not the SPA.
+        // Relative document/asset links (PDFs, images): open in a new tab, not the SPA.
         if (/\.(pdf|png|jpe?g|gif|webp|zip)$/i.test(href)) {
             a.target = '_blank';
             a.rel = 'noopener noreferrer';

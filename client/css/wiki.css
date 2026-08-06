@@ -1,41 +1,114 @@
-/* wiki.css — self-contained styles for the Wikipedia-style wiki + docked AI chat */
+/* wiki.css: self-contained styles for the Wikipedia-style wiki + docked AI chat */
 
 :root {
-    /* Palette mirrors the previous portfolio's clean Gemini-like dark theme. */
-    --bg: #131314;
-    --surface: #1e1f20;
-    --ink: #e8eaed;
-    --ink-soft: #bdc1c6;
-    --muted: #9aa0a6;
-    --border: #2a2b2d;
-    --border-strong: #3c4043;
-    --link: #8ab4f8;
-    --link-visited: #c58af9;
-    --accent: #8ab4f8;
-    --rule: rgba(255, 255, 255, 0.78); /* white dividers under headers + between sections */
+    /* Structural tokens, shared by every theme, not re-themed. */
+    /* Warm charcoal + cream, not cold blue-gray: the neutrals carry most of the
+       "warm paper" feel, which is why every surface is warm-shifted rather than gray. */
+    --bg: #262624;
+    --surface: #302F2C;
+    --surface-2: #3A3936;
+    /* one step up from --surface: raised cards read against the article */
+    --ink: #F5F4EE;
+    --ink-soft: #C9C6BA;
+    --muted: #9A9689;
+    --border: #3D3B37;
+    --border-strong: #52504A;
+    --divider: rgba(255, 255, 255, 0.10);
+    /* faint neutral rule between topics (red stays scarce) */
+    /* Card outline: warm off-white at low alpha rather than a gray, so it belongs to the
+       cream ink family instead of introducing a cold neutral. */
+    --card-border: rgba(245, 244, 238, 0.17);
     --topbar-h: 56px;
     --dock-bar-h: 62px;
+    /* Carousel geometry.
+         snap gap  - the breathing room between the pinned title and a card's top, which
+                     is what .deck-card's scroll-margin-top is built on
+         card gap  - .deck-card's own margin-bottom
+       --title-h is measured off the rendered h1 by view.js::syncTitleHeight.
+       There is deliberately no card HEIGHT here any more. Cards used to be pinned to a
+       derived one-viewport panel (--panel-h) with a --peek-h strip left under each so the
+       next card's header showed above the chat bar; that bought uniform panels for the
+       recede at the price of cropping every card's prose. Cards now take the height of
+       their content and the reader folds them (see "Click-to-fold cards"). */
+    --snap-gap: 22px;
+    --card-gap: 30px;
     --maxw: 1000px;
-    --content-w: calc(var(--maxw) - 44px); /* article + chat bar share this width */
-
-    /* Softer rainbow palette (red → purple), matching the old site's accents. */
-    --red: #d32f2f;
-    --orange: #f57c00;
-    --yellow: #f0c040;
-    --green: #81c995;
-    --blue: #8ab4f8;
-    --purple: #c58af9;
-
-    /* Rainbow-flag gradient: red on top → purple on the bottom (horizontal bands) */
-    --rainbow: linear-gradient(180deg,
-        var(--red), var(--orange), var(--yellow), var(--green), var(--blue), var(--purple));
-    --rainbow-h: linear-gradient(90deg,
-        var(--red), var(--orange), var(--yellow), var(--green), var(--blue), var(--purple));
+    --content-w: calc(var(--maxw) - 44px);
+    /* article width reference */
+    --chat-w: 680px;
+    /* docked chat is narrower than the article: a compact centered bar */
 }
 
-* { box-sizing: border-box; }
+/* ---------- Palette: clay (default theme) ---------- */
+:root {
+    /* A warm SUNSET spread, not six stops of one red: clay, amber, wheat, sage,
+       teal and rose are distinct enough to give each section its own identity while
+       staying one muted, warm family (nothing neon, nothing cold). This is what makes
+       the default theme colorful while staying one family. Variable names are
+       historical; only the position in the ramp matters. */
+    /* Every stop clears 3:1 against --bg so it stays visible as a border/underline.
+       They are tuned for borders, icons and underlines, not for body text. */
+    --red: #E8896B;
+    /* clay      → Academics */
+    --orange: #E0A458;
+    /* amber     → Career */
+    --yellow: #D6C06B;
+    /* wheat     → Projects */
+    --green: #A5BC7C;
+    /* sage      → Skills */
+    --blue: #7FB3A8;
+    /* warm teal → Personal */
+    --purple: #C78CA6;
+    /* dusty rose→ About */
 
-html, body {
+    --link: #E8A184;
+    /* warm clay, AA on --bg (#262624) */
+    --link-visited: #BE9384;
+    /* muted, stays in the warm family */
+    --accent: #E8896B;
+    --rule: rgba(245, 244, 238, 0.72);
+    /* warm neutral divider, keeps accents scarce */
+
+    /* Rule geometry. Every underline and divider tapers away at BOTH ends instead of
+       stopping on a hard rectangular edge: it fades up from nothing over --rule-lead,
+       holds through --rule-hold, then fades back out. --rule-inset pulls a rule off
+       whatever sits beside it (an article edge, a card edge, a left stripe) so no two
+       lines ever meet. Lengths are percentages so a short rule tapers in proportion. */
+    --rule-lead: 7%;
+    --rule-hold: 52%;
+    --rule-inset: 14px;
+
+    /* DIRECTIONAL rules read as motion rather than as a symmetric mark: the ink is
+       dense at the leading edge and streaks off toward the trailing one. --rule-kick is
+       a very short fade-up that keeps the leading edge from being a hard rectangle
+       (it must stay small, or the rule stops reading as "starting here"); --rule-drift
+       is where the tail begins its long fade to nothing. Used on the things that should
+       feel like they are moving: the page title's underline and each card title's
+       hairline move RIGHT, the article's left stripe moves DOWN. */
+    --rule-kick: 1.5%;
+    --rule-drift: 26%;
+    /* The left stripe gets its own, much later drift: it runs the whole height of the
+       article, so the short rules' 26% would leave the section color gone for most of
+       a long page, and the stripe is what identifies the section. */
+    --stripe-drift: 50%;
+    /* The whole ramp read as motion, used where the TOP level is represented (the home
+       left stripe and the home title underline). Not a second theme: the same six stops
+       as above, packed into the leading half so the spread arrives fast and then trails
+       away, instead of spanning evenly end to end. */
+    --ramp-h-motion: linear-gradient(90deg,
+            transparent 0, var(--red) var(--rule-kick), var(--orange) 12%, var(--yellow) 22%,
+            var(--green) 32%, var(--blue) 42%, var(--purple) 54%, transparent 100%);
+    --ramp-v-motion: linear-gradient(180deg,
+            transparent 0, var(--red) var(--rule-kick), var(--orange) 12%, var(--yellow) 22%,
+            var(--green) 32%, var(--blue) 42%, var(--purple) 54%, transparent 100%);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
     margin: 0;
     padding: 0;
     background: var(--bg);
@@ -45,8 +118,14 @@ html, body {
     line-height: 1.6;
 }
 
-a { color: var(--link); text-decoration: none; }
-a:hover { text-decoration: underline; }
+a {
+    color: var(--link);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
 
 /* ---------- Single main toolbar ---------- */
 .wiki-topbar {
@@ -56,38 +135,60 @@ a:hover { text-decoration: underline; }
     background: var(--bg);
     border-bottom: 1px solid var(--border);
 }
+
+/* Single row, ALWAYS. If this is allowed to wrap, the bar grows past --topbar-h and
+   swallows the top of the fixed TOC (which is positioned off that variable). Narrow
+   screens drop the chip labels instead of wrapping; see the media queries below. */
 .topbar-inner {
     max-width: var(--maxw);
     margin: 0 auto;
     min-height: var(--topbar-h);
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 8px 22px;
-    flex-wrap: wrap;
+    gap: 12px;
+    /* Tighter side padding than the article's 22px: the bar is capped at --maxw, so
+       this space is what funds the chips' internal breathing room. */
+    padding: 8px 16px;
+    flex-wrap: nowrap;
 }
 
 /* Home + history controls */
-.topbar-controls { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
-.tb-btn {
+.topbar-controls {
     display: flex;
     align-items: center;
+    gap: 6px;
+    flex: 0 0 auto;
+}
+
+/* Same pill metrics as an icon-only section chip, so the toolbar reads as one set of
+   controls rather than two. Keep in sync with `.section-nav .sec`. */
+.tb-btn {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 8px;
+    height: 32px;
+    padding: 0 9.5px;
+    border-radius: 999px;
     border: 1px solid var(--border-strong);
-    background: var(--bg);
-    color: var(--ink);
-    font-size: 0.9rem;
+    background: transparent;
+    color: var(--ink-soft);
     line-height: 1;
     cursor: pointer;
     text-decoration: none;
-    transition: background 0.15s, border-color 0.15s;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
 }
-.tb-btn:hover { background: var(--surface); border-color: var(--accent); text-decoration: none; }
-.tb-home svg { width: 19px; height: 19px; fill: currentColor; }
-.tb-home:hover { color: var(--accent); }
+
+.tb-btn svg {
+    width: 16px;
+    height: 16px;
+}
+
+.tb-btn:hover {
+    color: var(--ink);
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    text-decoration: none;
+}
 
 /* Horizontal section nav */
 .section-nav {
@@ -96,45 +197,147 @@ a:hover { text-decoration: underline; }
     align-items: center;
     gap: 4px;
     flex: 1 1 auto;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
+    min-width: 0;
+    /* lets the row shrink instead of forcing the bar wider */
+    overflow-x: auto;
+    scrollbar-width: none;
 }
+
+.section-nav::-webkit-scrollbar {
+    display: none;
+}
+
+/* Chip: pill outline, colored glyph, neutral label. The glyph carries the section
+   color (it can, at 1.7px stroke) while the label stays cream for contrast. */
 .section-nav .sec {
     cursor: pointer;
-    font-weight: 600;
-    font-size: 0.95rem;
-    color: var(--c, var(--ink-soft));
-    padding: 5px 10px 4px;
-    border: 2px solid transparent;
-    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+    /* Fixed 32px box with 7px side padding, identical whether the label shows or not,
+       so a chip never changes size across the 1080px breakpoint (only the label appears
+       or disappears; icon-only chips land at exactly 32x32). Height is explicit because
+       the label's line box is taller than the 16px glyph and would otherwise make
+       labelled chips ~7px taller. This also keeps controls + 6 labelled chips + the
+       search inside --maxw at full width; loosening it pushes the search out of the bar. */
+    height: 32px;
+    /* Optical, not geometric. The glyph artwork does not reach the edge of its 24-unit
+       viewBox (0.8-2.5px of slack once scaled to 16px) while the label's last letter
+       does, so equal padding LOOKS left-heavy. The left side is ~1.5px tighter to match
+       the ink. Icon-only chips reset to symmetric below, where the box self-centres. */
+    padding: 0 11px 0 9.5px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
     white-space: nowrap;
-    transition: border-color 0.15s;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
 }
-.sec-red    { --c: var(--red); }
-.sec-orange { --c: var(--orange); }
-.sec-yellow { --c: var(--yellow); }
-.sec-green  { --c: var(--green); }
-.sec-blue   { --c: var(--blue); }
-.sec-purple { --c: var(--purple); }
-/* Selection marker is the colored underline, hover extends to full border. */
-.section-nav .sec:hover { text-decoration: none; border-color: var(--c); }
-.section-nav .sec.active { border-bottom-color: var(--c); }
+
+.section-nav .sec .chip-icon {
+    color: var(--c, var(--muted));
+    flex: 0 0 auto;
+}
+
+.sec-red {
+    --c: var(--red);
+}
+
+.sec-orange {
+    --c: var(--orange);
+}
+
+.sec-yellow {
+    --c: var(--yellow);
+}
+
+.sec-green {
+    --c: var(--green);
+}
+
+.sec-blue {
+    --c: var(--blue);
+}
+
+.sec-purple {
+    --c: var(--purple);
+}
+
+/* Hover tints the chip in its own color; active fills it. Label text stays neutral
+   cream: the ramp stops are tuned for glyphs and borders, not for body-size type. */
+.section-nav .sec:hover {
+    text-decoration: none;
+    color: var(--ink);
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 12%, transparent);
+}
+
+.section-nav .sec.active {
+    color: var(--ink);
+    border-color: var(--c);
+    background: color-mix(in srgb, var(--c) 20%, transparent);
+}
+
 /* Hidden until the visitor first navigates into a section (home uses the in-page index). */
-.section-nav.nav-hidden { display: none; }
+.section-nav.nav-hidden {
+    display: none;
+}
 
 /* First-load reveal: the whole toolbar is collapsed to an empty clickable strip.
    Clicking the strip (or an in-page "Explore the wiki" link) reveals its contents.
    Contents keep their layout (min-height) so the strip stays the same height and
    remains clickable while hidden. `topbar-fade` swaps the instant reveal for a slow
    2s fade used when arriving via an "Explore the wiki" link. */
-.wiki-topbar.topbar-collapsed { cursor: pointer; }
-.wiki-topbar.topbar-collapsed .topbar-inner { opacity: 0; pointer-events: none; }
-.wiki-topbar.topbar-fade .topbar-inner { transition: opacity 2s ease; }
+.wiki-topbar.topbar-collapsed {
+    cursor: pointer;
+}
 
-/* Search — pinned to the top-right of the toolbar */
-.search-wrap { position: relative; flex: 0 0 auto; margin-left: auto; }
+.wiki-topbar.topbar-collapsed .topbar-inner {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.wiki-topbar.topbar-fade .topbar-inner {
+    transition: opacity 2s ease;
+}
+
+/* Below this width the chips drop their labels and become icon-only circles, so the
+   bar keeps to one row instead of wrapping. The label stays in the DOM for screen
+   readers; decorateChips also sets a title so the glyph is identifiable on hover. */
+@media (max-width: 1080px) {
+
+    /* No label to balance against, so padding returns to symmetric and the glyph
+       centres in the box. Height stays 32px, so the chip does not change size. */
+    .section-nav .sec {
+        gap: 0;
+        padding: 0 9.5px;
+    }
+
+    .section-nav .sec .chip-label {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        margin: -1px;
+        padding: 0;
+        overflow: hidden;
+        clip-path: inset(50%);
+        white-space: nowrap;
+    }
+}
+
+/* Search, pinned to the top-right of the toolbar */
+.search-wrap {
+    position: relative;
+    flex: 0 1 auto;
+    min-width: 0;
+    margin-left: auto;
+}
+
 #wiki-search {
-    width: 220px;
-    max-width: 42vw;
+    width: 180px;
+    max-width: 100%;
     padding: 8px 12px;
     border: 1px solid var(--border-strong);
     border-radius: 8px;
@@ -143,7 +346,11 @@ a:hover { text-decoration: underline; }
     background: var(--bg);
     color: var(--ink);
 }
-#wiki-search:focus { border-color: var(--accent); background: var(--surface); }
+
+#wiki-search:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+}
 
 .search-results {
     position: absolute;
@@ -156,15 +363,39 @@ a:hover { text-decoration: underline; }
     background: var(--surface);
     border: 1px solid var(--border-strong);
     border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
     padding: 6px;
     z-index: 60;
 }
-.search-item { padding: 8px 10px; border-radius: 7px; cursor: pointer; }
-.search-item:hover, .search-item.active { background: var(--bg); }
-.search-item .si-title { font-weight: 600; color: var(--ink); font-size: 0.92rem; }
-.search-item .si-summary { color: var(--muted); font-size: 0.8rem; line-height: 1.35; }
-.search-empty { padding: 12px; color: var(--muted); font-size: 0.88rem; }
+
+.search-item {
+    padding: 8px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+.search-item:hover,
+.search-item.active {
+    background: var(--bg);
+}
+
+.search-item .si-title {
+    font-weight: 600;
+    color: var(--ink);
+    font-size: 0.92rem;
+}
+
+.search-item .si-summary {
+    color: var(--muted);
+    font-size: 0.8rem;
+    line-height: 1.35;
+}
+
+.search-empty {
+    padding: 12px;
+    color: var(--muted);
+    font-size: 0.88rem;
+}
 
 /* ---------- Layout (single centered column) ---------- */
 .wiki-main {
@@ -173,106 +404,321 @@ a:hover { text-decoration: underline; }
     padding: 22px 22px calc(var(--dock-bar-h) + 40px);
     min-width: 0;
 }
+
 .wiki-article {
     background: var(--surface);
     border: 1px solid var(--border);
-    /* Left accent stripe: solid section color per page (rainbow only on home). */
+    /* Left accent stripe: the section color per page (the full ramp only on home), drawn
+       as a DOWNWARD motion rather than an even bar. It is dense at the top of the page,
+       where the reader starts, and trails off toward the bottom. border-image is what
+       makes a gradient border possible; border-image-width 0 0 0 4px keeps it off the
+       other three sides, which stay the plain 1px solid from the shorthand above. The
+       left corners are already square, so losing border-radius on that side costs
+       nothing. The solid border-left below it is the fallback for no border-image. */
     border-left: 4px solid var(--section-color, var(--border-strong));
+    border-image: linear-gradient(180deg,
+            transparent 0,
+            var(--section-color, var(--border-strong)) var(--rule-kick),
+            var(--section-color, var(--border-strong)) var(--stripe-drift),
+            transparent 100%) 1 / 0 0 0 4px;
     border-radius: 0 12px 12px 0;
     padding: 28px 34px 40px;
     box-shadow: none;
 }
-.wiki-article[data-section="academics"]          { --section-color: var(--red); }
-.wiki-article[data-section="career"]             { --section-color: var(--orange); }
-.wiki-article[data-section="projects"]           { --section-color: var(--yellow); }
-.wiki-article[data-section="skills"]             { --section-color: var(--green); }
-.wiki-article[data-section="personal"]           { --section-color: var(--blue); }
-.wiki-article[data-section="about-this-website"] { --section-color: var(--purple); }
-/* Home shows every section, so its stripe is the full rainbow flag — but only on
+
+.wiki-article[data-section="academics"] {
+    --section-color: var(--red);
+}
+
+.wiki-article[data-section="career"] {
+    --section-color: var(--orange);
+}
+
+.wiki-article[data-section="projects"] {
+    --section-color: var(--yellow);
+}
+
+.wiki-article[data-section="skills"] {
+    --section-color: var(--green);
+}
+
+.wiki-article[data-section="personal"] {
+    --section-color: var(--blue);
+}
+
+.wiki-article[data-section="about-this-website"] {
+    --section-color: var(--purple);
+}
+
+/* Home shows every section, so its stripe is the full ramp, but only on
    the LEFT border (vertical top→bottom gradient), matching each section's left stripe.
    border-image-width 0 0 0 4px suppresses the image on the other three sides so they
    keep the normal 1px solid border instead of outlining the whole article. */
-.wiki-article[data-section="home"] { border-image: var(--rainbow) 1 / 0 0 0 4px; }
+.wiki-article[data-section="home"] {
+    border-image: var(--ramp-v-motion) 1 / 0 0 0 4px;
+}
 
 /* Section color token, resolved from a node's top-level section (home index, hubs). */
-[data-section-color="academics"]          { --sc: var(--red); }
-[data-section-color="career"]             { --sc: var(--orange); }
-[data-section-color="projects"]           { --sc: var(--yellow); }
-[data-section-color="skills"]             { --sc: var(--green); }
-[data-section-color="personal"]           { --sc: var(--blue); }
-[data-section-color="about-this-website"] { --sc: var(--purple); }
-/* Card accent color — cycled per card (never the page's own section color). */
-[data-card-color="red"]    { --sc: var(--red); }
-[data-card-color="orange"] { --sc: var(--orange); }
-[data-card-color="yellow"] { --sc: var(--yellow); }
-[data-card-color="green"]  { --sc: var(--green); }
-[data-card-color="blue"]   { --sc: var(--blue); }
-[data-card-color="purple"] { --sc: var(--purple); }
+[data-section-color="academics"] {
+    --sc: var(--red);
+}
+
+[data-section-color="career"] {
+    --sc: var(--orange);
+}
+
+[data-section-color="projects"] {
+    --sc: var(--yellow);
+}
+
+[data-section-color="skills"] {
+    --sc: var(--green);
+}
+
+[data-section-color="personal"] {
+    --sc: var(--blue);
+}
+
+[data-section-color="about-this-website"] {
+    --sc: var(--purple);
+}
+
+/* Gradient underline instead of a solid border-bottom; var(--rule-c) is stamped inline
+   per-header by view.js::colorizeRules. The title's rule is DIRECTIONAL: it arrives at
+   the left and streaks off to the right (--rule-kick / --rule-drift) rather than sitting
+   evenly between two matching fades, so it reads as motion across the title. It is also
+   inset to the text column rather than run out into the negative margins, so it stops
+   short of the article edge and the section stripe instead of meeting them.
+
+   The title PINS under the toolbar so the reader always knows which page they are on.
+   It spans the article's horizontal padding (negative inline margins against matching
+   padding) so body text passes fully behind it, and carries the article surface as its
+   own background so nothing shows through. The negative top margin cancels its own top
+   padding, keeping the resting position identical to a non-sticky title. Anything the
+   contents nav scrolls to clears both the toolbar and this title via --title-h, which
+   view.js measures off the rendered h1. */
 .wiki-article h1 {
     font-family: Georgia, "Times New Roman", serif;
     font-weight: 400;
     font-size: 2.1rem;
     line-height: 1.2;
-    margin: 0 0 6px;
-    padding-bottom: 12px;
-    border-bottom: 2px solid var(--border);
+    position: sticky;
+    top: var(--topbar-h);
+    z-index: 30;
+    background-color: var(--surface);
+    margin: -10px -34px 6px;
+    padding: 10px 34px 14px;
+    background-image: linear-gradient(90deg,
+            transparent 0,
+            var(--rule-c, var(--border)) var(--rule-kick),
+            var(--rule-c, var(--border)) var(--rule-drift),
+            transparent 100%);
+    /* The rule's WIDTH lives in its own variable because view.js stamps
+       data-rule-weight="thick" on this same h1, and that rule re-declares
+       background-size to change the height; without the variable it would also reset
+       the inset back to the full bleed. */
+    --rule-w: calc(100% - 68px);
+    background-size: var(--rule-w) 2px;
+    background-repeat: no-repeat;
+    background-position: 34px 100%;
 }
+
 .wiki-article h2 {
     font-family: Georgia, "Times New Roman", serif;
     font-weight: 400;
     font-size: 1.5rem;
-    margin: 28px 0 10px;
-    padding-bottom: 6px;
-    border-bottom: 2px solid var(--border);
+    /* Generous top gap so sections separate by negative space, not by a colored line. */
+    margin: 40px 0 10px;
+    padding-bottom: 8px;
+    background-image: linear-gradient(90deg,
+            transparent 0,
+            var(--rule-c, var(--border)) var(--rule-lead),
+            var(--rule-c, var(--border)) var(--rule-hold),
+            transparent 100%);
+    background-size: 100% 2px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
 }
-.wiki-article h3 { font-size: 1.15rem; margin: 20px 0 8px; font-weight: 700; }
-.wiki-article h4 { font-size: 1rem; margin: 16px 0 6px; font-weight: 700; color: var(--ink-soft); }
-.wiki-article p { margin: 0 0 12px; }
-.wiki-article ul, .wiki-article ol { margin: 0 0 14px; padding-left: 24px; }
-.wiki-article li { margin: 4px 0; }
-.wiki-article a:visited { color: var(--link-visited); }
-.wiki-article a.wiki-link-missing { color: var(--muted); cursor: default; text-decoration: none; border-bottom: 1px dotted var(--border-strong); }
-.wiki-article code {
-    background: #30363d; color: #ffd9a8; padding: 1px 6px; border-radius: 4px;
-    border: 1px solid var(--border-strong);
-    font-family: "SF Mono", Consolas, Monaco, monospace; font-size: 0.86em;
+
+/* The pinned title also names the card the carousel is on, the way the reference site's
+   pinned label reads `//SERVICES / 01 / AI Training`. Absolutely positioned inside the
+   h1 (which is sticky, so already a containing block) rather than laid out inline, since
+   the h1 must stay a plain text flow to keep its full-width gradient underline.
+
+   Mono and muted: it is a position readout, not a second title, and must never compete
+   with the name it sits beside. Below 1100px the title itself needs the whole row. */
+.wiki-article h1>.title-track {
+    position: absolute;
+    right: 34px;
+    bottom: 15px;
+    max-width: 34%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
 }
-/* Keep inline code readable inside table cells (which use the darker --bg). */
-.wiki-article th code, .wiki-article td code { background: #3a4048; }
-.wiki-article pre {
-    background: #0f172a; color: #e2e8f0; padding: 14px 16px; border-radius: 10px;
-    overflow-x: auto; font-size: 0.85rem;
+
+@media (max-width: 1100px) {
+    .wiki-article h1>.title-track {
+        display: none;
+    }
 }
-.wiki-article pre code { background: none; color: inherit; padding: 0; }
-.wiki-article blockquote {
-    margin: 0 0 14px; padding: 6px 16px; border-left: 3px solid var(--border-strong);
+
+/* The page glyph leads the title. It stays inline (not a flex child) so the h1 keeps
+   its full-width gradient underline. */
+.wiki-article h1>.chip-icon {
+    vertical-align: -3px;
+    margin-right: 12px;
+    color: var(--section-color, var(--accent));
+}
+
+.wiki-embed .embed-title>.chip-icon {
+    vertical-align: -2px;
+    margin-right: 9px;
+    color: var(--sc, var(--accent));
+}
+
+.wiki-article h3 {
+    font-size: 1.15rem;
+    margin: 20px 0 8px;
+    font-weight: 600;
+}
+
+.wiki-article h4 {
+    font-size: 1rem;
+    margin: 16px 0 6px;
+    font-weight: 500;
     color: var(--ink-soft);
 }
-.wiki-article table { border-collapse: collapse; width: 100%; margin: 0 0 16px; font-size: 0.92rem; }
-.wiki-article th, .wiki-article td { border: 1px solid var(--border-strong); padding: 7px 11px; text-align: left; }
-.wiki-article th { background: var(--bg); font-weight: 700; }
-/* Colored horizontal rules: every header underline (and any real <hr>) across the
-   article is tinted. The first line under the page's main header takes the page's own
-   section color; the rest continue onward through the rainbow. The color is assigned
-   per line in document order by view.js::colorizeRules. !important so the tint wins
-   over the higher-specificity per-header rules below (e.g. the home page's white
-   underlines). Both edges are set so it works for hr (top) and header underlines (bottom). */
-.wiki-article hr { border: none; border-top: 2px solid var(--rule); margin: 22px 0; border-radius: 2px; }
-.wiki-article [data-rule-color="red"]    { border-top-color: var(--red)    !important; border-bottom-color: var(--red)    !important; }
-.wiki-article [data-rule-color="orange"] { border-top-color: var(--orange) !important; border-bottom-color: var(--orange) !important; }
-.wiki-article [data-rule-color="yellow"] { border-top-color: var(--yellow) !important; border-bottom-color: var(--yellow) !important; }
-.wiki-article [data-rule-color="green"]  { border-top-color: var(--green)  !important; border-bottom-color: var(--green)  !important; }
-.wiki-article [data-rule-color="blue"]   { border-top-color: var(--blue)   !important; border-bottom-color: var(--blue)   !important; }
-.wiki-article [data-rule-color="purple"] { border-top-color: var(--purple) !important; border-bottom-color: var(--purple) !important; }
-/* The page's main-title underline is very thick; every other rule stays thin. */
-.wiki-article [data-rule-weight="thick"] { border-top-width: 3px !important; border-bottom-width: 3px !important; padding-bottom: 10px; }
+
+.wiki-article p {
+    margin: 0 0 12px;
+}
+
+.wiki-article ul,
+.wiki-article ol {
+    margin: 0 0 14px;
+    padding-left: 24px;
+}
+
+.wiki-article li {
+    margin: 4px 0;
+}
+
+.wiki-article a:visited {
+    color: var(--link-visited);
+}
+
+.wiki-article a.wiki-link-missing {
+    color: var(--muted);
+    cursor: default;
+    text-decoration: none;
+    border-bottom: 1px dotted var(--border-strong);
+}
+
+.wiki-article code {
+    background: #3A3936;
+    color: #F0C08A;
+    padding: 1px 6px;
+    border-radius: 5px;
+    border: 1px solid var(--border-strong);
+    font-family: "SF Mono", Consolas, Monaco, monospace;
+    font-size: 0.86em;
+}
+
+/* Keep inline code readable inside table cells (which use the darker --bg). */
+.wiki-article th code,
+.wiki-article td code {
+    background: #454340;
+}
+
+.wiki-article pre {
+    background: #1C1B1A;
+    color: #E6E3D9;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow-x: auto;
+    font-size: 0.85rem;
+}
+
+.wiki-article pre code {
+    background: none;
+    color: inherit;
+    padding: 0;
+}
+
+.wiki-article blockquote {
+    margin: 0 0 14px;
+    padding: 6px 16px;
+    border-left: 3px solid var(--border-strong);
+    color: var(--ink-soft);
+}
+
+.wiki-article table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 0 0 16px;
+    font-size: 0.92rem;
+}
+
+.wiki-article th,
+.wiki-article td {
+    border: 1px solid var(--border-strong);
+    padding: 7px 11px;
+    text-align: left;
+}
+
+.wiki-article th {
+    background: var(--bg);
+    font-weight: 600;
+}
+
+/* Horizontal rules and in-body header underlines stay neutral: they fall back to a
+   faint gray so red reads as a scarce accent. Only the page's main title takes a
+   section color, stamped inline as --rule-c by view.js::colorizeRules (inline styles
+   beat any stylesheet selector, so no !important is needed). */
+.wiki-article hr {
+    border: none;
+    height: 2px;
+    /* Inset on both sides so the divider floats inside the column instead of running
+       into the article's edges; the taper then finishes the ends off. */
+    margin: 22px var(--rule-inset);
+    background-image: linear-gradient(90deg,
+            transparent 0,
+            var(--rule-c, var(--divider)) var(--rule-lead),
+            var(--rule-c, var(--divider)) var(--rule-hold),
+            transparent 100%);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+}
+
+/* The page's main-title underline is very thick; every other rule stays thin.
+   Higher specificity (class+attribute) than the plain h1/h2/hr rules above wins
+   the cascade without !important. */
+.wiki-article [data-rule-weight="thick"] {
+    background-size: var(--rule-w, 100%) 3px;
+    padding-bottom: 16px;
+}
+
+.wiki-article hr[data-rule-weight="thick"] {
+    height: 3px;
+}
 
 /* ---------- Home index (colored section links, styled like the top nav) ---------- */
 .home-index {
-    clear: both; /* drop below the floated portrait so nothing overlaps */
+    clear: both;
+    /* drop below the floated portrait so nothing overlaps */
     margin: 8px 0 0;
-    padding: 0; /* no dark box — sits flat on the article */
+    padding: 0;
+    /* no dark box, sits flat on the article */
 }
+
 /* Larger plain white header, set off from the bio by the divider above it, with
    its own white rule underneath (matches the other section headers). */
 .home-index h2 {
@@ -282,151 +728,704 @@ a:hover { text-decoration: underline; }
     text-transform: none;
     letter-spacing: normal;
     color: var(--ink);
-    border: none;
-    border-bottom: 2px solid var(--rule);
+    background-image: linear-gradient(90deg,
+            transparent 0,
+            var(--rule-c, var(--rule)) var(--rule-lead),
+            var(--rule-c, var(--rule)) var(--rule-hold),
+            transparent 100%);
+    background-size: 100% 2px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
     margin: 0 0 10px;
     padding: 0 0 8px;
 }
-.home-index ul { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 6px 10px; }
-.home-index li { margin: 0; }
-/* Colored label with a permanent colored underline; on hover the underline
-   extends into a full colored rectangle border around the link. */
-.home-index a {
-    display: inline-block;
-    font-weight: 600;
-    font-size: 1rem;
-    color: var(--sc, var(--link));
-    padding: 5px 10px 4px;
-    border: 2px solid transparent;
-    border-bottom-color: var(--sc, var(--link));
-    border-radius: 4px;
-    transition: border-color 0.15s;
+
+/* Top margin keeps the chips off the heading's rule; without it they crowd the line. */
+.home-index ul {
+    margin: 20px 0 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
 }
-/* Keep each link its section color even after being visited (else it goes purple). */
-.home-index a:visited { color: var(--sc, var(--link)); }
+
+.home-index li {
+    margin: 0;
+}
+
+/* Identical to the top nav chip (same height, padding, gap, weight and size), so the
+   two navigations read as the same control. Keep these values in sync with
+   `.section-nav .sec` above. */
+.home-index a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    font-size: 0.92rem;
+    height: 32px;
+    padding: 0 11px 0 9.5px;
+    /* optical left inset, see .section-nav .sec */
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    /* Transparent like the top nav chips: the border defines the control, not a fill.
+       Filling these made them compete with the article surface behind them. */
+    background: transparent;
+    transition: background 0.16s, border-color 0.16s;
+}
+
+.home-index a,
+.home-index a:visited {
+    color: var(--ink);
+}
+
+.home-index a .chip-icon {
+    color: var(--sc, var(--accent));
+    flex: 0 0 auto;
+}
+
 .home-index a:hover {
     text-decoration: none;
     border-color: var(--sc, var(--link));
+    background: color-mix(in srgb, var(--sc, var(--accent)) 14%, transparent);
 }
 
-/* ---------- Home page: white rule beneath every header ---------- */
-/* h1 + the "### Interests:" h3 get the same white underline the section index
-   header uses, so the whole home page reads as cleanly ruled sections. */
-#wiki-article[data-section="home"] .article-body h1 { border-bottom-color: var(--rule); }
+/* ---------- Home page rules ---------- */
+/* The home title underline is the full ramp gradient running ACROSS the title,
+   mirroring the ramp left border (home is the top level, where the whole spread
+   shows). The "### Interests:" h3 stays a plain white rule like the section index. */
+/* The ramp is a six-stop spread, so its taper has to live in the gradient itself
+   (--ramp-h-motion) rather than in the one-color fade the other rules use. A mask on the
+   element would work on the rule but would also eat the first letters of the title.
+   Home's title moves right like every other page title; the motion variant packs the
+   six stops into the leading half so the whole spread still shows before the tail. */
+#wiki-article[data-section="home"] .article-body h1 {
+    background-image: var(--ramp-h-motion);
+    background-size: var(--rule-w) 3px;
+}
+
 #wiki-article[data-section="home"] .article-body h3 {
-    border-bottom: 2px solid var(--rule);
+    background-image: linear-gradient(90deg,
+            transparent 0,
+            var(--rule-c, var(--rule)) var(--rule-lead),
+            var(--rule-c, var(--rule)) var(--rule-hold),
+            transparent 100%);
+    background-size: 100% 2px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
     padding-bottom: 6px;
     /* BFC so the rule shrinks beside the floated portrait instead of running
        under it; the right margin leaves a small gap before the photo. */
     overflow: hidden;
     margin-right: 16px;
 }
+
 /* Keep the portrait modest so it stays within the interests block (the white
    home-sep divider then lands just below it). */
-#wiki-article[data-section="home"] .wiki-infobox { width: 240px; }
+#wiki-article[data-section="home"] .wiki-infobox {
+    width: 240px;
+}
 
 /* ---------- Inline embedded content (full descendant expansion) ---------- */
-.embedded-content { margin-top: 20px; }
+.embedded-content {
+    margin-top: 20px;
+}
 
 /* A hub/section rendered inline: colored heading + its children below. */
-.wiki-embed { margin: 26px 0 8px; }
+.wiki-embed {
+    margin: 26px 0 8px;
+}
+
 .wiki-embed .embed-title {
     font-family: Georgia, "Times New Roman", serif;
     font-weight: 400;
     font-size: 1.55rem;
     margin: 0;
-    padding: 2px 0 8px 13px;
+    padding: 2px 0 10px 13px;
     border-left: 4px solid var(--sc, var(--border-strong));
-    border-bottom: 1px solid var(--border);
+    /* Starts at the text, not at the border: run to 0 and the underline butts straight
+       into the left stripe, which is the one place two rules used to meet. */
+    background-image: linear-gradient(90deg,
+            transparent 0,
+            var(--rule-c, var(--border)) var(--rule-lead),
+            var(--rule-c, var(--border)) var(--rule-hold),
+            transparent 100%);
+    background-size: calc(100% - 13px) 1px;
+    background-repeat: no-repeat;
+    background-position: 13px 100%;
     color: var(--ink);
 }
-.wiki-embed .embed-intro { color: var(--ink-soft); margin: 10px 0 14px; }
-.wiki-embed .embed-children { display: flex; flex-direction: column; }
-@media (min-width: 768px) {
-    .wiki-embed .embed-children { padding-left: 6px; }
+
+.wiki-embed .embed-intro {
+    color: var(--ink-soft);
+    margin: 10px 0 14px;
 }
 
-/* Vertical card: header (title + PDF top-right) → hook → media → body. Flat, minimal. */
+/* Left rail on the container echoes each card's own left stripe, so the nesting
+   (this group holds those cards) is visible at a glance. */
+.wiki-embed .embed-children {
+    display: flex;
+    flex-direction: column;
+}
+
+@media (min-width: 768px) {
+    .wiki-embed .embed-children {
+        padding-left: 18px;
+        border-left: 2px solid color-mix(in srgb, var(--sc, var(--border-strong)) 40%, transparent);
+    }
+}
+
+/* Vertical card: header (title + PDF top-right) → hook → media → body. Flat, minimal.
+   The border is a single even hairline in warm off-white on every side: the card is
+   lifted by its surface and its outline, not by a colored edge. */
 .wiki-card {
     display: flex;
     flex-direction: column;
     gap: 12px;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: 3px solid var(--sc, var(--border-strong));
+    background: var(--surface-2);
+    /* raised above the article surface for depth */
+    border: 1px solid var(--card-border);
     border-radius: 10px;
     padding: 18px 22px 20px;
     margin: 0 0 16px;
 }
+
+/* Per-page palette. Each card's accent (--sc) is derived from the page's dominant
+   color (--section-color, inherited from .wiki-article[data-section]) by a per-card
+   lightness offset (--dl, stamped by view.js::buildCard), so a page's cards are
+   distinguishable while staying that one section hue. Hue is deliberately NOT rotated:
+   the six section colors sit close enough on the wheel that rotating would drift a
+   card toward the neighbouring section's identity.
+   Fallback (browsers without relative color): the flat dominant. */
+.wiki-card {
+    --sc: var(--section-color, var(--border-strong));
+}
+
+@supports (color: hsl(from red h s l)) {
+
+    /* Channel keywords resolve to unitless numbers here, so offsets must be unitless
+       (l in 0..100) or the whole color is invalid. */
+    .wiki-card {
+        --sc: hsl(from var(--section-color, var(--border-strong)) h s clamp(30, calc(l + var(--dl, 0)), 84));
+    }
+}
+
+/* The header is fenced off from the card's content by a full-width rule in the card's
+   own accent, kept to a hairline so a line that spans the card still reads as quiet. */
 .card-head {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
     gap: 14px;
+    padding-bottom: 12px;
+    position: relative;
+    /* The eyebrow takes a full-width line of its own above the name. Wrapping is what
+       lets it do that without a wrapper element around the title, which would break the
+       `.card-head > .card-title` selector the contents nav is built on. */
+    flex-wrap: wrap;
 }
+
+.card-eyebrow,
+.card-num {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.72rem;
+    font-weight: 400;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    line-height: 1.4;
+}
+
+/* Small, wide-tracked and quiet, on its own line above the name so it labels the card
+   without competing with it. */
+.card-eyebrow {
+    flex: 0 0 100%;
+    margin-bottom: 9px;
+    color: var(--muted);
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* The ordinal closes the title's line. It carries the card's own accent: the one place the
+   number sequence reads as part of the section rather than as chrome. Centred against the
+   line rather than baseline-aligned, since the PDF pill next to it is the taller item and
+   sets the row's height. */
+.card-num {
+    color: var(--sc, var(--muted));
+    flex: 0 0 auto;
+    align-self: center;
+    /* Always ends its row. On a wide card the title has already taken the slack and this
+       does nothing; on a narrow one, where the ordinal can be the only thing on its row,
+       it is what keeps it on the right instead of falling back to the left edge. */
+    margin-left: auto;
+}
+
+/* The hairline fencing the header off from the content. Directional, like the page
+   title above it: it starts at the card's left edge and streaks away to the right,
+   inset on that side so it never reaches the card's own border. */
+.card-head::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: var(--rule-inset);
+    bottom: 0;
+    height: 1px;
+    background: linear-gradient(90deg,
+            transparent 0,
+            var(--sc, var(--border-strong)) var(--rule-kick),
+            var(--sc, var(--border-strong)) var(--rule-drift),
+            transparent 100%);
+}
+
+/* Divider between the card's mark and its name, so the two read as separate pieces. */
+.card-pipe {
+    flex: 0 0 auto;
+    color: rgba(245, 244, 238, 0.3);
+    font-weight: 300;
+    transform: scaleY(1.35);
+}
+
 .wiki-card .card-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
     font-size: 1.3rem;
-    font-weight: 700;
+    font-weight: 600;
     margin: 0;
     color: var(--ink);
-    flex: 1 1 auto;
+    /* Basis 0, not auto: the header is a wrap container (the eyebrow needs its own line),
+       and a wrap container moves an item that does not fit to the next line rather than
+       shrinking the one before it. Sized from its own text, a long title pushed the
+       ordinal off the row; from 0 it takes only the slack the pill and ordinal leave. */
+    flex: 1 1 0;
     min-width: 0;
 }
+
+/* Narrow: the pill and the ordinal together take 150px of a ~260px card, and sharing the
+   row with them squeezed a project title into a ten-line column. The name takes the whole
+   row here and the two controls drop to the row under it, the ordinal still closing it on
+   the right. Inline with the title is the desktop arrangement; there is no room for it. */
+@media (max-width: 700px) {
+    .wiki-card .card-title {
+        flex: 1 1 100%;
+    }
+}
+
+/* The card's glyph carries its accent, matching its left stripe. The nudge is optical:
+   the glyph's ink sits high in its own box, so geometric centering reads as too high. */
+.wiki-card .card-title .chip-icon {
+    color: var(--sc, var(--accent));
+    flex: 0 0 auto;
+    align-self: center;
+    transform: translateY(1px);
+}
+
+/* The card's pieces (hook, fact grid, preview image, prose) each zero their own
+   margins, so without a gap here the hook line sits flush against the image below it.
+   One rhythm value keeps every card's internal spacing identical. */
+.wiki-card .card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+/* The hook is a lead line, so it sits a step above body prose in size and a step below
+   the title in weight. Three graded text tiers carry the card's hierarchy: --ink for the
+   name, --ink-soft for this lead and the prose, --muted for the kicker. */
 .wiki-card .card-summary {
     margin: 0;
     color: var(--ink-soft);
-    font-size: 0.98rem;
-    line-height: 1.5;
+    font-size: 1.06rem;
+    line-height: 1.55;
+    max-width: 60ch;
 }
-.wiki-card .card-body { margin: 0; }
-.wiki-card .card-body > :first-child { margin-top: 0; }
-.wiki-card .card-body > :last-child { margin-bottom: 0; }
-/* Readable, not-tiny sub-section headings inside a card body. */
-.wiki-card .card-body h2 {
-    font-family: inherit; font-weight: 700; font-size: 1.08rem;
-    margin: 18px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--border);
+
+/* Fact grid: leading `### Label` + value pairs, hoisted out of the prose and set
+   across in columns. Auto-fit means 1 fact fills the row and 3+ split into columns,
+   with no per-page tuning. Rules above and below fence it off from the narrative. */
+.wiki-card .card-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 4px 26px;
+    margin: 0;
+    padding: 14px 0;
+    /* Both fences are painted as gradient layers rather than borders, so they taper
+       off at each end like every other rule instead of squaring against the card. */
+    background-image: linear-gradient(90deg,
+            transparent 0,
+            var(--border-strong) var(--rule-lead),
+            var(--border-strong) var(--rule-hold),
+            transparent 100%),
+        linear-gradient(90deg,
+            transparent 0,
+            var(--border-strong) var(--rule-lead),
+            var(--border-strong) var(--rule-hold),
+            transparent 100%);
+    background-size: 100% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 0, 0 100%;
+}
+
+.wiki-card .card-facts .fact {
+    min-width: 0;
+}
+
+.wiki-card .card-facts dt {
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--muted);
+    margin: 0 0 3px;
+}
+
+.wiki-card .card-facts dd {
+    margin: 0;
     color: var(--ink);
+    font-size: 0.95rem;
+    line-height: 1.45;
 }
-.wiki-card .card-body h3 { font-family: inherit; font-weight: 700; font-size: 0.98rem; margin: 14px 0 6px; color: var(--ink-soft); }
-.wiki-card .card-body h4 { font-family: inherit; font-weight: 700; font-size: 0.92rem; margin: 12px 0 6px; color: var(--ink-soft); }
+
+.wiki-card .card-body {
+    margin: 0;
+}
+
+/* Long lists of short items run in two columns (tagged by view.js::columnizeLists).
+   break-inside keeps an item from splitting across the column boundary. */
+.wiki-card .card-body ul.cols,
+.wiki-card .card-body ol.cols {
+    columns: 2;
+    column-gap: 32px;
+}
+
+.wiki-card .card-body ul.cols li,
+.wiki-card .card-body ol.cols li {
+    break-inside: avoid;
+}
+
+@media (max-width: 640px) {
+
+    .wiki-card .card-body ul.cols,
+    .wiki-card .card-body ol.cols {
+        columns: 1;
+    }
+}
+
+/* Hold the prose to a readable measure. The card is as wide as the article, which is far
+   wider than a comfortable line, so paragraphs get a measure of their own while grids,
+   images and tables keep the full width. */
+.wiki-card .card-body p,
+.wiki-card .card-body li {
+    max-width: 68ch;
+}
+
+.wiki-card .card-body> :first-child {
+    margin-top: 0;
+}
+
+.wiki-card .card-body> :last-child {
+    margin-bottom: 0;
+}
+
+/* Sub-section headings inside a card body. Each is preceded by a mini rule and a
+   generous gap, so it is obvious where one topic ends and the next begins. The rule is
+   a pseudo-element (not the gradient background-image the page headers use) so it does
+   not join the h1/h2/h3/hr sequence colorizeRules walks. */
+.wiki-card .card-body h2 {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin: 26px 0 10px;
+    padding-top: 16px;
+    color: var(--muted);
+    position: relative;
+}
+
+.wiki-card .card-body h2::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    /* Wider than the old 28px block because the tail is spent tapering out; the solid
+       run still reads as the same short mark. */
+    width: 40px;
+    height: 2px;
+    background: linear-gradient(90deg, var(--sc, var(--border-strong)), transparent);
+    opacity: 0.75;
+}
+
+.wiki-card .card-body>h2:first-child {
+    margin-top: 4px;
+}
+
+.wiki-card .card-body h3 {
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 0.98rem;
+    margin: 14px 0 6px;
+    color: var(--ink-soft);
+}
+
+.wiki-card .card-body h4 {
+    font-family: inherit;
+    font-weight: 500;
+    font-size: 0.92rem;
+    margin: 12px 0 6px;
+    color: var(--ink-soft);
+}
 
 /* Project media: preview image, sized modestly. */
-.project-media { display: flex; flex-direction: column; gap: 10px; }
-/* Dim the bright white of PDF preview screenshots so they're easier on the eyes. */
-.project-media img {
-    width: 100%; max-width: 460px; border-radius: 8px; border: 1px solid var(--border);
-    opacity: 0.82; filter: brightness(0.94);
+.project-media {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-/* PDF link button — sits top-right of the project card header. */
+/* Dim the bright white of PDF preview screenshots so they're easier on the eyes. */
+.project-media img {
+    width: 100%;
+    max-width: 460px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    opacity: 0.82;
+    filter: brightness(0.94);
+}
+
+/* PDF link button, sits top-right of the project card header. Same pill as a section
+   chip (32px box, hairline outline, colored glyph + cream label) so the site reads as
+   one control language; keep in sync with `.section-nav .sec` and `.tb-btn`. Its color
+   is the card's own accent rather than a section color. */
 .btn-pdf {
     flex: 0 0 auto;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 7px 13px;
+    justify-content: center;
+    gap: 8px;
+    height: 32px;
+    /* optical left inset, see .section-nav .sec */
+    padding: 0 11px 0 9.5px;
     background: transparent;
-    border: 2.5px solid var(--sc, var(--border-strong));
-    border-radius: 20px;
-    font-weight: 600;
-    font-size: 0.85rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--sc, var(--ink));
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 0.92rem;
+    line-height: 1;
+    color: var(--ink-soft);
+    /* ramp stops are border-safe, not text-safe; see .section-nav */
     text-decoration: none;
     white-space: nowrap;
-    transition: background 0.15s;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
 }
-.btn-pdf-icon { flex: 0 0 auto; }
-.btn-pdf:hover { text-decoration: none; background: color-mix(in srgb, var(--sc, var(--accent)) 15%, transparent); }
+
+/* It is a link inside the article, so `.wiki-article a:visited` would otherwise repaint
+   the label dusty rose once the reader opens the PDF. A control is not prose: it must
+   look the same before and after. Needs the extra class to out-specify that rule. */
+.wiki-article a.btn-pdf:visited {
+    color: var(--ink-soft);
+}
+
+.wiki-article a.btn-pdf:hover {
+    color: var(--ink);
+}
+
+.btn-pdf-icon {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    color: var(--sc, var(--muted));
+}
+
+.btn-pdf:hover {
+    text-decoration: none;
+    color: var(--ink);
+    border-color: var(--sc, var(--accent));
+    background: color-mix(in srgb, var(--sc, var(--accent)) 12%, transparent);
+}
 
 /* ---------- Collapsible section headers (click title to fold) ---------- */
-.collapse-toggle { cursor: pointer; position: relative; user-select: none; }
-.collapsible-body.collapsed { display: none; }
+.collapse-toggle {
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+}
+
+.collapsible-body.collapsed {
+    display: none;
+}
+
+/* ---------- Click-to-fold cards ---------- */
+/* Every card loads OPEN and as tall as its own content; clicking anywhere on it that is
+   not a link folds it to its glyph and name. js/wiki/collapse.js owns the click surface
+   and stamps `card-collapsed`; everything the fold does is here.
+
+   This replaced a fixed-height preview panel (`--panel-h`, a masked `.card-body` clamp and
+   a `Read more` control). That version made every card exactly one viewport so the deck
+   above had uniform panels to recede between, at the cost of cropping every card's prose
+   whether or not the reader wanted it cropped. Nothing is cropped now; the reader compacts
+   the deck themselves, which is why there is no clamp height to derive any more and why
+   --panel-h and --peek-h are gone from the token block.
+
+   A folded card is one big control, so it takes the pointer over its whole box. An open
+   card does not: its body is prose to be read and selected, and only the header carries
+   the affordance. */
+.wiki-card.card-collapsed,
+.wiki-card .card-head {
+    cursor: pointer;
+}
+
+/* Folded: glyph, name and ordinal only. The ordinal shares the name's line now, so it
+   stays and the reader keeps their place in the sequence while the deck is compacted.
+   `display: none` rather than a height animation, because the
+   deck's snap positions are measured off these heights and a card mid-transition would
+   have the reader land between two of them. */
+.wiki-card.card-collapsed .card-content,
+.wiki-card.card-collapsed .card-eyebrow,
+.wiki-card.card-collapsed .btn-pdf {
+    display: none;
+}
+
+/* The head's hairline fences the header off from content; folded there is none to fence.
+   The padding it carried goes with it, so the card closes up to its name. */
+.wiki-card.card-collapsed .card-head {
+    padding-bottom: 0;
+}
+
+.wiki-card.card-collapsed .card-head::after {
+    display: none;
+}
+
+/* Folded the card is a row, not a panel: it loses the internal gap that separated its
+   pieces and tightens to the name it is showing. */
+.wiki-card.card-collapsed {
+    gap: 0;
+    padding: 14px 22px;
+}
+
+/* The whole folded card is the control, so it takes the header's hover feedback across
+   its full box rather than only under the name. */
+.wiki-card.card-collapsed:hover {
+    border-color: color-mix(in srgb, var(--sc, var(--card-border)) 55%, var(--card-border));
+}
+
+/* ---------- The card carousel ---------- */
+/* A page's cards read as a vertical carousel of panels. All of the movement is native
+   scrolling: the snap points below settle each card under the toolbar, and js/wiki/deck.js
+   only marks which card owns the focus line so the rest can recede. Nothing is hidden and
+   nothing intercepts the wheel, so the page height never changes under the reader.
+
+   Snapping is `proximity`, not `mandatory`, on purpose: a card taller than the viewport
+   has to be readable by ordinary scrolling, and mandatory would drag the reader back to
+   its top every time the scroll rested. */
+html {
+    scroll-snap-type: y proximity;
+}
+
+.wiki-card.deck-card {
+    scroll-snap-align: start;
+    scroll-margin-top: calc(var(--topbar-h) + var(--title-h, 0px) + var(--snap-gap));
+    margin-bottom: var(--card-gap);
+    /* Compositor-only recede: scale and opacity never touch layout, so the snap
+       positions stay fixed and the carousel cannot feed back into its own scrolling.
+
+       Softer than it was: a neighbour folded down to its name sits fully on screen rather
+       than entering as a sliver, and the old 0.38 read as a broken card rather than as
+       background. */
+    transform: scale(0.955);
+    opacity: 0.45;
+    /* Short on purpose. The recede is feedback on where the scroll landed, so it has to
+       finish inside the flick rather than trail it: at 0.32s the handover was still
+       running after the scroll had stopped, which read as the deck lagging the reader. */
+    transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1),
+        border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* The immediate neighbours sit between the two, which is what gives the column depth
+   rather than a flat pair of on/off states. */
+.wiki-card.deck-card.deck-near {
+    transform: scale(0.975);
+    opacity: 0.72;
+}
+
+/* In focus: full size, and lifted off the article by a shadow and its own accent so the
+   card being read is unmistakable without a second color entering the page. */
+.wiki-card.deck-card.deck-active {
+    transform: none;
+    opacity: 1;
+    border-color: color-mix(in srgb, var(--sc, var(--card-border)) 55%, var(--card-border));
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.34);
+}
+
+/* An out-of-focus card is still a link target and still reachable by keyboard, so it
+   comes forward on hover or whenever focus lands anywhere inside it. */
+.wiki-card.deck-card:hover,
+.wiki-card.deck-card:focus-within {
+    opacity: 1;
+}
+
+.card-title:focus-visible {
+    outline: 2px solid var(--sc, var(--accent));
+    outline-offset: 3px;
+    border-radius: 4px;
+}
+
+/* There is deliberately NO runway below the carousel. An earlier `.deck-tail` (74vh) let
+   the last card be scrolled up to the top of the viewport, but it cost most of a viewport
+   of empty page after the deck ended, which reads as the site having run out rather than
+   as headroom. The document now ends with the last card, so the scroll stops with it.
+
+   Nothing is lost: `.wiki-main`'s own bottom padding (--dock-bar-h + 40px) keeps the last
+   card clear of the fixed chat bar, and at maximum scroll the last card still contains the
+   focus line, so it becomes `.deck-active` like any other. It simply settles a little
+   below its snap position instead of at it, which is the correct end of a deck. */
+
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-snap-type: none;
+    }
+
+    .wiki-card.deck-card {
+        transform: none;
+        opacity: 1;
+        transition: none;
+    }
+}
 
 /* Article image gallery (photos page etc.) */
-.wiki-article img { max-width: 100%; border-radius: 8px; }
-.wiki-article p > img { display: block; margin: 10px 0; }
+.wiki-article img {
+    max-width: 100%;
+    border-radius: 10px;
+}
+
+/* Document scans inside a card are near-white and otherwise dominate the warm page:
+   cap their width and take the glare off so they sit in the palette. Both selectors
+   must out-specify `.wiki-article img` above, which is declared later at equal
+   specificity and would otherwise win the cascade and restore max-width: 100%. */
+.wiki-card .project-media img,
+.wiki-card .card-body img {
+    width: 100%;
+    max-width: 460px;
+    border: 1px solid var(--border);
+    opacity: 0.86;
+    filter: brightness(0.93) sepia(0.12);
+}
+
+/* The scan is shown whole: a project's preview is the document, so it is never cropped.
+   These are portrait pages (~0.77 aspect), so the 460px cap above makes each one ~595px
+   tall. An earlier rule cropped them to a 20vh band with object-fit: cover, because the
+   card was then pinned to a derived one-viewport panel (--panel-h) that a full page would
+   have overflowed. That panel is gone (see the fold note above), so the crop was cutting
+   ~70% off every scan to buy height nothing needs anymore. `width: 100%` is what keeps
+   the cap responsive: max-width: 460px out-specifies `.wiki-article img`'s max-width:
+   100%, so without it a narrow card would overflow. The dim stays deliberately: these
+   pages are near-white and would otherwise be the brightest thing on the site. */
+
+.wiki-article p>img {
+    display: block;
+    margin: 10px 0;
+}
 
 /* ---------- Infobox (home page) ---------- */
 .wiki-infobox {
@@ -440,62 +1439,228 @@ a:hover { text-decoration: underline; }
     overflow: hidden;
     font-size: 0.86rem;
 }
+
 .wiki-infobox .ib-caption {
     padding: 8px 12px 12px;
     text-align: center;
     color: var(--ink-soft);
     font-weight: 600;
 }
-.wiki-infobox img { width: 100%; display: block; border-radius: 0; }
-.wiki-infobox dl { margin: 0; padding: 4px 12px 12px; }
-.wiki-infobox dt { font-weight: 700; color: var(--ink); margin-top: 8px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
-.wiki-infobox dd { margin: 2px 0 0; color: var(--ink-soft); }
 
-.wiki-page-error { color: var(--ink-soft); }
+.wiki-infobox img {
+    width: 100%;
+    display: block;
+    border-radius: 0;
+}
+
+.wiki-infobox dl {
+    margin: 0;
+    padding: 4px 12px 12px;
+}
+
+.wiki-infobox dt {
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 8px;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.wiki-infobox dd {
+    margin: 2px 0 0;
+    color: var(--ink-soft);
+}
+
+.wiki-page-error {
+    color: var(--ink-soft);
+}
+
+/* ---------- Sticky table of contents (wide screens only) ---------- */
+/* Lives in the left gutter of the centered article, so it never shifts the article
+   or the chat dock (both stay centered on --maxw). Hidden when the gutter is too
+   narrow to hold it. Anchors scroll in-page; they never touch the hash router. */
+.wiki-toc {
+    position: fixed;
+    top: calc(var(--topbar-h) + 34px);
+    left: calc(50% - var(--maxw) / 2 - 16px);
+    transform: translateX(-100%);
+    width: 184px;
+    max-height: 72vh;
+    overflow-y: auto;
+    padding: 2px 12px 8px;
+    border-left: 2px solid var(--border-strong);
+    font-size: 0.85rem;
+    z-index: 40;
+}
+
+.wiki-toc .toc-title {
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin: 0 0 8px;
+}
+
+.wiki-toc ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+/* Outlined chips need their own air; touching borders would read as one box. */
+.wiki-toc li {
+    margin: 0 0 5px;
+}
+
+.wiki-toc li.toc-sub {
+    padding-left: 12px;
+}
+
+/* A real chip, same as `.section-nav .sec` and `.home-index a`: standing outline that
+   defines the control, transparent fill, colored glyph, cream label, weight 500. Keep
+   the three in sync. The two departures are forced by the 184px rail: the type is a step
+   smaller, and a wrapping label means a `min-height` plus vertical padding instead of the
+   chips' fixed 32px box. */
+.wiki-toc a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    min-height: 32px;
+    /* optical left inset, see .section-nav .sec */
+    padding: 5px 11px 5px 9.5px;
+    border: 1px solid var(--border-strong);
+    border-radius: 999px;
+    background: transparent;
+    line-height: 1.3;
+    transition: background 0.16s, border-color 0.16s, color 0.16s;
+}
+
+/* Entries wrap to two or three lines, so the glyph centers on the whole label block. */
+.wiki-toc a .chip-icon {
+    color: var(--sc, var(--muted));
+    flex: 0 0 auto;
+}
+
+.wiki-toc a:hover {
+    color: var(--ink);
+    text-decoration: none;
+    border-color: var(--sc, var(--accent));
+    background: color-mix(in srgb, var(--sc, var(--accent)) 12%, transparent);
+}
+
+/* The entry whose card is on screen, styled exactly like the active section chip: same
+   border, same 20% fill, one step above hover. Last, so it wins while hovered. */
+.wiki-toc a.toc-active {
+    color: var(--ink);
+    border-color: var(--sc, var(--accent));
+    background: color-mix(in srgb, var(--sc, var(--accent)) 20%, transparent);
+}
+
+/* Offset in-page jumps so a target header clears the sticky topbar. */
+.wiki-article h1,
+.wiki-article h2,
+.wiki-embed .embed-title,
+.wiki-card .card-title {
+    scroll-margin-top: 70px;
+}
+
+@media (max-width: 1400px) {
+    .wiki-toc {
+        display: none;
+    }
+}
 
 /* ---------- Docked AI chat ---------- */
 .chat-dock {
     position: fixed;
-    left: 0; right: 0; bottom: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
     z-index: 70;
     display: flex;
     flex-direction: column;
     align-items: center;
     pointer-events: none;
 }
-.chat-dock > * { pointer-events: auto; }
+
+.chat-dock>* {
+    pointer-events: auto;
+}
 
 .chat-dock-panel {
     width: 100%;
-    max-width: var(--content-w); /* same width as the article */
+    max-width: var(--chat-w);
+    /* compact, narrower than the article */
     background: var(--surface);
     border: 1px solid var(--border);
     border-bottom: none;
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -6px 20px rgba(0,0,0,0.28);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.28);
     max-height: min(62vh, 560px);
     display: none;
     flex-direction: column;
     overflow: hidden;
 }
-.chat-dock.open .chat-dock-panel { display: flex; }
+
+.chat-dock.open .chat-dock-panel {
+    display: flex;
+}
 
 .chat-dock-header {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 10px 16px;
     border-bottom: 1px solid var(--border);
     background: var(--bg);
 }
-.chat-dock-title { font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; gap: 8px; }
-.ai-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgba(88,166,255,0.15); }
-.chat-dock-close { border: none; background: none; cursor: pointer; font-size: 1rem; color: var(--muted); padding: 4px 8px; border-radius: 6px; }
-.chat-dock-close:hover { background: var(--border); color: var(--ink); }
 
-.chat-window { flex: 1 1 auto; overflow-y: auto; padding: 16px; scroll-behavior: smooth; }
+.chat-dock-title {
+    font-weight: 700;
+    font-size: 0.92rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.ai-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+.chat-dock-close {
+    border: none;
+    background: none;
+    cursor: pointer;
+    font-size: 1rem;
+    color: var(--muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.chat-dock-close:hover {
+    background: var(--border);
+    color: var(--ink);
+}
+
+.chat-window {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 16px;
+    scroll-behavior: smooth;
+}
 
 .chat-dock-bar {
     width: 100%;
-    max-width: var(--content-w); /* same width as the article */
+    max-width: var(--chat-w);
+    /* compact, narrower than the article */
     display: flex;
     align-items: center;
     gap: 10px;
@@ -503,34 +1668,92 @@ a:hover { text-decoration: underline; }
     background: var(--surface);
     border: 1px solid var(--border);
     border-bottom: none;
-    border-radius: 14px 14px 0 0;
-    box-shadow: 0 -3px 14px rgba(0,0,0,0.22);
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -3px 14px rgba(0, 0, 0, 0.22);
 }
-.chat-dock.open .chat-dock-bar { border-radius: 0; box-shadow: none; border-top: 1px solid var(--border); }
-.chat-dock-toggle {
-    flex: 0 0 auto; width: 34px; height: 34px; border-radius: 8px;
-    border: 1px solid var(--border-strong); background: var(--bg); color: var(--ink-soft);
-    cursor: pointer; font-size: 0.9rem; line-height: 1;
-}
-.chat-dock-toggle:hover { background: var(--surface); }
-.chat-dock.open .chat-dock-toggle { transform: rotate(180deg); }
 
-.chat-input-area { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; }
+.chat-dock.open .chat-dock-bar {
+    border-radius: 0;
+    box-shadow: none;
+    border-top: 1px solid var(--border);
+}
+
+.chat-dock-toggle {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--ink-soft);
+    cursor: pointer;
+    font-size: 0.9rem;
+    line-height: 1;
+}
+
+.chat-dock-toggle:hover {
+    background: var(--surface);
+}
+
+.chat-dock.open .chat-dock-toggle {
+    transform: rotate(180deg);
+}
+
+.chat-input-area {
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
 #user-input {
-    flex: 1 1 auto; padding: 11px 14px; border: 1px solid var(--border-strong);
-    border-radius: 22px; font-size: 0.95rem; outline: none; background: var(--bg); color: var(--ink);
+    flex: 1 1 auto;
+    padding: 11px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 22px;
+    font-size: 0.95rem;
+    outline: none;
+    background: var(--bg);
+    color: var(--ink);
 }
-#user-input:focus { border-color: var(--accent); background: var(--surface); }
+
+#user-input:focus {
+    border-color: var(--accent);
+    background: var(--surface);
+}
+
 #send-btn {
-    flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%;
-    border: none; cursor: pointer;
-    /* Same rainbow flag the sections use (red → purple), shared var — horizontal row stripes. */
-    background: var(--rainbow);
-    display: flex; align-items: center; justify-content: center;
+    flex: 0 0 auto;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: none;
+    cursor: pointer;
+    /* Solid accent: the send action is the page's primary control, so it gets the
+       scarce 10% color on its own. (The full ramp reads muddy at button size.) */
+    background: var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: filter 0.15s, transform 0.15s;
 }
-#send-btn:hover { filter: brightness(1.1); }
-#send-btn svg { width: 20px; height: 20px; fill: #fff; }
-#send-btn:disabled, #user-input:disabled { opacity: 0.6; cursor: not-allowed; }
+
+#send-btn:hover {
+    filter: brightness(1.08);
+    transform: scale(1.05);
+}
+
+#send-btn svg {
+    width: 19px;
+    height: 19px;
+    fill: #2A1A14;
+}
+
+#send-btn:disabled,
+#user-input:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
 
 /* Chat message bubbles (reused by ui.js) */
 .message {
@@ -543,36 +1766,153 @@ a:hover { text-decoration: underline; }
     word-wrap: break-word;
     overflow-wrap: anywhere;
 }
-.message.user { margin-left: auto; background: rgba(255, 255, 255, 0.06); color: var(--ink); border: 1px solid var(--border); border-bottom-right-radius: 4px; }
-.message.bot { margin-right: auto; background: var(--bg); color: var(--ink); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
-.message.bot p:first-child { margin-top: 0; }
-.message.bot p:last-child { margin-bottom: 0; }
-.message.bot p { margin: 0 0 8px; }
-.message.bot a { color: var(--link); }
-.message.bot h1, .message.bot h2, .message.bot h3 { font-size: 1.02rem; margin: 8px 0 4px; font-family: inherit; border: none; padding: 0; }
-.message.bot ul, .message.bot ol { margin: 4px 0 8px; padding-left: 20px; }
-.message.bot table { border-collapse: collapse; margin: 6px 0; font-size: 0.86rem; }
-.message.bot th, .message.bot td { border: 1px solid var(--border-strong); padding: 5px 8px; }
-.message.bot code { background: #2a2a2a; padding: 1px 4px; border-radius: 4px; }
-.warm-up-message { font-style: italic; color: var(--muted); background: none !important; border: none !important; }
 
-.loading-dots { display: inline-flex; gap: 4px; padding: 4px 2px; }
-.loading-dots span { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite both; }
-.loading-dots span:nth-child(2) { animation-delay: 0.2s; }
-.loading-dots span:nth-child(3) { animation-delay: 0.4s; }
-@keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 1; } }
+.message.user {
+    margin-left: auto;
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-bottom-right-radius: 4px;
+}
+
+.message.bot {
+    margin-right: auto;
+    background: var(--bg);
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-bottom-left-radius: 4px;
+}
+
+.message.bot p:first-child {
+    margin-top: 0;
+}
+
+.message.bot p:last-child {
+    margin-bottom: 0;
+}
+
+.message.bot p {
+    margin: 0 0 8px;
+}
+
+.message.bot a {
+    color: var(--link);
+}
+
+.message.bot h1,
+.message.bot h2,
+.message.bot h3 {
+    font-size: 1.02rem;
+    margin: 8px 0 4px;
+    font-family: inherit;
+    border: none;
+    padding: 0;
+}
+
+.message.bot ul,
+.message.bot ol {
+    margin: 4px 0 8px;
+    padding-left: 20px;
+}
+
+.message.bot table {
+    border-collapse: collapse;
+    margin: 6px 0;
+    font-size: 0.86rem;
+}
+
+.message.bot th,
+.message.bot td {
+    border: 1px solid var(--border-strong);
+    padding: 5px 8px;
+}
+
+.message.bot code {
+    background: #3A3936;
+    color: #F0C08A;
+    padding: 1px 5px;
+    border-radius: 5px;
+}
+
+.warm-up-message {
+    font-style: italic;
+    color: var(--muted);
+    background: none !important;
+    border: none !important;
+}
+
+.loading-dots {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px 2px;
+}
+
+.loading-dots span {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--muted);
+    animation: blink 1.2s infinite both;
+}
+
+.loading-dots span:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.loading-dots span:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes blink {
+
+    0%,
+    80%,
+    100% {
+        opacity: 0.25;
+    }
+
+    40% {
+        opacity: 1;
+    }
+}
 
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
-    .topbar-inner { gap: 8px; padding: 8px 14px; }
-    .section-nav { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; gap: 2px; }
-    .section-nav .sec { padding: 6px 10px; font-size: 0.88rem; }
-    .search-wrap { order: 2; }
-    #wiki-search { width: 150px; }
 
-    .wiki-main { padding: 16px 14px calc(var(--dock-bar-h) + 40px); }
-    .wiki-article { padding: 22px 18px 30px; }
-    .wiki-article h1 { font-size: 1.7rem; }
-    .wiki-infobox { float: none; width: 100%; max-width: 100%; margin: 0 0 18px; }
-    .message { max-width: 90%; }
+    /* Stays one row: icon-only chips (from the 1080px rule) plus a narrower search. */
+    .topbar-inner {
+        gap: 8px;
+        padding: 8px 12px;
+    }
+
+    .section-nav {
+        gap: 2px;
+    }
+
+    #wiki-search {
+        width: 132px;
+    }
+
+    .wiki-main {
+        padding: 16px 14px calc(var(--dock-bar-h) + 40px);
+    }
+
+    .wiki-article {
+        padding: 22px 18px 30px;
+    }
+
+    .wiki-article h1 {
+        font-size: 1.7rem;
+    }
+
+    .wiki-infobox {
+        float: none;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 0 18px;
+    }
+
+    .message {
+        max-width: 90%;
+    }
 }

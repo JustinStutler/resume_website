@@ -4,7 +4,7 @@ title: Data Science & Mathematics Skills
 type: wiki
 parent: skills
 related: [skills-ai-machine-learning, house-prices]
-summary: Justin's data science and math skills — statistical modeling, regression, feature engineering, Bayesian/Monte Carlo methods, and visualization.
+summary: My data science and math skills, statistical modeling, regression, feature engineering, Bayesian/Monte Carlo methods, and visualization.
 tags: [data-science, statistics, regression, feature-engineering, bayesian, visualization]
 sources: [resume, courses]
 last_updated: 2026-07-10

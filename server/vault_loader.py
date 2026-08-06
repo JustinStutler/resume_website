@@ -110,6 +110,8 @@ def load_vault(vault_path):
             vault[page_id] = {
                 "id": page_id,
                 "title": metadata.get("title", filename.replace(".md", "")),
+                # optional terse label for navigation chrome (table of contents)
+                "short_title": metadata.get("short_title", ""),
                 "tags": _as_list(metadata.get("tags", [])),
                 "type": metadata.get("type", "source"),
                 "parent": metadata.get("parent", ""),
@@ -168,7 +170,7 @@ def build_index_summary(vault):
         desc = page.get("summary") or page.get("title")
         tags = ", ".join(page["tags"]) if page["tags"] else "none"
         marker = " (source)" if page.get("type") == "source" else ""
-        lines.append(f'{indent}- "{pid}"{marker} — {desc} [tags: {tags}]')
+        lines.append(f'{indent}- "{pid}"{marker}: {desc} [tags: {tags}]')
         for child in sorted(children.get(pid, []), key=sort_key):
             render(child, depth + 1)
 
@@ -183,7 +185,7 @@ def expand_related(vault, selected_ids, max_pages=MAX_CONTEXT_PAGES):
 
     Keeps the model's selected pages (validated against the vault), then pulls in
     their `related` neighbours until `max_pages` is reached. Preserves order and
-    de-duplicates. Pure function — safe to unit test without the API.
+    de-duplicates. Pure function, safe to unit test without the API.
     """
     result = []
     for pid in selected_ids:

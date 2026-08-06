@@ -14,7 +14,7 @@ export function currentId() {
 export function navigate(id) {
     if (!id) return;
     if (currentId() === id) {
-        renderPage(id); // same page — re-render (e.g. clicked the active section)
+        renderPage(id); // same page, re-render (e.g. clicked the active section)
         return;
     }
     location.hash = '#/wiki/' + id;
