@@ -6,6 +6,7 @@ import { loadIndex, getHomeId, sectionOf } from './wiki/wikiIndex.js';
 import { initView } from './wiki/view.js';
 import { initRouter, navigate, currentId } from './wiki/router.js';
 import { initSearch } from './wiki/search.js';
+import { decorateChips } from './wiki/icons.js';
 import { initDock } from './chat/dock.js';
 
 const SECTION_IDS = ['academics', 'career', 'projects', 'skills', 'personal', 'about-this-website'];
@@ -27,6 +28,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         initDock(); // chat can still work independently
         return;
     }
+
+    // Give each section chip its glyph (same set the home index uses).
+    decorateChips(document.querySelectorAll('#section-nav .sec'));
 
     // Section nav + home button → navigate.
     document.querySelectorAll('#section-nav .sec, .tb-home').forEach(a => {

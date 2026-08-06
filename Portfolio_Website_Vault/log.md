@@ -10,7 +10,7 @@ scope: meta
 Append-only record of structural changes to the vault (Karpathy LLM-wiki convention). Newest
 entries at the bottom. Grep-friendly: one dated block per change.
 
-## 2026-07-10 — Wikipedia-style restructure
+## 2026-07-10: Wikipedia-style restructure
 
 - Reorganized the flat `wiki/` into a Wikipedia-style tree: root `justin-stutler` → section hubs
   (`academics`, `career`, `projects`, `skills`, `personal`, `about-this-website`) → small

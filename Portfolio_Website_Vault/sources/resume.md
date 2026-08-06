@@ -5,7 +5,7 @@ tags: [resume, education, skills, work-experience, projects, python, ai, ml, fla
 type: source
 parent: justin-stutler
 related: [skills, education-usf-undergraduate, magmutual-insurance, projects]
-summary: Justin's professional resume — education, technical skills, academic projects, and work experience in one document.
+summary: Justin's professional resume, covering education, technical skills, academic projects, and work experience in one document.
 last_updated: 2026-07-10
 ---
 # Justin Stutler
@@ -15,8 +15,8 @@ StutlerJustin@gmail.com | Tampa, FL | https://JustinStutlerAI.netlify.app/
 ## Education
 
 **University of South Florida | Tampa, FL**
-- Master of Science in Data Intelligence — August 2025 - December 2026 (Expected)
-- Graduate Certificate of Artificial Intelligence — August 2025 - December 2026 (Expected)
+- Master of Science in Data Intelligence, August 2025 to December 2026 (Expected)
+- Graduate Certificate of Artificial Intelligence, August 2025 to December 2026 (Expected)
 - Bachelor of Information Science | Web Development Concentration | 3.67 GPA | May 2024 (Graduated)
 
 ## Technical Skills

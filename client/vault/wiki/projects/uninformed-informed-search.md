@@ -1,6 +1,7 @@
 ---
 id: uninformed-informed-search
 title: "Uninformed and Informed Search: Dominoes Puzzle"
+short_title: Search Algorithms
 tags: [projects, search-algorithms, a-star, iterative-deepening, heuristic, ai, dominoes, puzzle]
 type: wiki
 parent: projects
@@ -12,19 +13,19 @@ last_updated: 2026-07-10
 ---
 # Uninformed and Informed Search: Dominoes Puzzle
 
-**Course:** Introduction to AI (Fall 2025), University of South Florida
-**Report:** 64-page technical report with full implementation, results, and analysis
+Course: Introduction to AI (Fall 2025), University of South Florida
+Report: 64-page technical report with full implementation, results, and analysis
 
 ## Project Overview
 
-Justin implemented and compared two search algorithms -- Iterative Deepening (uninformed) and A* Search (informed) -- on a dominoes puzzle of increasing complexity (2x2, 3x3, and 4x4 grids). The goal was to demonstrate how heuristic-guided search dramatically outperforms blind search as problem complexity scales.
+I implemented and compared two search algorithms, Iterative Deepening (uninformed) and A* Search (informed), on a dominoes puzzle of increasing complexity (2x2, 3x3, and 4x4 grids). The goal was to demonstrate how heuristic-guided search dramatically outperforms blind search as problem complexity scales.
 
 ## The Dominoes Puzzle
 
-- **State:** An N x N grid containing N^2 domino tiles. Each domino is a square with a number on each of its 4 sides.
-- **Goal State:** Every side of a tile touching another tile's side must have the same numeric value (all adjacent sides match).
-- **Actions:** Swap any two tiles (each swap is one move with cost 1).
-- **Start State:** Randomly shuffled arrangement of tiles.
+- State: an N x N grid containing N^2 domino tiles. Each domino is a square with a number on each of its 4 sides.
+- Goal State: every side of a tile touching another tile's side must have the same numeric value (all adjacent sides match).
+- Actions: swap any two tiles (each swap is one move with cost 1).
+- Start State: randomly shuffled arrangement of tiles.
 
 ### State Space Size
 
@@ -40,14 +41,14 @@ Justin implemented and compared two search algorithms -- Iterative Deepening (un
 - Explores the deepest unexpanded node first, up to the current depth limit
 - If no solution found at depth d, restarts search at depth d+1
 - Cutoff: 100,000 expanded nodes maximum per run
-- **No heuristic** -- explores paths in a fixed manner regardless of how close a state is to the goal
+- No heuristic: explores paths in a fixed manner regardless of how close a state is to the goal
 
 ## Algorithm 2: A* Search (Informed)
 
 - Expands the node with the lowest f(n) = g(n) + h(n)
-- **g(n):** Cost from start to current node (number of swaps made)
-- **h(n):** Heuristic -- number of mismatched adjacent tile sides
-- The heuristic is **not admissible** (can overestimate), meaning A* is not guaranteed to find the optimal solution, but it effectively prioritizes states closer to the goal
+- g(n): cost from start to current node (number of swaps made)
+- h(n): heuristic, the number of mismatched adjacent tile sides
+- The heuristic is not admissible (can overestimate), meaning A* is not guaranteed to find the optimal solution, but it effectively prioritizes states closer to the goal
 - Tie-breaking: prefer lower g(n); if still tied, random selection
 
 ### Heuristic Design
@@ -67,17 +68,17 @@ Each algorithm was run 10 times on each grid size with random initial states.
 
 ### Key Observations
 
-**2x2 Grid:** Both algorithms solved all 10 instances easily. Iterative Deepening actually expanded fewer nodes on average (2.8 vs 3.7) because the problem is trivial -- solutions are found in 1-2 moves.
+2x2 Grid: both algorithms solved all 10 instances easily. Iterative Deepening actually expanded fewer nodes on average (2.8 vs 3.7) because the problem is trivial, with solutions found in 1-2 moves.
 
-**3x3 Grid:** A* dramatically outperformed ID. A* solved all 10 in an average of 228.5 expanded states vs. ID's 44,166.2. ID failed once by hitting the 100,000-node limit. A* solutions ranged from 4-8 moves.
+3x3 Grid: A* dramatically outperformed ID. A* solved all 10 in an average of 228.5 expanded states vs. ID's 44,166.2. ID failed once by hitting the 100,000-node limit. A* solutions ranged from 4-8 moves.
 
-**4x4 Grid:** Iterative Deepening failed all 10 attempts (always hit the 100,000-node limit). A* solved all 10, averaging 16,155.1 expanded states with solutions in 11-16 moves. Individual A* runs ranged from just 23 states expanded (11 moves) to 58,678 states (13 moves), showing high variance depending on the initial configuration.
+4x4 Grid: Iterative Deepening failed all 10 attempts (always hit the 100,000-node limit). A* solved all 10, averaging 16,155.1 expanded states with solutions in 11-16 moves. Individual A* runs ranged from just 23 states expanded (11 moves) to 58,678 states (13 moves), showing high variance depending on the initial configuration.
 
 ## Analysis and Conclusions
 
 - As problem complexity grows exponentially, informed search becomes essential
 - The heuristic (mismatched sides) guides A* toward promising states, avoiding the blind exploration that cripples Iterative Deepening
-- Even a non-admissible heuristic provides enormous practical benefit -- A* found solutions in all 30 test cases while ID failed 11 times
+- Even a non-admissible heuristic provides enormous practical benefit: A* found solutions in all 30 test cases while ID failed 11 times
 - A*'s branching factor matches the successor count (6, 36, 120) but the heuristic prunes the effective search space dramatically
 - The 4x4 grid's state space (~2 x 10^13 states) is completely intractable for uninformed search but manageable for A* with a good heuristic
 
