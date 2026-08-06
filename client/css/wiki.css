@@ -919,21 +919,10 @@ a:hover {
     gap: 14px;
     padding-bottom: 12px;
     position: relative;
-    /* The kicker takes a full-width line of its own above the name. Wrapping is what
+    /* The eyebrow takes a full-width line of its own above the name. Wrapping is what
        lets it do that without a wrapper element around the title, which would break the
        `.card-head > .card-title` selector the contents nav is built on. */
     flex-wrap: wrap;
-}
-
-/* Mono kicker: the card's kind on the left, its ordinal on the right. Small, wide-tracked
-   and quiet, so it labels the card without competing with the name underneath it. */
-.card-kicker {
-    flex: 0 0 100%;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    margin-bottom: 9px;
 }
 
 .card-eyebrow,
@@ -946,7 +935,11 @@ a:hover {
     line-height: 1.4;
 }
 
+/* Small, wide-tracked and quiet, on its own line above the name so it labels the card
+   without competing with it. */
 .card-eyebrow {
+    flex: 0 0 100%;
+    margin-bottom: 9px;
     color: var(--muted);
     min-width: 0;
     overflow: hidden;
@@ -954,11 +947,18 @@ a:hover {
     white-space: nowrap;
 }
 
-/* The ordinal carries the card's own accent: it is the one place the number sequence
-   reads as part of the section rather than as chrome. */
+/* The ordinal closes the title's line. It carries the card's own accent: the one place the
+   number sequence reads as part of the section rather than as chrome. Centred against the
+   line rather than baseline-aligned, since the PDF pill next to it is the taller item and
+   sets the row's height. */
 .card-num {
     color: var(--sc, var(--muted));
     flex: 0 0 auto;
+    align-self: center;
+    /* Always ends its row. On a wide card the title has already taken the slack and this
+       does nothing; on a narrow one, where the ordinal can be the only thing on its row,
+       it is what keeps it on the right instead of falling back to the left edge. */
+    margin-left: auto;
 }
 
 /* The hairline fencing the header off from the content. Directional, like the page
@@ -994,8 +994,22 @@ a:hover {
     font-weight: 600;
     margin: 0;
     color: var(--ink);
-    flex: 1 1 auto;
+    /* Basis 0, not auto: the header is a wrap container (the eyebrow needs its own line),
+       and a wrap container moves an item that does not fit to the next line rather than
+       shrinking the one before it. Sized from its own text, a long title pushed the
+       ordinal off the row; from 0 it takes only the slack the pill and ordinal leave. */
+    flex: 1 1 0;
     min-width: 0;
+}
+
+/* Narrow: the pill and the ordinal together take 150px of a ~260px card, and sharing the
+   row with them squeezed a project title into a ten-line column. The name takes the whole
+   row here and the two controls drop to the row under it, the ordinal still closing it on
+   the right. Inline with the title is the desktop arrangement; there is no room for it. */
+@media (max-width: 700px) {
+    .wiki-card .card-title {
+        flex: 1 1 100%;
+    }
 }
 
 /* The card's glyph carries its accent, matching its left stripe. The nudge is optical:
@@ -1262,11 +1276,13 @@ a:hover {
     cursor: pointer;
 }
 
-/* Folded: glyph and name only. `display: none` rather than a height animation, because the
+/* Folded: glyph, name and ordinal only. The ordinal shares the name's line now, so it
+   stays and the reader keeps their place in the sequence while the deck is compacted.
+   `display: none` rather than a height animation, because the
    deck's snap positions are measured off these heights and a card mid-transition would
    have the reader land between two of them. */
 .wiki-card.card-collapsed .card-content,
-.wiki-card.card-collapsed .card-kicker,
+.wiki-card.card-collapsed .card-eyebrow,
 .wiki-card.card-collapsed .btn-pdf {
     display: none;
 }
