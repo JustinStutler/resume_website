@@ -5,7 +5,7 @@ tags: [projects, computer-vision, deep-learning, housing, robotics, capstone, cn
 type: wiki
 parent: justin-stutler
 related: [deep-learning-capstone, transformer-rl-agent, ai-personal-assistant, house-prices, facial-recognition, robot-localization, uninformed-informed-search, senior-capstone, about-this-website]
-summary: Hub for Justin's academic and personal projects across AI, ML, computer vision, and web development; links to a page per project.
+summary: Hub for my academic and personal projects across AI, ML, computer vision, and web development; links to a page per project.
 sources: [resume, sop]
 last_updated: 2026-07-10
 ---

@@ -13,7 +13,7 @@ app = Flask(__name__)
 # Basic CORS setup (allows everything by default, but we fine-tune in handlers)
 CORS(app)
 
-# Rate limiter — uses X-Forwarded-For on Render (proxy), falls back to remote addr
+# Rate limiter: uses X-Forwarded-For on Render (proxy), falls back to remote addr
 limiter = Limiter(
     key_func=get_remote_address,
     app=app,
@@ -70,7 +70,7 @@ def ask_justin_ai():
             if "role" in item and "parts" in item
         ]
 
-        # A. Scope Guard (Stage 0) — reject off-topic queries
+        # A. Scope Guard (Stage 0): reject off-topic queries
         if not scope_guard.check_scope(user_query, client, MODEL_NAME):
             print(f"DEBUG: Query: '{user_query}' -> OUT OF SCOPE (rejected)")
             response = jsonify({"response": scope_guard.HARD_REFUSAL})

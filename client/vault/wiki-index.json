@@ -1,12 +1,13 @@
 {
   "home": "justin-stutler",
   "generated_from": "client/vault/wiki",
-  "count": 37,
+  "count": 35,
   "pages": {
     "justin-stutler": {
       "id": "justin-stutler",
       "path": "vault/wiki/justin-stutler.md",
       "title": "Justin Stutler",
+      "short_title": "",
       "summary": "Root overview of Justin Stutler and the top-level map of this knowledge base; start here and follow links to the relevant section.",
       "hook": "",
       "tags": [
@@ -30,7 +31,8 @@
       "id": "about-this-website",
       "path": "vault/wiki/about-website/about-this-website.md",
       "title": "How This Portfolio Website Works",
-      "summary": "Hub explaining this AI-powered portfolio — its LLM-wiki architecture, query flow, and tech stack.",
+      "short_title": "",
+      "summary": "Hub explaining this AI-powered portfolio, how a question becomes an answer, and what the site runs on.",
       "hook": "",
       "tags": [
         "portfolio",
@@ -43,30 +45,6 @@
       ],
       "parent": "justin-stutler",
       "related": [
-        "architecture-and-story",
-        "the-journey",
-        "query-flow",
-        "tech-stack",
-        "sop"
-      ]
-    },
-    "architecture-and-story": {
-      "id": "architecture-and-story",
-      "path": "vault/wiki/about-website/architecture-and-story.md",
-      "title": "Architecture and Story",
-      "summary": "Overview of this site's LLM-wiki architecture and a pointer to the fuller development story.",
-      "hook": "",
-      "tags": [
-        "architecture",
-        "llm-wiki",
-        "rag",
-        "information-retrieval",
-        "karpathy",
-        "story"
-      ],
-      "parent": "about-this-website",
-      "related": [
-        "the-journey",
         "query-flow",
         "tech-stack",
         "sop"
@@ -76,7 +54,8 @@
       "id": "query-flow",
       "path": "vault/wiki/about-website/query-flow.md",
       "title": "Query Flow",
-      "summary": "How a visitor's question becomes a grounded answer — scope classification, context retrieval from the markdown knowledge base, and grounded generation, plus failure cases.",
+      "short_title": "",
+      "summary": "How a visitor's question becomes a grounded answer, covering scope classification, context retrieval from the markdown knowledge base, and grounded generation, plus failure cases.",
       "hook": "",
       "tags": [
         "query-flow",
@@ -88,7 +67,6 @@
       ],
       "parent": "about-this-website",
       "related": [
-        "architecture-and-story",
         "tech-stack"
       ]
     },
@@ -96,7 +74,8 @@
       "id": "tech-stack",
       "path": "vault/wiki/about-website/tech-stack.md",
       "title": "Tech Stack",
-      "summary": "The technologies powering this site — Python Flask backend on Render, OpenRouter free-tier LLMs, an Obsidian markdown vault, and a vanilla-JS frontend on Netlify.",
+      "short_title": "",
+      "summary": "The technologies powering this site, a Python Flask backend on Render, OpenRouter free-tier LLMs, an Obsidian markdown vault, and a vanilla-JS frontend on Netlify.",
       "hook": "",
       "tags": [
         "tech-stack",
@@ -110,36 +89,16 @@
       ],
       "parent": "about-this-website",
       "related": [
-        "architecture-and-story",
         "query-flow",
         "about-this-website"
-      ]
-    },
-    "the-journey": {
-      "id": "the-journey",
-      "path": "vault/wiki/about-website/the-journey.md",
-      "title": "The Journey — From RAG to LLM-Wiki",
-      "summary": "How this site's knowledge base evolved from traditional RAG to a Wikipedia-style LLM-wiki, roughly 6-8 months before Karpathy popularized the idea.",
-      "hook": "",
-      "tags": [
-        "architecture",
-        "llm-wiki",
-        "rag",
-        "karpathy",
-        "story",
-        "development"
-      ],
-      "parent": "about-this-website",
-      "related": [
-        "about-this-website",
-        "architecture-and-story"
       ]
     },
     "academics": {
       "id": "academics",
       "path": "vault/wiki/academics/academics.md",
       "title": "Academics",
-      "summary": "Hub for Justin's education history; links to a page per institution plus full coursework and GRE scores.",
+      "short_title": "",
+      "summary": "Hub for my education history; links to a page per institution plus full coursework and GRE scores.",
       "hook": "",
       "tags": [
         "education",
@@ -154,11 +113,11 @@
       ],
       "parent": "justin-stutler",
       "related": [
-        "education-milton-high-school",
-        "education-university-of-north-georgia",
-        "education-kennesaw-state-university",
-        "education-usf-undergraduate",
         "education-usf-graduate",
+        "education-usf-undergraduate",
+        "education-kennesaw-state-university",
+        "education-university-of-north-georgia",
+        "education-milton-high-school",
         "courses",
         "gre-scores"
       ]
@@ -167,7 +126,8 @@
       "id": "education-kennesaw-state-university",
       "path": "vault/wiki/academics/education-kennesaw-state-university.md",
       "title": "Kennesaw State University",
-      "summary": "Justin's Computer Science study (AI focus) at Kennesaw State University (2020) — 3.75 GPA, Honor Roll, CS fundamentals.",
+      "short_title": "",
+      "summary": "My Computer Science study (AI focus) at Kennesaw State University (2020), 3.75 GPA, Honor Roll, CS fundamentals.",
       "hook": "",
       "tags": [
         "education",
@@ -190,7 +150,8 @@
       "id": "education-milton-high-school",
       "path": "vault/wiki/academics/education-milton-high-school.md",
       "title": "Milton High School",
-      "summary": "Justin's high school (2015-2018) in Georgia — game design, animation, and programming; earned AP credits and first got interested in AI.",
+      "short_title": "",
+      "summary": "My high school (2015-2018) in Georgia, game design, animation, and programming; I earned AP credits and first got interested in AI.",
       "hook": "",
       "tags": [
         "education",
@@ -210,7 +171,8 @@
       "id": "education-university-of-north-georgia",
       "path": "vault/wiki/academics/education-university-of-north-georgia.md",
       "title": "University of North Georgia",
-      "summary": "Justin's one semester at the University of North Georgia (Fall 2018) — general education courses, term GPA 2.75.",
+      "short_title": "",
+      "summary": "My one semester at the University of North Georgia (Fall 2018), general education courses, term GPA 2.75.",
       "hook": "",
       "tags": [
         "education",
@@ -228,8 +190,9 @@
     "education-usf-graduate": {
       "id": "education-usf-graduate",
       "path": "vault/wiki/academics/education-usf-graduate.md",
-      "title": "University of South Florida — Graduate",
-      "summary": "Justin's M.S. in Data Intelligence and Graduate Certificate in AI at USF (Aug 2025 - Dec 2026 expected), plus his May 2025 GRE scores.",
+      "title": "University of South Florida, Graduate",
+      "short_title": "",
+      "summary": "My M.S. in Data Intelligence and Graduate Certificate in AI at USF (Aug 2025 to Dec 2026 expected), plus my May 2025 GRE scores.",
       "hook": "",
       "tags": [
         "education",
@@ -251,8 +214,9 @@
     "education-usf-undergraduate": {
       "id": "education-usf-undergraduate",
       "path": "vault/wiki/academics/education-usf-undergraduate.md",
-      "title": "University of South Florida — Undergraduate",
-      "summary": "Justin's B.S. in Information Science (Web Development concentration) at USF, 2022-2024 — 3.67 GPA, Cum Laude.",
+      "title": "University of South Florida, Undergraduate",
+      "short_title": "",
+      "summary": "My B.S. in Information Science (Web Development concentration) at USF, 2022-2024, 3.67 GPA, Cum Laude.",
       "hook": "",
       "tags": [
         "education",
@@ -276,7 +240,8 @@
       "id": "career-direction",
       "path": "vault/wiki/career/career-direction.md",
       "title": "Current Career Direction",
-      "summary": "Justin's current career direction — pursuing graduate AI studies with the goal of becoming an AI Engineer who improves the full-stack development lifecycle.",
+      "short_title": "",
+      "summary": "My current career direction, pursuing graduate AI studies with the goal of becoming an AI Engineer who improves the full-stack development lifecycle.",
       "hook": "",
       "tags": [
         "career",
@@ -296,7 +261,8 @@
       "id": "career",
       "path": "vault/wiki/career/career.md",
       "title": "Career",
-      "summary": "Hub for Justin's professional experience and current career direction; links to a page per role.",
+      "short_title": "",
+      "summary": "Hub for my professional experience and current career direction; links to a page per role.",
       "hook": "",
       "tags": [
         "work",
@@ -317,7 +283,8 @@
       "id": "magmutual-insurance",
       "path": "vault/wiki/career/magmutual-insurance.md",
       "title": "MagMutual Insurance",
-      "summary": "Justin's 2020 role at MagMutual Insurance — Software Developer Intern who converted to Contractor, building Python/Go full-stack backend solutions in an Agile team.",
+      "short_title": "",
+      "summary": "My 2020 role at MagMutual Insurance, Software Developer Intern who converted to Contractor, building Python/Go full-stack backend solutions in an Agile team.",
       "hook": "",
       "tags": [
         "work",
@@ -341,7 +308,8 @@
       "id": "piehole",
       "path": "vault/wiki/career/piehole.md",
       "title": "PieHole",
-      "summary": "Justin's role as Operations Manager at PieHole (2016-2018), a high-volume food service business — team, inventory, and operations management.",
+      "short_title": "",
+      "summary": "My role as Operations Manager at PieHole (2016-2018), a high-volume food service business, team, inventory, and operations management.",
       "hook": "",
       "tags": [
         "work",
@@ -360,7 +328,8 @@
       "id": "autotelic-personality",
       "path": "vault/wiki/personal/autotelic-personality.md",
       "title": "Autotelic Personality",
-      "summary": "Justin's autotelic personality — pursuing challenge for its own sake across DJing, Brazilian Jiu-Jitsu, and sourdough baking.",
+      "short_title": "",
+      "summary": "My autotelic personality, pursuing challenge for its own sake across DJing, Brazilian Jiu-Jitsu, and sourdough baking.",
       "hook": "",
       "tags": [
         "personality",
@@ -380,7 +349,8 @@
       "id": "contact-and-links",
       "path": "vault/wiki/personal/contact-and-links.md",
       "title": "Contact and Links",
-      "summary": "How to reach Justin and find him online — GitHub, LinkedIn, email, and resume, plus basic personal facts.",
+      "short_title": "",
+      "summary": "How to reach me and find me online, including GitHub, LinkedIn, email, and resume, plus basic personal facts.",
       "hook": "",
       "tags": [
         "contact",
@@ -399,7 +369,8 @@
       "id": "hobbies",
       "path": "vault/wiki/personal/hobbies.md",
       "title": "Hobbies",
-      "summary": "Justin's hobbies — DJing and Brazilian Jiu-Jitsu (USF BJJ Club member).",
+      "short_title": "",
+      "summary": "My hobbies, DJing and Brazilian Jiu-Jitsu (USF BJJ Club member).",
       "hook": "",
       "tags": [
         "hobbies",
@@ -417,7 +388,8 @@
       "id": "interests-and-values",
       "path": "vault/wiki/personal/interests-and-values.md",
       "title": "Interests and Values",
-      "summary": "What Justin cares about — leveraging AI in software workflows, learning new tech, teamwork, continuous learning, and treating every passion as a puzzle.",
+      "short_title": "",
+      "summary": "What I care about, applying AI in software workflows, learning new tech, teamwork, continuous learning, and treating every passion as a puzzle.",
       "hook": "",
       "tags": [
         "interests",
@@ -437,7 +409,8 @@
       "id": "personal",
       "path": "vault/wiki/personal/personal.md",
       "title": "Personal",
-      "summary": "Hub for who Justin is beyond work and school — interests, hobbies, personality, contact links, and photos.",
+      "short_title": "",
+      "summary": "Hub for who I am beyond work and school, covering interests, hobbies, personality, contact links, and photos.",
       "hook": "",
       "tags": [
         "personal",
@@ -462,7 +435,8 @@
       "id": "photos",
       "path": "vault/wiki/personal/photos.md",
       "title": "Photos",
-      "summary": "A small photo gallery of Justin outside of work and school — travel, hobbies, and everyday moments.",
+      "short_title": "",
+      "summary": "A small photo gallery of me outside of work and school, covering travel, hobbies, and everyday moments.",
       "hook": "",
       "tags": [
         "personal",
@@ -481,7 +455,8 @@
       "id": "ai-personal-assistant",
       "path": "vault/wiki/projects/ai-personal-assistant.md",
       "title": "AI Personal Assistant with OpenClaw",
-      "summary": "Personal project building an AI assistant on the OpenClaw framework to explore agentic AI patterns — tool use, planning, and multi-step reasoning.",
+      "short_title": "AI Assistant",
+      "summary": "Personal project building an AI assistant on the OpenClaw framework to explore agentic AI patterns, including tool use, planning, and multi-step reasoning.",
       "hook": "A personal AI assistant built on the OpenClaw agent framework to explore how AI can plan and use tools on its own.",
       "tags": [
         "projects",
@@ -501,7 +476,8 @@
       "id": "deep-learning-capstone",
       "path": "vault/wiki/projects/deep-learning-capstone.md",
       "title": "Deep Learning Computer Vision Capstone: Song Genre from Album Art",
-      "summary": "Graduate capstone (USF, Spring 2026) — ablation study of CNNs vs. ResNets plus a CLIP baseline for predicting music genre from album art.",
+      "short_title": "Vision Capstone",
+      "summary": "Graduate capstone (USF, Spring 2026), an ablation study of CNNs vs. ResNets plus a CLIP baseline for predicting music genre from album art.",
       "hook": "Can a neural network guess a song's genre just from its album cover? My grad capstone pits CNNs, ResNets, and CLIP against that question.",
       "tags": [
         "projects",
@@ -530,8 +506,9 @@
       "id": "facial-recognition",
       "path": "vault/wiki/projects/facial-recognition.md",
       "title": "Facial Recognition: LDA vs SVM vs CNN",
+      "short_title": "Facial Recognition",
       "summary": "Intro to AI project (USF, Fall 2025) comparing LDA, SVM, and CNN on the Olivetti Faces dataset; SVM won at ~90.06%.",
-      "hook": "A head-to-head test of three ways to recognize a face — and proof that fancy deep learning doesn't always beat the classics.",
+      "hook": "A head-to-head test of three ways to recognize a face, and proof that fancy deep learning doesn't always beat the classics.",
       "tags": [
         "projects",
         "facial-recognition",
@@ -555,8 +532,9 @@
       "id": "house-prices",
       "path": "vault/wiki/projects/house-prices.md",
       "title": "House Prices: Advanced Regression Techniques",
-      "summary": "Kaggle House Prices regression project (USF, Fall 2025) — 8 models, Optuna tuning, outlier analysis, and a stacking ensemble reaching RMSLE 0.1031.",
-      "hook": "An end-to-end pipeline that predicts what a house sells for from 79 features — tuned, stacked, and squeezed to a top-tier Kaggle score.",
+      "short_title": "House Prices",
+      "summary": "Kaggle House Prices regression project (USF, Fall 2025), covering 8 models, Optuna tuning, outlier analysis, and a stacking ensemble reaching RMSLE 0.1031.",
+      "hook": "An end-to-end pipeline that predicts what a house sells for from 79 features, tuned, stacked, and squeezed to a top-tier Kaggle score.",
       "tags": [
         "projects",
         "regression",
@@ -581,7 +559,8 @@
       "id": "projects",
       "path": "vault/wiki/projects/projects.md",
       "title": "Academic and Personal Projects",
-      "summary": "Hub for Justin's academic and personal projects across AI, ML, computer vision, and web development; links to a page per project.",
+      "short_title": "",
+      "summary": "Hub for my academic and personal projects across AI, ML, computer vision, and web development; links to a page per project.",
       "hook": "",
       "tags": [
         "projects",
@@ -623,8 +602,9 @@
       "id": "robot-localization",
       "path": "vault/wiki/projects/robot-localization.md",
       "title": "Robot Localization with Particle Filtering",
+      "short_title": "Robot Localization",
       "summary": "Intro to AI project (USF, Fall 2025) implementing Monte Carlo particle-filter localization for Pacman (direct) vs. Ghost (noisy) tracking.",
-      "hook": "How a robot figures out where it is from noisy sensors — thousands of guessing \"particles\" that gradually converge on the truth.",
+      "hook": "How a robot figures out where it is from noisy sensors, using thousands of guessing \"particles\" that gradually converge on the truth.",
       "tags": [
         "projects",
         "robotics",
@@ -648,7 +628,8 @@
       "id": "senior-capstone",
       "path": "vault/wiki/projects/senior-capstone.md",
       "title": "Senior Capstone",
-      "summary": "Justin's undergraduate BSIS Senior Capstone (Spring 2024) at USF — a full-stack PHP/MySQL CRUD application.",
+      "short_title": "Senior Capstone",
+      "summary": "My undergraduate BSIS Senior Capstone (Spring 2024) at USF, a full-stack PHP/MySQL CRUD application.",
       "hook": "The full-stack PHP/MySQL web app that capped off my undergraduate degree.",
       "tags": [
         "projects",
@@ -669,7 +650,8 @@
       "id": "transformer-rl-agent",
       "path": "vault/wiki/projects/transformer-rl-agent.md",
       "title": "Transformer-Based Reinforcement Learning Agent: Connect 4",
-      "summary": "Deep Learning project (USF, Spring 2026) — a Transformer-based DQN that learns Connect 4 via self-play, benchmarked against MLP DQN, heuristic, random, and a Decision Transformer.",
+      "short_title": "RL Connect 4",
+      "summary": "Deep Learning project (USF, Spring 2026), a Transformer-based DQN that learns Connect 4 via self-play, benchmarked against MLP DQN, heuristic, random, and a Decision Transformer.",
       "hook": "A Connect 4 AI that teaches itself to play from scratch, using a transformer's attention to spot board threats no human ever showed it.",
       "tags": [
         "projects",
@@ -694,6 +676,7 @@
       "id": "uninformed-informed-search",
       "path": "vault/wiki/projects/uninformed-informed-search.md",
       "title": "Uninformed and Informed Search: Dominoes Puzzle",
+      "short_title": "Search Algorithms",
       "summary": "Intro to AI project (USF, Fall 2025) comparing Iterative Deepening vs. A* search on dominoes puzzles up to 4x4.",
       "hook": "Why one smart hint lets A* solve a puzzle that blind search can't even finish before giving up.",
       "tags": [
@@ -718,7 +701,8 @@
       "id": "skills-academic-foundations",
       "path": "vault/wiki/skills/skills-academic-foundations.md",
       "title": "Academic Foundations",
-      "summary": "Justin's foundational technical coursework — computer organization, discrete math, information security, databases, networking, and information architecture.",
+      "short_title": "",
+      "summary": "My foundational technical coursework, computer organization, discrete math, information security, databases, networking, and information architecture.",
       "hook": "",
       "tags": [
         "foundations",
@@ -738,7 +722,8 @@
       "id": "skills-ai-machine-learning",
       "path": "vault/wiki/skills/skills-ai-machine-learning.md",
       "title": "AI & Machine Learning Skills",
-      "summary": "Justin's AI/ML skills — deep learning, computer vision, reinforcement learning, gradient boosting, ensembles, and probabilistic AI.",
+      "short_title": "",
+      "summary": "My AI/ML skills, deep learning, computer vision, reinforcement learning, gradient boosting, ensembles, and probabilistic AI.",
       "hook": "",
       "tags": [
         "ai",
@@ -762,7 +747,8 @@
       "id": "skills-data-science-mathematics",
       "path": "vault/wiki/skills/skills-data-science-mathematics.md",
       "title": "Data Science & Mathematics Skills",
-      "summary": "Justin's data science and math skills — statistical modeling, regression, feature engineering, Bayesian/Monte Carlo methods, and visualization.",
+      "short_title": "",
+      "summary": "My data science and math skills, statistical modeling, regression, feature engineering, Bayesian/Monte Carlo methods, and visualization.",
       "hook": "",
       "tags": [
         "data-science",
@@ -782,7 +768,8 @@
       "id": "skills-software-engineering",
       "path": "vault/wiki/skills/skills-software-engineering.md",
       "title": "Software Engineering Skills",
-      "summary": "Justin's software engineering skills — Python (primary), SQL, Go, MySQL/MongoDB databases, and Agile tooling.",
+      "short_title": "",
+      "summary": "My software engineering skills, Python (primary), SQL, Go, MySQL/MongoDB databases, and Agile tooling.",
       "hook": "",
       "tags": [
         "software-engineering",
@@ -804,7 +791,8 @@
       "id": "skills-web-development",
       "path": "vault/wiki/skills/skills-web-development.md",
       "title": "Web Development Skills",
-      "summary": "Justin's web development skills — React/JavaScript frontend, Flask/Django/Node/PHP backend, REST APIs, and full-stack development.",
+      "short_title": "",
+      "summary": "My web development skills, React/JavaScript frontend, Flask/Django/Node/PHP backend, REST APIs, and full-stack development.",
       "hook": "",
       "tags": [
         "web-development",
@@ -829,7 +817,8 @@
       "id": "skills",
       "path": "vault/wiki/skills/skills.md",
       "title": "Technical Skills",
-      "summary": "Hub for Justin's technical skills, organized into one page per category.",
+      "short_title": "",
+      "summary": "Hub for my technical skills, organized into one page per category.",
       "hook": "",
       "tags": [
         "skills",
