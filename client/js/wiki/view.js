@@ -397,17 +397,15 @@ function pruneUniformEyebrows(container) {
     for (const e of eyebrows) e.remove();
 }
 
-// `//education` + `01`. A hyphenated tag is spaced out rather than left as a slug, and
-// the casing is CSS's job so the text stays readable if the styles never load.
-function buildKicker(meta, ord) {
-    const kicker = el('div', 'card-kicker');
-    kicker.setAttribute('aria-hidden', 'true');
-    // Ordinal first, the way the reference numbers its items: it leads the name below it.
-    // The kind trails on the right, quiet, and may be pruned away entirely.
-    kicker.appendChild(el('span', 'card-num', String(ord + 1).padStart(2, '0')));
+// `//education`. A hyphenated tag is spaced out rather than left as a slug, and the casing
+// is CSS's job so the text stays readable if the styles never load. Null when the page has
+// no tag, so the header never carries an empty row; the whole set can also be pruned later.
+function buildEyebrow(meta) {
     const kind = (meta.tags && meta.tags[0]) || '';
-    if (kind) kicker.appendChild(el('span', 'card-eyebrow', '//' + escapeHtml(kind.replace(/-/g, ' '))));
-    return kicker;
+    if (!kind) return null;
+    const eyebrow = el('div', 'card-eyebrow', '//' + escapeHtml(kind.replace(/-/g, ' ')));
+    eyebrow.setAttribute('aria-hidden', 'true');
+    return eyebrow;
 }
 
 // A leaf page → vertical card. Header = kicker (kind + ordinal), glyph + title
@@ -422,13 +420,12 @@ function buildCard(meta) {
     card.style.setProperty('--dl', CARD_LIGHT_OFFSETS[i]);
 
     const head = el('div', 'card-head');
-    // Kicker: the card's kind on the left, its place in the page on the right, both in
-    // mono on their own line above the name. The ordinal is what turns a stack of cards
-    // into a numbered sequence the reader can feel their position in; the kind is the
-    // page's first tag, which is already the broad category ("education", "work").
-    // Decorative, so it is hidden from the accessibility tree: the ordinal is a visual
-    // position rather than part of the card's name, and the kind repeats the section.
-    head.appendChild(buildKicker(meta, ord));
+    // Eyebrow: the card's kind in mono on its own line above the name, from the page's
+    // first tag, which is already the broad category ("education", "work"). Decorative,
+    // so it is hidden from the accessibility tree: it repeats the section. It may be
+    // pruned away entirely when every card on the page carries the same kind.
+    const eyebrow = buildEyebrow(meta);
+    if (eyebrow) head.appendChild(eyebrow);
     // Glyph, pipe, title: the divider makes the mark and the name read as two separate
     // pieces of the header rather than one run-on label.
     const title = el('h3', 'card-title',
@@ -449,6 +446,13 @@ function buildCard(meta) {
     head.appendChild(title);
     const pdf = pdfButton(meta);
     if (pdf) head.appendChild(pdf);
+    // The ordinal closes the title's own line, right-aligned: it is what turns a stack of
+    // cards into a numbered sequence the reader can feel their position in, and sitting on
+    // the name's line it stays with the name when the card is folded. Decorative for the
+    // same reason as the eyebrow: a visual position, not part of the card's name.
+    const num = el('span', 'card-num', String(ord + 1).padStart(2, '0'));
+    num.setAttribute('aria-hidden', 'true');
+    head.appendChild(num);
     card.appendChild(head);
 
     const body = el('div', 'card-content');
