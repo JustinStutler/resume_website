@@ -1405,22 +1405,22 @@ html {
    specificity and would otherwise win the cascade and restore max-width: 100%. */
 .wiki-card .project-media img,
 .wiki-card .card-body img {
+    width: 100%;
     max-width: 460px;
     border: 1px solid var(--border);
     opacity: 0.86;
     filter: brightness(0.93) sepia(0.12);
 }
 
-/* On a preview panel the scan is a thumbnail of the document, not the document: a full
-   portrait page runs ~300px tall and would push the card past the one-viewport panel the
-   clamp above buys. Cropped from the top rather than letterboxed, so the strip is a
-   consistent band across the deck and still shows the page's own heading. */
-.wiki-card .project-media img {
-    width: 100%;
-    max-height: 20vh;
-    object-fit: cover;
-    object-position: top;
-}
+/* The scan is shown whole: a project's preview is the document, so it is never cropped.
+   These are portrait pages (~0.77 aspect), so the 460px cap above makes each one ~595px
+   tall. An earlier rule cropped them to a 20vh band with object-fit: cover, because the
+   card was then pinned to a derived one-viewport panel (--panel-h) that a full page would
+   have overflowed. That panel is gone (see the fold note above), so the crop was cutting
+   ~70% off every scan to buy height nothing needs anymore. `width: 100%` is what keeps
+   the cap responsive: max-width: 460px out-specifies `.wiki-article img`'s max-width:
+   100%, so without it a narrow card would overflow. The dim stays deliberately: these
+   pages are near-white and would otherwise be the brightest thing on the site. */
 
 .wiki-article p>img {
     display: block;
