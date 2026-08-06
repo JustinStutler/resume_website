@@ -41,3 +41,4 @@ Rules:
 | 2026-08-04 | [Card carousel ii: preview panels, expand control, deck-tracking title](./2026-08-04-card-preview-panels/) | Complete |
 | 2026-08-05 | [Card carousel iii: derived panel height, next-card peek under the chat bar](./2026-08-05-card-panel-peek/) | Complete |
 | 2026-08-05 | [Click-to-fold cards: natural card heights, panel + Read more removed](./2026-08-05-click-to-fold-cards/) | Complete |
+| 2026-08-05 | [Card ordinal moves onto the title row, right-aligned](./2026-08-05-card-ordinal-inline/) | Complete |
