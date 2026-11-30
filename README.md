@@ -82,6 +82,12 @@ This project uses a stack I reach for often on personal projects.
 
 ## What's New
 
+**Academics timeline and selectable updates (local release 1.0.0)**
+The academics page now offers a horizontal school timeline, campus photos, and
+organized academic facts. Open `updates.html` on the served frontend to select
+modules, preview choices in your browser, and export release defaults. See the
+[release guide](implementations/2026-11-30-academics-timeline/README.md).
+
 **Latest: Wikipedia Style Wiki plus Docked Chat**
 Replaced the old suggestion chips and full screen chat with a Wikipedia style single page application. The UI now has a top navigation bar mapped to wiki sections, an article area that renders each page with its sections inline, collapsible headers, a curated home page, and an always accessible docked chat panel.
 
