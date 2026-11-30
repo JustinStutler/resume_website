@@ -558,9 +558,9 @@
     "projects": {
       "id": "projects",
       "path": "vault/wiki/projects/projects.md",
-      "title": "Academic and Personal Projects",
+      "title": "Projects",
       "short_title": "",
-      "summary": "Hub for my academic and personal projects across AI, ML, computer vision, and web development; links to a page per project.",
+      "summary": "Illustrated overview of academic and personal projects across computer vision, robotics, statistics, agents, search, and web development, with project details and available PDF reports.",
       "hook": "",
       "tags": [
         "projects",

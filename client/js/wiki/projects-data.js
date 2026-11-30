@@ -1,0 +1,27 @@
+// Projects overview 1.0.0. Full technical narratives remain in the public wiki.
+export const projects = [
+    { id: 'deep-learning-capstone', category: 'Computer vision', title: 'Music genre from album art', context: 'Graduate capstone · 2026',
+      description: 'Can album artwork reveal a song’s genre? I compared CNNs, ResNets, and pretrained CLIP representations across 20 genres, examining how architecture and regularization affect classification performance.',
+      summary: 'CLIP reached approximately 44% top-1 accuracy; custom models reached roughly 15–20%.', skills: ['PyTorch', 'Computer vision', 'Model evaluation'], image: 'album-art.png', alt: 'An album artwork example from the song genre project report', pdf: 'Song-Genre-Project.pdf' },
+    { id: 'facial-recognition', category: 'Computer vision', title: 'Facial recognition', context: 'Artificial intelligence · 2025',
+      description: 'Compared linear discriminant analysis, support vector machines, and a convolutional neural network on the Olivetti Faces dataset. The study examines how statistical methods and deep learning handle the same small image dataset.',
+      summary: 'SVM performed best in the recorded comparison, with approximately 90.06% accuracy.', skills: ['Scikit-learn', 'Computer vision', 'CNNs'], image: 'faces.png', alt: 'Figure from the facial recognition comparison report', pdf: 'Facial-Recognition.pdf' },
+    { id: 'robot-localization', category: 'Robotics', title: 'Robot localization', context: 'Artificial intelligence · 2025',
+      description: 'Implemented particle filtering to track agents in a grid environment. Comparing direct distance observations with noisy sensor readings shows how uncertainty changes the speed and reliability of localization.',
+      summary: 'Direct observations converge faster than noisy measurements.', skills: ['Python', 'NumPy', 'Bayesian inference'], image: 'localization.png', alt: 'Grid-based agent localization visualization from the project report', pdf: 'Robot-Localization-with-Particle-Filtering.pdf' },
+    { id: 'house-prices', category: 'Statistics', title: 'House-price prediction', context: 'Data science · 2025',
+      description: 'Built a prediction pipeline for home sale prices in Ames, Iowa. The project progresses from baseline regression through feature engineering, gradient boosting, Optuna tuning, and stacking ensembles, with comparisons documented in a notebook report.',
+      summary: 'Combines feature engineering and model comparison in an end-to-end regression workflow.', skills: ['Gradient boosting', 'Optuna', 'Ensembles'], image: 'housing.png', alt: 'Statistical visualization from the house-price regression report', pdf: 'House-Prices---Advanced-Regression-Techniques.pdf' },
+    { id: 'transformer-rl-agent', category: 'Agents & search', title: 'Learning to play Connect 4', context: 'Deep learning · 2026',
+      description: 'Designed a transformer-based Deep Q-Learning agent for Connect 4. The project proposal explores self-play, reward shaping, and experience replay, with comparisons against an MLP agent, heuristic play, and a Decision Transformer.',
+      summary: 'Investigates how attention and reinforcement learning can model board-game strategy.', skills: ['PyTorch', 'Transformers', 'Reinforcement learning'], pdf: 'Connect-4-Proposal.pdf', proposal: true },
+    { id: 'uninformed-informed-search', category: 'Agents & search', title: 'Search algorithms for domino puzzles', context: 'Artificial intelligence · 2025',
+      description: 'Implemented Iterative Deepening and A* search on domino puzzles of increasing size. The comparison examines how a heuristic changes search behavior as the state space grows from small grids to much larger combinations.',
+      summary: 'Heuristic-guided search reduces exploration; the chosen heuristic does not guarantee an optimal solution.', skills: ['Python', 'A* search', 'Heuristic design'], pdf: 'Uninformed-and-Informed-Search.pdf' },
+    { id: 'ai-personal-assistant', category: 'Agents & search', title: 'AI personal assistant', context: 'Independent project',
+      description: 'Explores a personal productivity assistant built with OpenClaw. The work connects language models with tool use, planning, and multi-step reasoning to investigate practical agent behavior beyond a conversational interface.',
+      summary: 'Explores planning and tool use for personal productivity.', skills: ['Python', 'OpenClaw', 'Agentic AI'] },
+    { id: 'senior-capstone', category: 'Web development', title: 'Full-stack senior capstone', context: 'Undergraduate capstone · 2024',
+      description: 'Built a full-stack web application with PHP and MySQL for the undergraduate Information Science capstone. The application connects a web interface with persistent data and supports creating, reading, updating, and deleting records.',
+      summary: 'Connects frontend interaction, server-side logic, and relational data storage.', skills: ['PHP', 'MySQL', 'JavaScript'] }
+];

@@ -10,7 +10,7 @@ export async function loadSelection() {
     const base = await loadDefaults();
     try {
         const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
-        if (saved?.schemaVersion === 1 && saved.selected) return normalizeSelection(saved.selected);
+        if (saved?.schemaVersion === 1 && saved.selected) return normalizeSelection({ ...base, ...saved.selected });
     } catch { /* Storage may be unavailable; use the tracked release defaults. */ }
     return { ...base };
 }
