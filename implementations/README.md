@@ -23,6 +23,7 @@ Rules:
 
 | Date | Implementation | Status |
 |------|----------------|--------|
+| 2026-11-30 | [Academic wording and dates 1.3.0](./2026-11-30-academic-polish/) | Complete locally |
 | 2026-11-30 | [Academic content and reverse timeline 1.2.0](./2026-11-30-academic-content/) | Complete locally |
 | 2026-11-30 | [Vertical academics timeline 1.1.0](./2026-11-30-vertical-academics/) | Complete locally |
 | 2026-11-30 | [Modular academics timeline + update selector](./2026-11-30-academics-timeline/) | Complete locally; awaiting release selection |
