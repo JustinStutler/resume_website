@@ -1,47 +1,55 @@
-/* Academics timeline 1.0.0 — scoped independently of the legacy card deck. */
+/* Academics timeline 1.1.0 — document scrolling only. */
 .academics-journey { min-width: 0; }
-.journey-intro { font-size: 1.15rem; color: var(--ink-soft); max-width: 42rem; }
-.journey-toolbar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin: 1.8rem 0 1rem; }
-.journey-toolbar p, .journey-hint { color: var(--ink-soft); font-size: .875rem; }
-.journey-controls { display: flex; gap: .5rem; }
-.academics-journey button, .update-actions button { font: inherit; color: var(--ink); border: 1px solid var(--border-strong); background: var(--surface-2); padding: .55rem .8rem; border-radius: .45rem; cursor: pointer; }
-.academics-journey button:disabled { opacity: .4; cursor: default; }
-.academics-journey :focus-visible, .update-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.journey-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.6rem; }
-.journey-nav button { font-size: .875rem; background: transparent; }
-.journey-nav button[aria-current="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
-.wiki-article .journey-track { position: relative; display: flex; gap: 0; list-style: none; padding: 0 0 1.3rem; margin: 0; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-color: var(--accent) var(--bg); align-items: stretch; }
-.wiki-article .journey-stop { flex: 0 0 min(360px, 88%); padding: 0 20px 0 0; margin: 0; scroll-snap-align: center; display: flex; flex-direction: column; }
-.journey-year { position: relative; padding: 0 0 1.5rem; margin-bottom: 1.5rem; font-size: 1.05rem; font-weight: 700; color: var(--accent); }
-.journey-year::after { content: ''; position: absolute; left: 0; right: -20px; bottom: 0; height: 2px; background: var(--border-strong); }
-.journey-year::before { content: ''; position: absolute; left: 0; bottom: -5px; width: 12px; height: 12px; border: 3px solid var(--surface); background: var(--accent); box-shadow: 0 0 0 1px var(--accent); border-radius: 50%; z-index: 1; }
-.journey-stop:last-child .journey-year::after { right: 0; }
-.school-card { overflow: hidden; border: 1px solid var(--card-border); border-radius: 12px; background: var(--bg); flex: 1; }
+.journey-intro { color: var(--ink-soft); max-width: 42rem; }
+.journey-layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 2rem; }
+.journey-nav { position: sticky; top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
+.wiki-article .journey-nav-label { margin: 0 0 .6rem; color: var(--ink-soft); font-size: .875rem; }
+.journey-nav button { display: flex; flex-direction: column; gap: .2rem; text-align: left; font: inherit; font-size: .875rem; color: var(--ink-soft); background: transparent; border: 0; border-left: 2px solid var(--border-strong); padding: .7rem .75rem; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
+.journey-nav-year { font-size: .875rem; color: var(--muted); }
+.journey-nav button:hover { background: var(--surface-2); color: var(--ink); border-left-color: var(--ink-soft); }
+.journey-nav button[aria-current="step"] { color: var(--accent); border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
+.journey-nav button[aria-current="step"] .journey-nav-year { color: var(--accent); }
+.academics-journey :focus-visible, .update-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.wiki-article .journey-track { list-style: none; padding: 0; margin: 0; min-width: 0; }
+.wiki-article .journey-stop { position: relative; padding: 0 0 2.5rem 1.5rem; margin: 0; border-left: 1px solid var(--border-strong); scroll-margin-top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); }
+.wiki-article .journey-stop:last-child { padding-bottom: 0; }
+.journey-year { position: relative; font-size: .95rem; color: var(--ink-soft); margin: 0 0 1rem; }
+.journey-year::before { content: ''; position: absolute; left: calc(-1.5rem - 5px); top: .45rem; width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); box-shadow: 0 0 0 4px var(--surface); }
+.is-current .journey-year { color: var(--accent); }
+.is-current .journey-year::before { background: var(--accent); }
+.school-card { border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg); transition: border-color .15s; }
+.journey-stop:hover .school-card { border-color: var(--ink-soft); }
+.journey-stop.is-current .school-card { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
 .school-photo { margin: 0; }
-.school-photo img { display: block; width: 100%; height: 190px; object-fit: cover; }
-.school-photo figcaption { font-size: .75rem; line-height: 1.5; padding: .55rem 1rem; border-bottom: 1px solid var(--border); }
+.school-photo img { display: block; width: 100%; height: auto; aspect-ratio: 2.6; object-fit: cover; border-radius: 5px 5px 0 0; }
+.school-photo figcaption { font-size: .75rem; line-height: 1.5; padding: .5rem 1.25rem; }
 .school-photo figcaption a { color: var(--ink-soft); }
 .school-content { padding: 1.25rem; }
-.wiki-article .school-stage { color: var(--accent); font-size: .875rem; margin: 0 0 .65rem; }
-.wiki-article .school-title { font-size: 1.45rem; line-height: 1.25; margin: 0 0 1.2rem; padding: 0; border: 0; min-height: 3.65rem; }
-.wiki-article .school-title::after { display: none; }
-.school-facts { margin: 0 0 1.2rem; }
-.school-facts > div { padding: .7rem 0; border-top: 1px solid var(--border); }
+.wiki-article .school-stage { color: var(--ink-soft); font-size: .875rem; margin: 0 0 .45rem; }
+.wiki-article .school-title { font-size: 1.45rem; line-height: 1.25; margin: 0 0 1.2rem; padding: 0; border: 0; background: none; }
+.school-facts { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.25rem; margin: 0 0 1.2rem; }
+.school-facts > div:first-child { grid-column: 1 / -1; }
+.school-facts > div { padding-top: .65rem; border-top: 1px solid var(--border); }
 .school-facts dt { color: var(--ink-soft); font-size: .875rem; margin-bottom: .2rem; }
 .school-facts dd { margin: 0; font-size: 1rem; line-height: 1.5; }
 .school-highlights { border-top: 1px solid var(--border); margin-bottom: 1.2rem; padding-top: .8rem; }
 .school-highlights summary { cursor: pointer; }
+.school-highlights summary:hover { color: var(--accent); }
 .school-highlights ul { padding-left: 1.1rem; font-size: 1rem; }
-.photo-fallback { min-height: 190px; padding: 1.5rem; display: grid; place-items: center; }
-.journey-resources { display: flex; flex-wrap: wrap; gap: 1.5rem; border-top: 1px solid var(--border-strong); padding-top: 1.25rem; margin-top: 1.5rem; }
-@media (max-width: 600px) {
-    .journey-toolbar { align-items: flex-start; flex-direction: column; }
+.photo-fallback { min-height: 150px; padding: 1.5rem; }
+.journey-resources { display: flex; flex-wrap: wrap; gap: 1.5rem; border-top: 1px solid var(--border-strong); padding-top: 1.25rem; margin-top: 2rem; }
+.update-actions button { font: inherit; color: var(--ink); border: 1px solid var(--border-strong); background: var(--surface-2); padding: .55rem .8rem; border-radius: .45rem; cursor: pointer; }
+@media (max-width: 700px) {
+    .journey-layout { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; }
+    .journey-nav { position: static; }
     .wiki-article:has(.academics-journey) { padding: 20px 16px 30px; }
     .wiki-main:has(.academics-journey) { padding-left: 10px; padding-right: 10px; }
     .school-content { padding: 1rem; }
+    .school-facts { grid-template-columns: minmax(0, 1fr); }
 }
+@media (prefers-reduced-motion: reduce) { .journey-nav button, .school-card { transition: none; } }
 @media print {
-    .wiki-article .journey-track { display: block; overflow: visible; }
+    .journey-layout { display: block; }
+    .journey-nav { display: none; }
     .journey-stop { break-inside: avoid; }
-    .journey-controls, .journey-nav, .journey-hint { display: none; }
 }

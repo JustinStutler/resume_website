@@ -7,33 +7,44 @@ function node(tag, cls, text) {
     return n;
 }
 function link(text, href) { const a = node('a', '', text); a.href = href; return a; }
+let cleanup = () => {};
+export function unmountAcademics() { cleanup(); cleanup = () => {}; }
 
 // Content is supplied from the same Markdown cache used by the original wiki.
 export function buildAcademics({ features, getMeta, getHtml }) {
     const root = node('section', 'academics-journey');
     root.setAttribute('aria-label', 'Education timeline');
     root.append(node('p', 'journey-intro', 'From my first lines of code to graduate study in data intelligence.'));
-    const toolbar = node('div', 'journey-toolbar');
-    toolbar.append(node('p', '', '2015–2026 · Five chapters of learning'));
-    const controls = node('div', 'journey-controls');
-    const previous = node('button', '', 'Previous');
-    const next = node('button', '', 'Next');
-    previous.type = next.type = 'button';
-    controls.append(previous, next); toolbar.append(controls); root.append(toolbar);
+    unmountAcademics();
+    const layout = node('div', 'journey-layout');
     const nav = node('nav', 'journey-nav'); nav.setAttribute('aria-label', 'Jump to school');
-    const track = node('ol', 'journey-track'); track.tabIndex = 0;
-    track.setAttribute('aria-label', 'Schools in chronological order; scroll horizontally to explore');
+    nav.append(node('p', 'journey-nav-label', 'Education'));
+    const track = node('ol', 'journey-track');
+    track.setAttribute('aria-label', 'Schools in chronological order');
     const cards = [], buttons = [];
     const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const position = i => Math.max(0, Math.min(track.scrollWidth - track.clientWidth,
-        cards[i].offsetLeft - cards[0].offsetLeft - (track.clientWidth - cards[i].offsetWidth) / 2));
-    const move = i => track.scrollTo({ left: position(i), behavior: reduced() ? 'instant' : 'smooth' });
+    let selected = null;
+    const paint = index => {
+        buttons.forEach((button, i) => {
+            if (i === index) button.setAttribute('aria-current', 'step');
+            else button.removeAttribute('aria-current');
+            cards[i].classList.toggle('is-current', i === index);
+        });
+    };
     schools.forEach((school, i) => {
         const meta = getMeta(school.id);
         if (!meta) return;
-        const button = node('button', '', school.label); button.type = 'button';
-        button.addEventListener('click', () => move(i)); nav.append(button); buttons.push(button);
+        const button = node('button'); button.type = 'button';
+        button.append(node('span', 'journey-nav-year', school.years), node('span', '', school.label));
         const stop = node('li', 'journey-stop'); stop.dataset.schoolId = school.id;
+        stop.id = 'timeline-' + school.id;
+        button.setAttribute('aria-controls', stop.id);
+        button.addEventListener('click', () => {
+            selected = cards.indexOf(stop);
+            paint(selected);
+            stop.scrollIntoView({ block: 'start', behavior: reduced() ? 'instant' : 'smooth' });
+        });
+        nav.append(button); buttons.push(button);
         stop.append(node('div', 'journey-year', school.years));
         const card = node('div', 'school-card');
         if (features['school-photos']) {
@@ -66,25 +77,33 @@ export function buildAcademics({ features, getMeta, getHtml }) {
         content.append(link('Full academic record', '#/wiki/' + school.id));
         card.append(content); stop.append(card); track.append(stop); cards.push(stop);
     });
-    let active = 0;
+    const controller = new AbortController();
+    let frame = 0;
     const sync = () => {
-        active = cards.reduce((best, card, i) => Math.abs(position(i) - track.scrollLeft) < Math.abs(position(best) - track.scrollLeft) ? i : best, 0);
-        buttons.forEach((b, i) => b.setAttribute('aria-current', String(i === active)));
-        previous.disabled = track.scrollLeft <= 2;
-        next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 2;
+        frame = 0;
+        if (!root.isConnected || selected !== null) return;
+        const offset = parseFloat(getComputedStyle(cards[0]).scrollMarginTop) + 24;
+        let active = 0;
+        cards.forEach((card, i) => { if (card.getBoundingClientRect().top <= offset) active = i; });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 3) active = cards.length - 1;
+        paint(active);
     };
-    previous.addEventListener('click', () => move(Math.max(0, active - 1)));
-    next.addEventListener('click', () => move(Math.min(cards.length - 1, active + 1)));
-    track.addEventListener('scroll', sync, { passive: true });
-    track.addEventListener('keydown', e => {
-        if (e.target !== track || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return;
-        e.preventDefault();
-        move(e.key === 'Home' ? 0 : e.key === 'End' ? cards.length - 1 : Math.max(0, Math.min(cards.length - 1, active + (e.key === 'ArrowRight' ? 1 : -1))));
-    });
-    root.append(nav, track, node('p', 'journey-hint', 'Scroll sideways, use the school tabs, or focus the timeline and use your arrow keys.'));
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(sync); };
+    const manualScroll = () => { selected = null; schedule(); };
+    window.addEventListener('scroll', schedule, { passive: true, signal: controller.signal });
+    window.addEventListener('resize', schedule, { passive: true, signal: controller.signal });
+    window.addEventListener('wheel', manualScroll, { passive: true, signal: controller.signal });
+    window.addEventListener('touchstart', manualScroll, { passive: true, signal: controller.signal });
+    window.addEventListener('scrollend', () => { selected = null; }, { signal: controller.signal });
+    window.addEventListener('keydown', e => {
+        if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) manualScroll();
+    }, { signal: controller.signal });
+    cleanup = () => { controller.abort(); cancelAnimationFrame(frame); };
+    layout.append(nav, track); root.append(layout);
     const resources = node('div', 'journey-resources');
     resources.append(link('Academic foundations', '#/wiki/skills-academic-foundations'), link('Graduate study & GRE scores', '#/wiki/education-usf-graduate'));
     root.append(resources);
-    requestAnimationFrame(sync);
+    paint(0);
+    schedule();
     return root;
 }
