@@ -4,27 +4,31 @@ title: University of South Florida, Graduate
 type: wiki
 parent: academics
 related: [education-usf-undergraduate, gre-scores, projects, career-direction]
-summary: My M.S. in Data Intelligence and Graduate Certificate in AI at USF (Aug 2025 to Dec 2026 expected), plus my May 2025 GRE scores.
+summary: M.S. in Data Intelligence and Graduate Certificate in Artificial Intelligence at the University of South Florida, August 2025–December 2026 expected.
 tags: [education, usf, graduate, data-intelligence, ai-certificate, gre, masters]
 sources: [resume, courses, sop, gre-scores]
-last_updated: 2026-07-10
+last_updated: 2026-11-30
 ---
 # University of South Florida, Graduate
 
-### Program
-M.S. Data Intelligence & Graduate Certificate in AI
+### Degree
+M.S. in Data Intelligence
 
-### GPA
-N/A (Current)
+### Certificate
+Graduate Certificate in Artificial Intelligence
 
 ### Dates
-August 2025 to December 2026 (Expected)
+August 2025–December 2026 (expected)
 
-- Current projects: Deep Learning Computer Vision Capstone, Predictive Housing Analysis, Robotics Localization
-- Combining computational and decision-making tracks
+## Focus
+Computational and decision-making tracks.
 
-## GRE Scores (May 7, 2025)
+## Projects
+- Deep Learning Computer Vision Capstone
+- Predictive Housing Analysis
+- Robotics Localization
 
+## GRE · May 7, 2025
 [removed]
 [removed]
 [removed]

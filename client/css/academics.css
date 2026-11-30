@@ -1,7 +1,7 @@
-/* Academics timeline 1.1.0 — document scrolling only. */
+/* Academics timeline 1.2.0 — document scrolling only. */
 .academics-journey { min-width: 0; }
 .journey-intro { color: var(--ink-soft); max-width: 42rem; }
-.journey-layout { display: grid; grid-template-columns: 170px minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 2rem; }
+.journey-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 2rem; }
 .journey-nav { position: sticky; top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
 .wiki-article .journey-nav-label { margin: 0 0 .6rem; color: var(--ink-soft); font-size: .875rem; }
 .journey-nav button { display: flex; flex-direction: column; gap: .2rem; text-align: left; font: inherit; font-size: .875rem; color: var(--ink-soft); background: transparent; border: 0; border-left: 2px solid var(--border-strong); padding: .7rem .75rem; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
@@ -25,6 +25,9 @@
 .school-photo figcaption { font-size: .75rem; line-height: 1.5; padding: .5rem 1.25rem; }
 .school-photo figcaption a { color: var(--ink-soft); }
 .school-content { padding: 1.25rem; }
+.wiki-article .school-details h3 { font: inherit; font-weight: 600; font-size: 1rem; margin: 1.25rem 0 .4rem; padding: 0; background: none; border: 0; }
+.wiki-article .school-details p, .wiki-article .school-details ul { margin: .4rem 0; }
+.wiki-article .school-details ul { padding-left: 1.2rem; }
 .wiki-article .school-stage { color: var(--ink-soft); font-size: .875rem; margin: 0 0 .45rem; }
 .wiki-article .school-title { font-size: 1.45rem; line-height: 1.25; margin: 0 0 1.2rem; padding: 0; border: 0; background: none; }
 .school-facts { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem 1.25rem; margin: 0 0 1.2rem; }
