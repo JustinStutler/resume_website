@@ -12,3 +12,10 @@
 - Regenerated the wiki index; release 1.3.0 and academic-facts module 1.2.0.
 - Browser verified all five cards' rendered text. Four selection/asset tests pass.
 - Preserved private source records and existing checkbox controls. No deployment.
+
+## 2026-11-30 — release 1.3.1
+
+- Added user-confirmed MHS graduation with Honors.
+- Separated completed pathways with a literal pipe: Computer Science | Game Design & Animation.
+- Standardized academic year ranges to spaced hyphens in cards, summaries, and timeline navigation.
+- Regenerated the wiki index and passed all four selection/asset tests.
