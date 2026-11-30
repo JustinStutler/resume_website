@@ -12,6 +12,7 @@ import { sectionIcon, pageIcon } from './icons.js';
 import { mountDeck, unmountDeck, focusCard, activeCard, DECK_CHANGE } from './deck.js';
 import { mountCollapse, unmountCollapse } from './collapse.js';
 import { buildAcademics, unmountAcademics } from './academics.js';
+import { buildProjects, unmountProjects } from './projects.js';
 import { enabledUpdates } from '../updates/selection.js';
 
 const HOME_IMAGE = 'portraits/ice_cave.JPG';
@@ -555,9 +556,10 @@ export async function renderPage(id) {
     }
 
     const isHome = id === getHomeId();
-    const features = id === 'academics' ? await enabledUpdates() : {};
+    const features = ['academics', 'projects'].includes(id) ? await enabledUpdates() : {};
     if (myToken !== renderToken) return;
     const isTimeline = id === 'academics' && features['academics-timeline'];
+    const isProjects = id === 'projects' && features['projects-overview'];
     // Home is just the bio + a colored section index (no expanded content). Other
     // pages embed their full descendant tree inline.
     const embedRoots = isHome ? [] : orderedChildren(id);
@@ -583,6 +585,7 @@ export async function renderPage(id) {
 
     const article = el('div', 'article-body', mdToHtml(bodyCache.get(meta.path)));
     unmountAcademics();
+    unmountProjects();
     let deckCards = [];
 
     let h1 = article.querySelector('h1');
@@ -598,6 +601,10 @@ export async function renderPage(id) {
         article.insertBefore(buildInfobox(meta), h1.nextSibling);
         // Colored index of every section, no expanded content.
         article.appendChild(buildHomeIndex(SECTION_IDS));
+    } else if (isProjects) {
+        h1.textContent = 'Projects';
+        h1.insertAdjacentHTML('afterbegin', h1Icon);
+        article.appendChild(buildProjects(h1));
     } else if (isTimeline) {
         article.appendChild(buildAcademics({ features, getMeta: getPageMeta,
             getHtml: m => mdToHtml(bodyCache.get(m.path) || '') }));
@@ -624,7 +631,7 @@ export async function renderPage(id) {
     articleEl.innerHTML = '';
     articleEl.appendChild(article);
     rewriteLinks(articleEl);
-    colorizeRules(articleEl, pageColorName);
+    colorizeRules(articleEl, isProjects ? 'accent' : pageColorName);
 
     titleEl = h1;
     scheduleTitleSync();
@@ -636,7 +643,7 @@ export async function renderPage(id) {
         mountDeck(deckCards, TOPBAR_OFFSET);
         mountTitleTracker(h1, deckCards);
     }
-    if (!isHome && !isTimeline) {
+    if (!isHome && !isTimeline && !isProjects) {
         const toc = buildToc(article);
         if (toc) articleEl.appendChild(toc);
     }

@@ -4,20 +4,21 @@ import { readFile } from 'node:fs/promises';
 import { updates, effectiveSelection, normalizeSelection, releaseConfig } from '../client/js/updates/catalog.js';
 import { schools } from '../client/js/wiki/academics-data.js';
 
-test('all eight selections preserve choices and enforce timeline dependencies', () => {
-    for (let mask = 0; mask < 8; mask++) {
+test('all selections preserve choices and enforce timeline dependencies', () => {
+    for (let mask = 0; mask < 2 ** updates.length; mask++) {
         const selected = Object.fromEntries(updates.map((u, i) => [u.id, !!(mask & (1 << i))]));
         const effective = effectiveSelection(selected);
-        assert.equal(effective['academics-timeline'], !!(mask & 1));
-        assert.equal(effective['school-photos'], !!(mask & 1) && !!(mask & 2));
-        assert.equal(effective['academic-facts'], !!(mask & 1) && !!(mask & 4));
+        assert.equal(effective['academics-timeline'], selected['academics-timeline']);
+        assert.equal(effective['school-photos'], selected['academics-timeline'] && selected['school-photos']);
+        assert.equal(effective['academic-facts'], selected['academics-timeline'] && selected['academic-facts']);
+        assert.equal(effective['projects-overview'], selected['projects-overview']);
         assert.deepEqual(releaseConfig(selected).selected, selected);
     }
 });
 
 test('invalid values cannot silently enable a module', () => {
     assert.deepEqual(normalizeSelection({ 'academics-timeline': 'false', 'school-photos': 1, unknown: true }),
-        { 'academics-timeline': false, 'school-photos': false, 'academic-facts': false });
+        Object.fromEntries(updates.map(u => [u.id, false])));
 });
 
 test('release versions match the registered modules', async () => {

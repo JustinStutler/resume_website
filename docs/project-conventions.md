@@ -69,7 +69,25 @@ available by the resume and personal-background sources. Preserve historical
 private source documents. Update public wiki records and the generated index for
 presentation changes.
 
-## Versioning and review
+## Projects presentation (November 30, 2026)
+
+- Use the existing modest serif page heading and clay rule for Projects.
+- Present all projects as spacious illustrated rows with consistent heading,
+  description, summary, and footer zones. Keep normal scrolling and full opacity.
+- Use the sentence-case label `Summary` throughout, with neutral result text.
+- Keep skills at the bottom of each row. Use distinct book/document icons for
+  `Project details` (wiki write-up) and `PDF report` (original document).
+  Label proposals `PDF proposal`; omit PDF actions when no document exists.
+- Use `Statistics` as the category name. Preserve the left image placement on
+  desktop and allow an accessible stacked layout on narrow screens.
+- Use actual report figures with source records. Do not present generated mockup
+  charts as project evidence. Text panels can stand in when no image is available.
+- Projects is the current implementation focus. Home and Skills remain unchanged;
+  revisit a Karpathy-inspired background-led homepage and skills titles later.
+- The release is `projects-1.0.0`, with a selectable `projects-overview` module.
+  The user approved this Projects layout as the baseline on November 30, 2026.
+
+## Release maintenance
 
 - Keep timeline rendering, photo metadata/assets, styling, and update-selection
   infrastructure modular. Preserve stable feature IDs so saved choices work.
