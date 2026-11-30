@@ -4,7 +4,7 @@ title: University of North Georgia
 type: wiki
 parent: academics
 related: [education-milton-high-school, education-kennesaw-state-university, courses]
-summary: General education at the University of North Georgia, Fall 2018; term GPA 2.75.
+summary: General education at the University of North Georgia, 2019.
 tags: [education, ung, university-of-north-georgia, general-education]
 sources: [resume, courses]
 last_updated: 2026-11-30
@@ -14,11 +14,8 @@ last_updated: 2026-11-30
 ### Program
 General Education
 
-### Term GPA
-2.75
-
 ### Dates
-Fall 2018
+2019
 
 ## Coursework
 English Composition, American History, Global Ethics, and American Government.
