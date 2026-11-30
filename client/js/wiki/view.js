@@ -11,7 +11,7 @@ import { rewriteLinks } from './links.js';
 import { sectionIcon, pageIcon } from './icons.js';
 import { mountDeck, unmountDeck, focusCard, activeCard, DECK_CHANGE } from './deck.js';
 import { mountCollapse, unmountCollapse } from './collapse.js';
-import { buildAcademics } from './academics.js';
+import { buildAcademics, unmountAcademics } from './academics.js';
 import { enabledUpdates } from '../updates/selection.js';
 
 const HOME_IMAGE = 'portraits/ice_cave.JPG';
@@ -582,6 +582,7 @@ export async function renderPage(id) {
     _cardIdx = 0;
 
     const article = el('div', 'article-body', mdToHtml(bodyCache.get(meta.path)));
+    unmountAcademics();
     let deckCards = [];
 
     let h1 = article.querySelector('h1');

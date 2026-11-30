@@ -23,6 +23,7 @@ Rules:
 
 | Date | Implementation | Status |
 |------|----------------|--------|
+| 2026-11-30 | [Vertical academics timeline 1.1.0](./2026-11-30-vertical-academics/) | Complete locally |
 | 2026-11-30 | [Modular academics timeline + update selector](./2026-11-30-academics-timeline/) | Complete locally; awaiting release selection |
 | 2026-07-10 | [Vault Wikipedia-style restructure](./2026-07-10-vault-wikipedia-restructure/) | Complete |
 | 2026-07-10 | [Button UI + response alignment with the wiki](./2026-07-10-button-ui-wiki-alignment/) | Complete |
