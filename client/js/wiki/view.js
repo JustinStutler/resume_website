@@ -11,6 +11,8 @@ import { rewriteLinks } from './links.js';
 import { sectionIcon, pageIcon } from './icons.js';
 import { mountDeck, unmountDeck, focusCard, activeCard, DECK_CHANGE } from './deck.js';
 import { mountCollapse, unmountCollapse } from './collapse.js';
+import { buildAcademics } from './academics.js';
+import { enabledUpdates } from '../updates/selection.js';
 
 const HOME_IMAGE = 'portraits/ice_cave.JPG';
 // Sticky toolbar height plus breathing room; the deck treats this as the top edge.
@@ -553,6 +555,9 @@ export async function renderPage(id) {
     }
 
     const isHome = id === getHomeId();
+    const features = id === 'academics' ? await enabledUpdates() : {};
+    if (myToken !== renderToken) return;
+    const isTimeline = id === 'academics' && features['academics-timeline'];
     // Home is just the bio + a colored section index (no expanded content). Other
     // pages embed their full descendant tree inline.
     const embedRoots = isHome ? [] : orderedChildren(id);
@@ -592,6 +597,9 @@ export async function renderPage(id) {
         article.insertBefore(buildInfobox(meta), h1.nextSibling);
         // Colored index of every section, no expanded content.
         article.appendChild(buildHomeIndex(SECTION_IDS));
+    } else if (isTimeline) {
+        article.appendChild(buildAcademics({ features, getMeta: getPageMeta,
+            getHtml: m => mdToHtml(bodyCache.get(m.path) || '') }));
     } else {
         // Leaf reached directly: show its preview media inline.
         const img = projectImage(meta);
@@ -627,7 +635,7 @@ export async function renderPage(id) {
         mountDeck(deckCards, TOPBAR_OFFSET);
         mountTitleTracker(h1, deckCards);
     }
-    if (!isHome) {
+    if (!isHome && !isTimeline) {
         const toc = buildToc(article);
         if (toc) articleEl.appendChild(toc);
     }
