@@ -1,0 +1,90 @@
+/* Home overview 1.0.0: portrait header, dated background timeline, then short blocks.
+   Reuses wiki.css tokens; normal document scrolling only. */
+.wiki-article:has(.home-overview) { --section-color: var(--accent); }
+
+/* ---------- Portrait header ---------- */
+.home-hero {
+    display: flex; align-items: center; justify-content: center; gap: 36px;
+    padding: 1.5rem 0 2.25rem; margin-bottom: 1rem;
+    border-bottom: 1px solid var(--border-strong);
+}
+.wiki-article .home-portrait {
+    width: 180px; height: 180px; flex: none; border-radius: 50%; object-fit: cover;
+    border: 1px solid var(--card-border); box-shadow: 0 0 0 6px var(--surface-2);
+}
+.home-intro { min-width: 0; }
+#wiki-article[data-section="home"] .article-body h1.home-name { background-image: none; }
+/* The site's h1 is a sticky, ruled page title; the home name is a plain header instead. */
+.wiki-article .home-name {
+    position: static; margin: 0 0 .4rem; padding: 0; background: none;
+    font: 400 2.3rem/1.15 Georgia, "Times New Roman", serif; color: var(--ink);
+}
+.wiki-article .home-tagline { margin: 0 0 1.1rem; max-width: 34ch; font-style: italic; color: var(--ink-soft); }
+.wiki-article .home-links { display: flex; flex-wrap: wrap; gap: .55rem; list-style: none; padding: 0; margin: 0; }
+.wiki-article .home-links li { margin: 0; }
+.wiki-article .home-links a {
+    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
+    border: 1px solid var(--border-strong); border-radius: 50%; color: var(--ink-soft); background: var(--bg);
+}
+.wiki-article .home-links a:hover { color: var(--ink); border-color: var(--accent); }
+
+/* ---------- Background timeline ---------- */
+.home-overview .home-section-title { font-size: 1.35rem; margin: 2.25rem 0 1.25rem; }
+.wiki-article .home-timeline { position: relative; list-style: none; padding: 0; margin: 0; }
+/* Rail between the year column and the thumbnails. */
+.home-timeline::before {
+    content: ''; position: absolute; left: 107px; top: 8px; bottom: 8px; width: 1px;
+    background: var(--border-strong);
+}
+.wiki-article .home-stop {
+    position: relative; display: grid; grid-template-columns: 96px 24px 64px minmax(0, 1fr);
+    column-gap: 0; align-items: start; margin: 0; padding: 0 0 1.6rem;
+}
+.home-stop::after {
+    content: ''; position: absolute; left: 104px; top: 6px; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--muted); box-shadow: 0 0 0 3px var(--surface);
+}
+.home-stop:first-child::after { background: var(--accent); }
+.home-years {
+    grid-column: 1; text-align: right; padding-right: 8px; white-space: nowrap;
+    font: .8rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted);
+}
+.home-thumb {
+    grid-column: 3; width: 64px; height: 64px; border-radius: 8px; overflow: hidden;
+    background: var(--surface-2); border: 1px solid var(--border-strong);
+}
+.home-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-thumb-work { display: flex; align-items: center; justify-content: center; color: var(--orange); }
+.home-thumb-work svg { width: 26px; height: 26px; }
+.wiki-article .home-stop-text { grid-column: 4; margin: 0 0 0 18px; line-height: 1.65; }
+
+/* ---------- Short blocks ---------- */
+.wiki-article .home-bio { margin: 0; line-height: 1.7; max-width: 72ch; }
+.wiki-article .home-projects {
+    list-style: none; padding: 0; margin: 0;
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 2rem;
+}
+.wiki-article .home-projects li { margin: 0; display: flex; flex-direction: column; gap: .15rem; }
+.wiki-article .home-project-context { font-size: .85rem; color: var(--ink-soft); }
+.wiki-article .home-more { margin: 1.1rem 0 0; font-size: .95rem; }
+.wiki-article .home-interests {
+    display: flex; flex-wrap: wrap; gap: .4rem .9rem; list-style: none; padding: 0; margin: 0; color: var(--ink-soft);
+}
+.wiki-article .home-interests li { margin: 0; }
+.home-interests li:not(:last-child)::after { content: '·'; margin-left: .9rem; }
+.home-overview .home-index { margin-top: 2.25rem; }
+.home-overview :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+/* ---------- Narrow screens ---------- */
+@media (max-width: 700px) {
+    .home-hero { flex-direction: column; text-align: center; gap: 20px; }
+    .wiki-article .home-portrait { width: 140px; height: 140px; }
+    .wiki-article .home-tagline { margin-inline: auto; }
+    .wiki-article .home-links { justify-content: center; }
+    .home-timeline::before, .home-stop::after { display: none; }
+    .wiki-article .home-stop { grid-template-columns: 52px minmax(0, 1fr); row-gap: .35rem; }
+    .home-thumb { grid-column: 1; grid-row: 1 / span 2; width: 52px; height: 52px; }
+    .home-years { grid-column: 2; text-align: left; padding: 0 0 0 14px; }
+    .wiki-article .home-stop-text { grid-column: 2; margin-left: 14px; }
+    .wiki-article .home-projects { grid-template-columns: minmax(0, 1fr); }
+}

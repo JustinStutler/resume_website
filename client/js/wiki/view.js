@@ -13,6 +13,7 @@ import { mountDeck, unmountDeck, focusCard, activeCard, DECK_CHANGE } from './de
 import { mountCollapse, unmountCollapse } from './collapse.js';
 import { buildAcademics, unmountAcademics } from './academics.js';
 import { buildProjects, unmountProjects } from './projects.js';
+import { buildHome } from './home.js';
 import { enabledUpdates } from '../updates/selection.js';
 
 const HOME_IMAGE = 'portraits/ice_cave.JPG';
@@ -556,10 +557,11 @@ export async function renderPage(id) {
     }
 
     const isHome = id === getHomeId();
-    const features = ['academics', 'projects'].includes(id) ? await enabledUpdates() : {};
+    const features = (isHome || ['academics', 'projects'].includes(id)) ? await enabledUpdates() : {};
     if (myToken !== renderToken) return;
     const isTimeline = id === 'academics' && features['academics-timeline'];
     const isProjects = id === 'projects' && features['projects-overview'];
+    const isHomeOverview = isHome && features['home-overview'];
     // Home is just the bio + a colored section index (no expanded content). Other
     // pages embed their full descendant tree inline.
     const embedRoots = isHome ? [] : orderedChildren(id);
@@ -597,7 +599,13 @@ export async function renderPage(id) {
     const h1Icon = pageIcon(id, sectionColorOf(id), 26);
     if (h1Icon && !h1.querySelector('.chip-icon')) h1.insertAdjacentHTML('afterbegin', h1Icon);
 
-    if (isHome) {
+    if (isHomeOverview) {
+        // Interests stay authored in the home markdown; the rest comes from home-data.js.
+        const interests = Array.from(article.querySelectorAll('li'), li => li.textContent.trim()).filter(Boolean);
+        const home = buildHome({ interests, sectionIndex: buildHomeIndex(SECTION_IDS) });
+        article.replaceChildren(home.root);
+        h1 = home.title;
+    } else if (isHome) {
         article.insertBefore(buildInfobox(meta), h1.nextSibling);
         // Colored index of every section, no expanded content.
         article.appendChild(buildHomeIndex(SECTION_IDS));
@@ -631,7 +639,7 @@ export async function renderPage(id) {
     articleEl.innerHTML = '';
     articleEl.appendChild(article);
     rewriteLinks(articleEl);
-    colorizeRules(articleEl, isProjects ? 'accent' : pageColorName);
+    if (!isHomeOverview) colorizeRules(articleEl, isProjects ? 'accent' : pageColorName);
 
     titleEl = h1;
     scheduleTitleSync();

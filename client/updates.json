@@ -1,13 +1,15 @@
 {
   "schemaVersion": 1,
-  "release": "projects-1.0.0",
+  "release": "home-1.0.0",
   "versions": {
+    "home-overview": "1.0.0",
     "projects-overview": "1.0.0",
     "academics-timeline": "1.2.0",
     "school-photos": "1.0.0",
     "academic-facts": "1.2.1"
   },
   "selected": {
+    "home-overview": true,
     "projects-overview": true,
     "academics-timeline": true,
     "school-photos": true,
