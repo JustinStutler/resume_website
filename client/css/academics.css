@@ -1,0 +1,47 @@
+/* Academics timeline 1.0.0 — scoped independently of the legacy card deck. */
+.academics-journey { min-width: 0; }
+.journey-intro { font-size: 1.15rem; color: var(--ink-soft); max-width: 42rem; }
+.journey-toolbar { display: flex; justify-content: space-between; gap: 1rem; align-items: center; margin: 1.8rem 0 1rem; }
+.journey-toolbar p, .journey-hint { color: var(--ink-soft); font-size: .875rem; }
+.journey-controls { display: flex; gap: .5rem; }
+.academics-journey button, .update-actions button { font: inherit; color: var(--ink); border: 1px solid var(--border-strong); background: var(--surface-2); padding: .55rem .8rem; border-radius: .45rem; cursor: pointer; }
+.academics-journey button:disabled { opacity: .4; cursor: default; }
+.academics-journey :focus-visible, .update-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.journey-nav { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.6rem; }
+.journey-nav button { font-size: .875rem; background: transparent; }
+.journey-nav button[aria-current="true"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.wiki-article .journey-track { position: relative; display: flex; gap: 0; list-style: none; padding: 0 0 1.3rem; margin: 0; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-color: var(--accent) var(--bg); align-items: stretch; }
+.wiki-article .journey-stop { flex: 0 0 min(360px, 88%); padding: 0 20px 0 0; margin: 0; scroll-snap-align: center; display: flex; flex-direction: column; }
+.journey-year { position: relative; padding: 0 0 1.5rem; margin-bottom: 1.5rem; font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+.journey-year::after { content: ''; position: absolute; left: 0; right: -20px; bottom: 0; height: 2px; background: var(--border-strong); }
+.journey-year::before { content: ''; position: absolute; left: 0; bottom: -5px; width: 12px; height: 12px; border: 3px solid var(--surface); background: var(--accent); box-shadow: 0 0 0 1px var(--accent); border-radius: 50%; z-index: 1; }
+.journey-stop:last-child .journey-year::after { right: 0; }
+.school-card { overflow: hidden; border: 1px solid var(--card-border); border-radius: 12px; background: var(--bg); flex: 1; }
+.school-photo { margin: 0; }
+.school-photo img { display: block; width: 100%; height: 190px; object-fit: cover; }
+.school-photo figcaption { font-size: .75rem; line-height: 1.5; padding: .55rem 1rem; border-bottom: 1px solid var(--border); }
+.school-photo figcaption a { color: var(--ink-soft); }
+.school-content { padding: 1.25rem; }
+.wiki-article .school-stage { color: var(--accent); font-size: .875rem; margin: 0 0 .65rem; }
+.wiki-article .school-title { font-size: 1.45rem; line-height: 1.25; margin: 0 0 1.2rem; padding: 0; border: 0; min-height: 3.65rem; }
+.wiki-article .school-title::after { display: none; }
+.school-facts { margin: 0 0 1.2rem; }
+.school-facts > div { padding: .7rem 0; border-top: 1px solid var(--border); }
+.school-facts dt { color: var(--ink-soft); font-size: .875rem; margin-bottom: .2rem; }
+.school-facts dd { margin: 0; font-size: 1rem; line-height: 1.5; }
+.school-highlights { border-top: 1px solid var(--border); margin-bottom: 1.2rem; padding-top: .8rem; }
+.school-highlights summary { cursor: pointer; }
+.school-highlights ul { padding-left: 1.1rem; font-size: 1rem; }
+.photo-fallback { min-height: 190px; padding: 1.5rem; display: grid; place-items: center; }
+.journey-resources { display: flex; flex-wrap: wrap; gap: 1.5rem; border-top: 1px solid var(--border-strong); padding-top: 1.25rem; margin-top: 1.5rem; }
+@media (max-width: 600px) {
+    .journey-toolbar { align-items: flex-start; flex-direction: column; }
+    .wiki-article:has(.academics-journey) { padding: 20px 16px 30px; }
+    .wiki-main:has(.academics-journey) { padding-left: 10px; padding-right: 10px; }
+    .school-content { padding: 1rem; }
+}
+@media print {
+    .wiki-article .journey-track { display: block; overflow: visible; }
+    .journey-stop { break-inside: avoid; }
+    .journey-controls, .journey-nav, .journey-hint { display: none; }
+}
