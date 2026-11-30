@@ -14,13 +14,12 @@ export function unmountAcademics() { cleanup(); cleanup = () => {}; }
 export function buildAcademics({ features, getMeta, getHtml }) {
     const root = node('section', 'academics-journey');
     root.setAttribute('aria-label', 'Education timeline');
-    root.append(node('p', 'journey-intro', 'From my first lines of code to graduate study in data intelligence.'));
     unmountAcademics();
     const layout = node('div', 'journey-layout');
     const nav = node('nav', 'journey-nav'); nav.setAttribute('aria-label', 'Jump to school');
     nav.append(node('p', 'journey-nav-label', 'Education'));
     const track = node('ol', 'journey-track');
-    track.setAttribute('aria-label', 'Schools in chronological order');
+    track.setAttribute('aria-label', 'Education, most recent first');
     const cards = [], buttons = [];
     const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
     let selected = null;
@@ -60,21 +59,20 @@ export function buildAcademics({ features, getMeta, getHtml }) {
         content.append(node('p', 'school-stage', school.stage), node('h2', 'school-title', meta.title));
         if (features['academic-facts']) {
             const source = node('div'); source.innerHTML = getHtml(meta);
+            source.querySelector('h1')?.remove();
             const facts = node('dl', 'school-facts');
             for (const heading of source.querySelectorAll('h3')) {
                 const value = heading.nextElementSibling;
                 if (value?.tagName !== 'P') continue;
                 const item = node('div'); item.append(node('dt', '', heading.textContent), node('dd', '', value.textContent)); facts.append(item);
+                heading.remove(); value.remove();
             }
             content.append(facts);
-            const highlights = source.querySelector('ul');
-            if (highlights) {
-                const details = node('details', 'school-highlights');
-                details.append(node('summary', '', 'Study highlights'), highlights.cloneNode(true)); content.append(details);
-            }
+            source.className = 'school-details';
+            for (const heading of source.querySelectorAll('h2')) heading.replaceWith(node('h3', '', heading.textContent));
+            content.append(source);
             if (!facts.children.length) content.append(node('p', '', meta.summary));
         } else content.append(node('p', 'school-summary', meta.summary));
-        content.append(link('Full academic record', '#/wiki/' + school.id));
         card.append(content); stop.append(card); track.append(stop); cards.push(stop);
     });
     const controller = new AbortController();
@@ -101,7 +99,7 @@ export function buildAcademics({ features, getMeta, getHtml }) {
     cleanup = () => { controller.abort(); cancelAnimationFrame(frame); };
     layout.append(nav, track); root.append(layout);
     const resources = node('div', 'journey-resources');
-    resources.append(link('Academic foundations', '#/wiki/skills-academic-foundations'), link('Graduate study & GRE scores', '#/wiki/education-usf-graduate'));
+    resources.append(link('Academic foundations', '#/wiki/skills-academic-foundations'));
     root.append(resources);
     paint(0);
     schedule();
