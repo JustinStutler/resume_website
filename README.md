@@ -82,7 +82,7 @@ This project uses a stack I reach for often on personal projects.
 
 ## What's New
 
-**Academics timeline and selectable updates (local release 1.3.0)**
+**Academics timeline and selectable updates (local release 1.3.1)**
 The academics page offers a newest-first vertical timeline with a left contents column,
 campus photos, and complete academic details inside each card. Open `updates.html` on the served frontend to select
 modules, preview choices in your browser, and export release defaults. See the

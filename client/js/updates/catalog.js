@@ -2,7 +2,7 @@
 export const updates = [
     { id: 'academics-timeline', version: '1.2.0', title: 'Vertical academics timeline', description: 'Five stops, most recent first, with a left contents column and active-section highlighting.', requires: [] },
     { id: 'school-photos', version: '1.0.0', title: 'School photographs', description: 'Campus photography with source and license credits at every stop.', requires: ['academics-timeline'] },
-    { id: 'academic-facts', version: '1.2.0', title: 'Organized academic details', description: 'Complete academic details, verified GPA labels, coursework and projects inside each card.', requires: ['academics-timeline'] }
+    { id: 'academic-facts', version: '1.2.1', title: 'Organized academic details', description: 'Complete academic details, verified GPA labels, coursework and projects inside each card.', requires: ['academics-timeline'] }
 ];
 export const STORAGE_KEY = 'portfolio-update-selection-v1';
 export function normalizeSelection(input = {}) {
@@ -13,5 +13,5 @@ export function effectiveSelection(input) {
     return Object.fromEntries(updates.map(u => [u.id, selected[u.id] && u.requires.every(id => selected[id])]));
 }
 export function releaseConfig(selected) {
-    return { schemaVersion: 1, release: 'academics-1.3.0', versions: Object.fromEntries(updates.map(u => [u.id, u.version])), selected: normalizeSelection(selected) };
+    return { schemaVersion: 1, release: 'academics-1.3.1', versions: Object.fromEntries(updates.map(u => [u.id, u.version])), selected: normalizeSelection(selected) };
 }
