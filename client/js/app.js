@@ -8,6 +8,7 @@ import { initRouter, navigate, currentId } from './wiki/router.js';
 import { initSearch } from './wiki/search.js';
 import { decorateChips } from './wiki/icons.js';
 import { initDock } from './chat/dock.js';
+import { enabledUpdates } from './updates/selection.js';
 
 const SECTION_IDS = ['academics', 'career', 'projects', 'skills', 'personal', 'about-this-website'];
 
@@ -51,6 +52,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     window.addEventListener('hashchange', updateNav);
     updateNav();
+    // Home overview 1.1.0 makes the toolbar the home page's section index, so it is
+    // shown from first load instead of waiting behind the collapsed strip.
+    enabledUpdates().then(f => { if (f['home-overview']) { revealTopbar(false); updateNav(); } });
 
     initDock();
 });

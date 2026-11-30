@@ -1,5 +1,5 @@
-// Home overview 1.0.0: portrait header, dated background timeline, bio, selected
-// projects, interests and the section index. Builds DOM nodes only (no innerHTML for
+// Home overview 1.1.0: portrait header, dated background timeline, bio, selected
+// projects and interests. Section navigation lives in the always-visible toolbar. Builds DOM nodes only (no innerHTML for
 // copy), so data strings cannot inject markup.
 import { profile, background, bio } from './home-data.js';
 import { projects } from './projects-data.js';
@@ -116,10 +116,10 @@ function buildProjectList() {
 }
 
 /**
- * @param {{ interests: string[], sectionIndex: HTMLElement }} options
+ * @param {{ interests: string[] }} options
  * @returns {{ root: HTMLElement, title: HTMLElement }}
  */
-export function buildHome({ interests, sectionIndex }) {
+export function buildHome({ interests }) {
     const root = node('div', 'home-overview');
     const { header, name } = buildHeader();
     root.append(header, buildTimeline(), buildBlock('Bio', node('p', 'home-bio', bio)), buildBlock('Selected projects', buildProjectList()));
@@ -128,6 +128,5 @@ export function buildHome({ interests, sectionIndex }) {
         interests.forEach(text => list.append(node('li', null, text)));
         root.append(buildBlock('Interests', list));
     }
-    if (sectionIndex) root.append(sectionIndex);
     return { root, title: name };
 }

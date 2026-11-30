@@ -10,3 +10,5 @@ sources: [tell-me-about]
 last_updated: 2026-07-10
 ---
 # Autotelic Personality
+
+I pursue challenge for its own sake, across DJing, Brazilian Jiu-Jitsu, and sourdough baking.

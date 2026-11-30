@@ -14,6 +14,7 @@ import { mountCollapse, unmountCollapse } from './collapse.js';
 import { buildAcademics, unmountAcademics } from './academics.js';
 import { buildProjects, unmountProjects } from './projects.js';
 import { buildHome } from './home.js';
+import { buildEditorial, unmountEditorial, EDITORIAL_PAGES } from './editorial.js';
 import { enabledUpdates } from '../updates/selection.js';
 
 const HOME_IMAGE = 'portraits/ice_cave.JPG';
@@ -557,11 +558,12 @@ export async function renderPage(id) {
     }
 
     const isHome = id === getHomeId();
-    const features = (isHome || ['academics', 'projects'].includes(id)) ? await enabledUpdates() : {};
+    const features = (isHome || ['academics', 'projects', ...EDITORIAL_PAGES].includes(id)) ? await enabledUpdates() : {};
     if (myToken !== renderToken) return;
     const isTimeline = id === 'academics' && features['academics-timeline'];
     const isProjects = id === 'projects' && features['projects-overview'];
     const isHomeOverview = isHome && features['home-overview'];
+    const isEditorial = EDITORIAL_PAGES.includes(id) && features['editorial-pages'];
     // Home is just the bio + a colored section index (no expanded content). Other
     // pages embed their full descendant tree inline.
     const embedRoots = isHome ? [] : orderedChildren(id);
@@ -588,6 +590,7 @@ export async function renderPage(id) {
     const article = el('div', 'article-body', mdToHtml(bodyCache.get(meta.path)));
     unmountAcademics();
     unmountProjects();
+    unmountEditorial();
     let deckCards = [];
 
     let h1 = article.querySelector('h1');
@@ -602,13 +605,19 @@ export async function renderPage(id) {
     if (isHomeOverview) {
         // Interests stay authored in the home markdown; the rest comes from home-data.js.
         const interests = Array.from(article.querySelectorAll('li'), li => li.textContent.trim()).filter(Boolean);
-        const home = buildHome({ interests, sectionIndex: buildHomeIndex(SECTION_IDS) });
+        const home = buildHome({ interests });
         article.replaceChildren(home.root);
         h1 = home.title;
     } else if (isHome) {
         article.insertBefore(buildInfobox(meta), h1.nextSibling);
         // Colored index of every section, no expanded content.
         article.appendChild(buildHomeIndex(SECTION_IDS));
+    } else if (isEditorial) {
+        // The hub's own prose becomes the page intro; each child page is a section.
+        const intro = el('div');
+        while (h1.nextSibling) intro.appendChild(h1.nextSibling);
+        article.appendChild(buildEditorial({ h1, sectionId: sectionColorOf(id), introHtml: intro.innerHTML,
+            children: embedRoots.map(m => ({ meta: m, html: stripLeadingH1(mdToHtml(bodyCache.get(m.path) || '')) })) }));
     } else if (isProjects) {
         h1.textContent = 'Projects';
         h1.insertAdjacentHTML('afterbegin', h1Icon);
@@ -639,7 +648,7 @@ export async function renderPage(id) {
     articleEl.innerHTML = '';
     articleEl.appendChild(article);
     rewriteLinks(articleEl);
-    if (!isHomeOverview) colorizeRules(articleEl, isProjects ? 'accent' : pageColorName);
+    if (!isHomeOverview) colorizeRules(articleEl, (isProjects || isEditorial) ? 'accent' : pageColorName);
 
     titleEl = h1;
     scheduleTitleSync();
@@ -651,7 +660,7 @@ export async function renderPage(id) {
         mountDeck(deckCards, TOPBAR_OFFSET);
         mountTitleTracker(h1, deckCards);
     }
-    if (!isHome && !isTimeline && !isProjects) {
+    if (!isHome && !isTimeline && !isProjects && !isEditorial) {
         const toc = buildToc(article);
         if (toc) articleEl.appendChild(toc);
     }

@@ -1,0 +1,94 @@
+/* Editorial pages 1.0.0: Career, Skills, Personal and About in the home page style.
+   Same contents column and clay accent as Projects; normal scrolling, full opacity. */
+.wiki-main:has(.ed-page) { max-width: 1240px; }
+.wiki-article:has(.ed-page) { --section-color: var(--accent); }
+
+.wiki-article .ed-intro { max-width: 72ch; margin: 1.25rem 0 0; color: var(--ink-soft); line-height: 1.7; }
+.wiki-article .ed-intro p { margin: 0 0 .75rem; }
+
+.ed-layout { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 28px; margin-top: 2rem; }
+.ed-nav { position: sticky; top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); align-self: start; }
+.wiki-article .ed-nav p { font-size: .875rem; color: var(--ink-soft); margin: 0 0 1rem; }
+.ed-nav button {
+    display: block; width: 100%; text-align: left; font: inherit; font-size: .95rem; padding: .75rem; margin: .25rem 0;
+    color: var(--ink-soft); background: none; border: 0; border-left: 2px solid transparent; cursor: pointer;
+}
+.ed-nav button:hover { background: var(--surface-2); border-color: var(--ink-soft); }
+.ed-nav button[aria-current] { color: var(--accent); border-color: var(--accent); }
+.ed-list { min-width: 0; border-left: 1px solid var(--border-strong); padding-left: 28px; }
+
+/* ---------- Section: glyph tile + copy, like a home timeline stop ---------- */
+.ed-section {
+    display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 22px;
+    padding: 2.25rem 0; border-bottom: 1px solid var(--border-strong);
+    scroll-margin-top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px);
+}
+.ed-section:first-child { padding-top: .5rem; }
+.ed-section:last-child { border-bottom: 0; }
+.ed-tile {
+    width: 52px; height: 52px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
+    background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--accent);
+}
+.ed-copy { min-width: 0; }
+.wiki-article .ed-title {
+    font: 400 1.6rem/1.2 Georgia, "Times New Roman", serif; margin: .55rem 0 .35rem; padding: 0; background: none;
+}
+.wiki-article .ed-title::after { display: none; }
+.wiki-article .ed-meta { margin: 0 0 .4rem; font: .8rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+
+/* ---------- Body content ---------- */
+.wiki-article .ed-body { margin-top: .9rem; line-height: 1.7; max-width: 76ch; }
+.wiki-article .ed-body > :first-child { margin-top: 0; }
+.wiki-article .ed-body p { margin: 0 0 .9rem; }
+.wiki-article .ed-body h2,
+.wiki-article .ed-body h3 {
+    font-family: inherit; font-size: .95rem; font-weight: 500; line-height: 1.4; color: var(--ink);
+    margin: 1.4rem 0 .6rem; padding: 0; background: none;
+}
+.wiki-article .ed-body h2::after, .wiki-article .ed-body h3::after { display: none; }
+.wiki-article .ed-body ul:not(.ed-inline) { padding-left: 1.2rem; margin: 0 0 .9rem; }
+.wiki-article .ed-body ul:not(.ed-inline) li { margin: 0 0 .35rem; }
+
+.wiki-article .ed-facts {
+    display: grid; grid-template-columns: minmax(110px, max-content) minmax(0, 1fr); gap: .55rem 1.5rem; margin: 0 0 1rem;
+}
+.wiki-article .ed-facts dt { color: var(--ink-soft); font-size: .9rem; text-transform: none; letter-spacing: normal; font-weight: 500; }
+.wiki-article .ed-facts dd { margin: 0; overflow-wrap: anywhere; }
+
+.wiki-article .ed-inline { display: flex; flex-wrap: wrap; gap: .45rem .9rem; list-style: none; padding: 0; margin: 0 0 1rem; color: var(--ink); }
+.wiki-article .ed-inline li { margin: 0; }
+.ed-inline li:not(:last-child)::after { content: '·'; margin-left: .9rem; color: var(--muted); }
+
+.wiki-article .ed-steps { counter-reset: step; list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .7rem; }
+.wiki-article .ed-steps li { counter-increment: step; display: grid; grid-template-columns: 2rem minmax(0, 1fr); margin: 0; }
+.ed-steps li::before { content: counter(step, decimal-leading-zero); font: .8rem/1.9 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--accent); }
+
+.ed-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ed-gallery figure { margin: 0; }
+.wiki-article .ed-gallery img {
+    display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 6px;
+    border: 1px solid var(--border-strong); margin: 0; max-width: none;
+}
+.wiki-article .ed-gallery figcaption { margin-top: .4rem; font-size: .85rem; color: var(--ink-soft); }
+
+.ed-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
+@media (max-width: 1050px) {
+    .ed-layout { grid-template-columns: 135px minmax(0, 1fr); gap: 18px; }
+    .ed-list { padding-left: 18px; }
+}
+@media (max-width: 700px) {
+    .wiki-main:has(.ed-page) { padding-left: 10px; padding-right: 10px; }
+    .wiki-article:has(.ed-page) { padding: 20px 16px 30px; }
+    .wiki-article:has(.ed-page) h1 { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; --rule-w: calc(100% - 32px); background-position-x: 16px; }
+    .ed-layout { grid-template-columns: minmax(0, 1fr); }
+    .ed-nav { position: static; }
+    .ed-list { border: 0; padding: 0; }
+    .ed-section { grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; padding: 1.75rem 0; }
+    .ed-tile { width: 40px; height: 40px; }
+    .wiki-article .ed-title { font-size: 1.35rem; margin-top: .3rem; }
+    .wiki-article .ed-facts { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+    .wiki-article .ed-facts dd { margin-bottom: .6rem; }
+    .ed-gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print { .ed-nav { display: none; } .ed-layout { display: block; } .ed-section { break-inside: avoid; } }
