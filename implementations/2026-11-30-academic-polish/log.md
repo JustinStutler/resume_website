@@ -19,3 +19,13 @@
 - Separated completed pathways with a literal pipe: Computer Science | Game Design & Animation.
 - Standardized academic year ranges to spaced hyphens in cards, summaries, and timeline navigation.
 - Regenerated the wiki index and passed all four selection/asset tests.
+
+## 2026-11-30 — user approval
+
+- User approved release academics-1.3.1 as the most up-to-date project baseline.
+- Saved reusable design, grammar, formatting, content, and versioning decisions
+  in `docs/project-conventions.md`; added root `AGENTS.md` to direct future work
+  to those conventions and `docs/approved-version.md`.
+- Confirmed all three approved modules remain enabled in tracked defaults.
+- Preserved application code unchanged. Saved an approved local snapshot tag;
+  no push, deployment-branch merge, or deployment performed.
