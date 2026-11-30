@@ -82,10 +82,21 @@ presentation changes.
   desktop and allow an accessible stacked layout on narrow screens.
 - Use actual report figures with source records. Do not present generated mockup
   charts as project evidence. Text panels can stand in when no image is available.
-- Projects is the current implementation focus. Home and Skills remain unchanged;
-  revisit a Karpathy-inspired background-led homepage and skills titles later.
 - The release is `projects-1.0.0`, with a selectable `projects-overview` module.
   The user approved this Projects layout as the baseline on November 30, 2026.
+
+## Home presentation (November 30, 2026)
+
+- Karpathy-inspired and background-led: round portrait, serif name, one-line
+  tagline and circular icon links, then a dated Background timeline, newest first.
+- Timeline entries are one or two first-person sentences linking to the wiki
+  record. Schools reuse the Academics photos; roles use the career glyph tile.
+  Keep GPA and detailed facts on Academics.
+- Below the timeline: a third-person Bio, Selected projects drawn from
+  `projects-data.js`, Interests from the home markdown, and the section index.
+- The home toolbar keeps its existing collapsed-until-clicked behavior.
+- Release `home-1.0.0` adds the selectable `home-overview` module. Skills titles
+  remain a later revisit.
 
 ## Release maintenance
 
