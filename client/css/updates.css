@@ -1,0 +1,17 @@
+.update-page { max-width: 1000px; padding: 3rem 1.5rem; margin: auto; }
+.update-page h1 { font-size: clamp(2rem, 5vw, 3.3rem); line-height: 1.1; margin: 1rem 0; }
+.update-page p { max-width: 48rem; }
+.update-eyebrow { color: var(--accent); font-size: .875rem; letter-spacing: .08em; margin-top: 3rem; }
+.update-note { color: var(--ink-soft); }
+.update-table-wrap { overflow-x: auto; margin: 2rem 0 1rem; }
+.update-page table { width: 100%; border-collapse: collapse; text-align: left; }
+.update-page caption { text-align: left; font-weight: 600; padding-bottom: 1rem; }
+.update-page th, .update-page td { padding: 1rem; border-bottom: 1px solid var(--border-strong); vertical-align: top; }
+.update-page th { color: var(--ink-soft); font-size: .875rem; }
+.update-page td { background: var(--surface); }
+.update-page td p { margin: .4rem 0 0; color: var(--ink-soft); font-size: .875rem; }
+.update-page input[type="checkbox"] { width: 1.3rem; height: 1.3rem; accent-color: var(--accent); cursor: pointer; }
+.update-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
+.update-actions button[type="submit"] { background: var(--accent); color: var(--bg); border-color: var(--accent); }
+.preview-link { display: inline-block; margin-top: 1rem; }
+.update-page code { overflow-wrap: anywhere; }

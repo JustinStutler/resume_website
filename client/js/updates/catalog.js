@@ -1,0 +1,17 @@
+// Stable IDs and per-module versions keep future updates independently selectable.
+export const updates = [
+    { id: 'academics-timeline', version: '1.0.0', title: 'Horizontal academics timeline', description: 'Five stops, oldest first, with school navigation and horizontal scrolling.', requires: [] },
+    { id: 'school-photos', version: '1.0.0', title: 'School photographs', description: 'Campus photography with source and license credits at every stop.', requires: ['academics-timeline'] },
+    { id: 'academic-facts', version: '1.0.0', title: 'Organized academic details', description: 'Program, GPA, dates and highlights drawn from the existing wiki.', requires: ['academics-timeline'] }
+];
+export const STORAGE_KEY = 'portfolio-update-selection-v1';
+export function normalizeSelection(input = {}) {
+    return Object.fromEntries(updates.map(u => [u.id, input[u.id] === true]));
+}
+export function effectiveSelection(input) {
+    const selected = normalizeSelection(input);
+    return Object.fromEntries(updates.map(u => [u.id, selected[u.id] && u.requires.every(id => selected[id])]));
+}
+export function releaseConfig(selected) {
+    return { schemaVersion: 1, release: 'academics-1.0.0', versions: Object.fromEntries(updates.map(u => [u.id, u.version])), selected: normalizeSelection(selected) };
+}

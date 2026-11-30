@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Website updates | Justin Stutler</title>
+    <link rel="stylesheet" href="css/wiki.css">
+    <link rel="stylesheet" href="css/academics.css">
+    <link rel="stylesheet" href="css/updates.css">
+</head>
+<body>
+<main class="update-page">
+    <a href="index.html#/wiki/academics">View academics</a>
+    <p class="update-eyebrow">RELEASE · ACADEMICS 1.0.0</p>
+    <h1>Choose your updates</h1>
+    <p>Include the changes you want. Save your selection to preview it in this browser, or export it for a release.</p>
+    <p class="update-note">Browser previews do not change the live website for other visitors. Exported selections become release defaults when saved as <code>client/updates.json</code> and deployed.</p>
+    <form id="update-form">
+        <div class="update-table-wrap">
+            <table>
+                <caption>Academics update modules</caption>
+                <thead><tr><th scope="col">Include</th><th scope="col">Update</th><th scope="col">Version</th><th scope="col">Status</th></tr></thead>
+                <tbody id="update-rows"></tbody>
+            </table>
+        </div>
+        <div class="update-actions">
+            <button type="submit">Save preview selection</button>
+            <button type="button" id="reset-updates">Reset to release defaults</button>
+            <button type="button" id="export-updates">Export release selection</button>
+        </div>
+        <p id="update-status" role="status" aria-live="polite">Loading update selection…</p>
+    </form>
+    <a class="preview-link" href="index.html#/wiki/academics">Open academics preview</a>
+</main>
+<script type="module" src="js/updates/panel.js"></script>
+</body>
+</html>
