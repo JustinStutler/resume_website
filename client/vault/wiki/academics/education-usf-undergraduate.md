@@ -24,7 +24,7 @@ Web Development
 3.85
 
 ### Dates
-Fall 2022–May 2024
+2022–2024
 
 ### Honors
 Cum Laude
@@ -33,4 +33,4 @@ Cum Laude
 Information Security, Database Concepts, Web Design Technologies, Interaction Design, and Information Architecture.
 
 ## Senior Capstone
-Built a full-stack PHP/MySQL application with create, read, update, and delete functionality.
+Built a full-stack web application with PHP and MySQL.
