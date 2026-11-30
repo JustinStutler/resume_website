@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "release": "academics-1.1.0",
+  "release": "academics-1.2.0",
   "versions": {
-    "academics-timeline": "1.1.0",
+    "academics-timeline": "1.2.0",
     "school-photos": "1.0.0",
-    "academic-facts": "1.0.0"
+    "academic-facts": "1.1.0"
   },
   "selected": {
     "academics-timeline": true,

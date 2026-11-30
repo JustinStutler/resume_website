@@ -29,8 +29,8 @@ test('every chronological stop has a wiki record and a local JPEG with attributi
     const manifest = JSON.parse(await readFile(new URL('../client/vault/wiki-index.json', import.meta.url)));
     const pages = Object.values(manifest.pages);
     assert.equal(schools.length, 5);
-    assert.equal(schools[0].id, 'education-milton-high-school');
-    assert.equal(schools.at(-1).id, 'education-usf-graduate');
+    assert.equal(schools[0].id, 'education-usf-graduate');
+    assert.equal(schools.at(-1).id, 'education-milton-high-school');
     for (const school of schools) {
         assert.ok(pages.some(p => p.id === school.id));
         const bytes = await readFile(new URL('../client/' + school.photo.src, import.meta.url));

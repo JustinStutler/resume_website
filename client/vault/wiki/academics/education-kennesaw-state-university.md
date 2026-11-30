@@ -4,21 +4,24 @@ title: Kennesaw State University
 type: wiki
 parent: academics
 related: [education-university-of-north-georgia, education-usf-undergraduate, skills-academic-foundations, courses]
-summary: My Computer Science study (AI focus) at Kennesaw State University (2020), 3.75 GPA, Honor Roll, CS fundamentals.
+summary: Computer Science study at Kennesaw State University (2019–2021), with an AI focus, 3.75 institutional GPA, and Honor Roll.
 tags: [education, ksu, kennesaw-state, computer-science, ai, gpa, honor-roll]
 sources: [resume, courses, sop]
-last_updated: 2026-07-10
+last_updated: 2026-11-30
 ---
 # Kennesaw State University
 
 ### Program
-Computer Science (Focus on Artificial Intelligence)
+Computer Science · Artificial Intelligence focus
 
-### GPA
-3.75 (Honor Roll)
+### Institutional GPA
+3.75
 
 ### Dates
-Spring 2020 to Fall 2020
+2019–2021
 
-- Key courses: Programming Problem Solving II, Computer Organization & Architecture, Discrete Mathematics, Statistics
-- This is where I deepened my programming and CS fundamentals
+### Honors
+Honor Roll
+
+## Coursework
+Programming Problem Solving II, Computer Organization & Architecture, Discrete Mathematics, and Statistics.
