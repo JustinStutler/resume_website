@@ -10,3 +10,5 @@ sources: [resume, sop]
 last_updated: 2026-07-10
 ---
 # Current Career Direction
+
+I am pursuing graduate study in AI with the goal of becoming an AI Engineer who improves the full-stack development lifecycle.

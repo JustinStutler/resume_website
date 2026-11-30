@@ -10,3 +10,10 @@ sources: [resume, courses]
 last_updated: 2026-07-10
 ---
 # Academic Foundations
+
+- Computer organization
+- Discrete mathematics
+- Information security
+- Databases
+- Networking
+- Information architecture

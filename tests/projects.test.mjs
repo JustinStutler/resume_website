@@ -24,4 +24,5 @@ test('old saved selections adopt new defaults without undoing explicit choices',
     assert.equal(selection['academics-timeline'], false);
     assert.equal(selection['projects-overview'], true);
     assert.equal(selection['home-overview'], true);
+    assert.equal(selection['editorial-pages'], true);
 });

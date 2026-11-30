@@ -13,6 +13,7 @@ test('all selections preserve choices and enforce timeline dependencies', () => 
         assert.equal(effective['academic-facts'], selected['academics-timeline'] && selected['academic-facts']);
         assert.equal(effective['projects-overview'], selected['projects-overview']);
         assert.equal(effective['home-overview'], selected['home-overview']);
+        assert.equal(effective['editorial-pages'], selected['editorial-pages']);
         assert.deepEqual(releaseConfig(selected).selected, selected);
     }
 });
