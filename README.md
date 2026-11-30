@@ -82,6 +82,11 @@ This project uses a stack I reach for often on personal projects.
 
 ## What's New
 
+**Approved current baseline: academics-1.3.1** (November 30, 2026).
+See the [approved version](docs/approved-version.md) and
+[project design and editorial conventions](docs/project-conventions.md) before
+making future updates. All three academic update modules are approved and enabled.
+
 **Academics timeline and selectable updates (local release 1.3.1)**
 The academics page offers a newest-first vertical timeline with a left contents column,
 campus photos, and complete academic details inside each card. Open `updates.html` on the served frontend to select
