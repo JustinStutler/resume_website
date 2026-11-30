@@ -94,9 +94,19 @@ presentation changes.
   Keep GPA and detailed facts on Academics.
 - Below the timeline: a third-person Bio, Selected projects drawn from
   `projects-data.js`, Interests from the home markdown, and the section index.
-- The home toolbar keeps its existing collapsed-until-clicked behavior.
-- Release `home-1.0.0` adds the selectable `home-overview` module. Skills titles
-  remain a later revisit.
+- The section toolbar is the home page's navigation and is visible from first
+  load (home-overview 1.1.0). Do not add a second section index to the page.
+
+## Career, Skills, Personal and About (November 30, 2026)
+
+- Same style as Home: the Projects-style sticky Contents column and clay accent,
+  with each child page as a full-opacity section (glyph tile, serif heading).
+  No fading cards, carousel snapping, or click-to-fold on these pages.
+- Present `Label: value` facts as definition grids, short plain lists as
+  dot-separated lines, ordered lists as numbered steps, and photos as a captioned
+  gallery. Career roles show the same years as the home timeline.
+- Skills section titles omit the redundant "Skills" suffix.
+- Release `pages-1.0.0` adds the selectable `editorial-pages` module.
 
 ## Release maintenance
 

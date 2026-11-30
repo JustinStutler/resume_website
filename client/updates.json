@@ -1,8 +1,9 @@
 {
   "schemaVersion": 1,
-  "release": "home-1.0.0",
+  "release": "pages-1.0.0",
   "versions": {
-    "home-overview": "1.0.0",
+    "home-overview": "1.1.0",
+    "editorial-pages": "1.0.0",
     "projects-overview": "1.0.0",
     "academics-timeline": "1.2.0",
     "school-photos": "1.0.0",
@@ -10,6 +11,7 @@
   },
   "selected": {
     "home-overview": true,
+    "editorial-pages": true,
     "projects-overview": true,
     "academics-timeline": true,
     "school-photos": true,
