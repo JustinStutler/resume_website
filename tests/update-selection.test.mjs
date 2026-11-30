@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import { updates, effectiveSelection, normalizeSelection, releaseConfig } from '../client/js/updates/catalog.js';
+import { schools } from '../client/js/wiki/academics-data.js';
+
+test('all eight selections preserve choices and enforce timeline dependencies', () => {
+    for (let mask = 0; mask < 8; mask++) {
+        const selected = Object.fromEntries(updates.map((u, i) => [u.id, !!(mask & (1 << i))]));
+        const effective = effectiveSelection(selected);
+        assert.equal(effective['academics-timeline'], !!(mask & 1));
+        assert.equal(effective['school-photos'], !!(mask & 1) && !!(mask & 2));
+        assert.equal(effective['academic-facts'], !!(mask & 1) && !!(mask & 4));
+        assert.deepEqual(releaseConfig(selected).selected, selected);
+    }
+});
+
+test('invalid values cannot silently enable a module', () => {
+    assert.deepEqual(normalizeSelection({ 'academics-timeline': 'false', 'school-photos': 1, unknown: true }),
+        { 'academics-timeline': false, 'school-photos': false, 'academic-facts': false });
+});
+
+test('release versions match the registered modules', async () => {
+    const config = JSON.parse(await readFile(new URL('../client/updates.json', import.meta.url)));
+    assert.deepEqual(config, releaseConfig(config.selected));
+});
+
+test('every chronological stop has a wiki record and a local JPEG with attribution', async () => {
+    const manifest = JSON.parse(await readFile(new URL('../client/vault/wiki-index.json', import.meta.url)));
+    const pages = Object.values(manifest.pages);
+    assert.equal(schools.length, 5);
+    assert.equal(schools[0].id, 'education-milton-high-school');
+    assert.equal(schools.at(-1).id, 'education-usf-graduate');
+    for (const school of schools) {
+        assert.ok(pages.some(p => p.id === school.id));
+        const bytes = await readFile(new URL('../client/' + school.photo.src, import.meta.url));
+        assert.equal(bytes.readUInt16BE(0), 0xffd8);
+        assert.ok(school.photo.author && school.photo.source && school.photo.licenseUrl);
+    }
+});
