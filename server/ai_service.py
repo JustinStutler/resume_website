@@ -1,9 +1,14 @@
 # server/ai_service.py
 import json
 import re
+import time
 from openai import OpenAI
 from config import Config
 from vault_loader import VAULT, INDEX_SUMMARY, expand_related
+from model_errors import ProviderUnavailable, is_rate_limited, raise_if_unavailable
+
+# pause before retrying after a short per-minute 429 from the free tier
+RATE_LIMIT_BACKOFF_SECONDS = 2
 
 # 1. Initialize Client
 if not Config.OPENROUTER_API_KEY:
@@ -115,9 +120,14 @@ User Query: "{user_query}"
         selected = json.loads(content)
 
         # Validate returned IDs, then pull in 1-hop related neighbours (bounded)
-        valid = [pid for pid in selected if pid in VAULT]
+        if not isinstance(selected, list):
+            raise ValueError(f"expected a JSON array, got {type(selected).__name__}")
+        valid = [pid for pid in selected if isinstance(pid, str) and pid in VAULT]
         return expand_related(VAULT, valid)
+    except ProviderUnavailable:
+        raise
     except Exception as e:
+        raise_if_unavailable(e)
         print(f"Context selection error: {e}")
         return ["tell-me-about"]
 
@@ -179,10 +189,15 @@ def generate_answer(user_query, history, page_ids):
                 f"Generation returned empty content (attempt {attempt + 1}/3); retrying"
             )
         except Exception as e:
+            # a bad key or an exhausted quota fails the same way every time:
+            # stop instead of spending two more calls on it
+            raise_if_unavailable(e)
             print(f"Generation error details (attempt {attempt + 1}/3): {e}")
+            if is_rate_limited(e) and attempt < 2:
+                time.sleep(RATE_LIMIT_BACKOFF_SECONDS)
 
     return (
-        "The AI is having trouble generating a response right now: the free-tier "
-        "model returned an empty answer. Please try asking again in a moment, or "
-        "reach Justin directly at StutlerJustin@gmail.com."
+        "The AI is having trouble generating a response right now. Please try "
+        "asking again in a moment, or reach Justin directly at "
+        "StutlerJustin@gmail.com."
     )
