@@ -1,5 +1,6 @@
 /* Academics timeline 1.2.0 — document scrolling only. */
 .academics-journey { min-width: 0; }
+.wiki-main:has(.academics-journey) { max-width: var(--page-maxw); }
 .journey-intro { color: var(--ink-soft); max-width: 42rem; }
 .journey-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 2rem; }
 .journey-nav { position: sticky; top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
