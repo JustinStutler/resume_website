@@ -1,7 +1,6 @@
 /* Editorial pages 1.2.0: Career, Skills and About in the home page style.
-   Same contents column and clay accent as Projects; normal scrolling, full opacity. */
+   Same contents column as Projects; highlights use the page's section (icon) color; normal scrolling, full opacity. */
 .wiki-main:has(.ed-page) { max-width: 1240px; }
-.wiki-article:has(.ed-page) { --section-color: var(--accent); }
 
 .wiki-article .ed-intro { max-width: 72ch; margin: 1.25rem 0 0; color: var(--ink-soft); line-height: 1.7; }
 .wiki-article .ed-intro p { margin: 0 0 .75rem; }
@@ -14,7 +13,7 @@
     color: var(--ink-soft); background: none; border: 0; border-left: 2px solid transparent; cursor: pointer;
 }
 .ed-nav button:hover { background: var(--surface-2); border-color: var(--ink-soft); }
-.ed-nav button[aria-current] { color: var(--accent); border-color: var(--accent); }
+.ed-nav button[aria-current] { color: var(--section-color, var(--accent)); border-color: var(--section-color, var(--accent)); }
 .ed-list { min-width: 0; border-left: 1px solid var(--border-strong); padding-left: 28px; }
 
 /* ---------- Section: picture tile + copy, like a home timeline stop; no tile without a picture ---------- */
@@ -60,9 +59,28 @@
 .wiki-article .ed-inline li { margin: 0; }
 .ed-inline li:not(:last-child)::after { content: '·'; margin-left: .9rem; color: var(--muted); }
 
-.wiki-article .ed-steps { counter-reset: step; list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .7rem; }
-.wiki-article .ed-steps li { counter-increment: step; display: grid; grid-template-columns: 2rem minmax(0, 1fr); margin: 0; }
-.ed-steps li::before { content: counter(step, decimal-leading-zero); font: .8rem/1.9 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--accent); }
+/* Numbered steps as a vertical timeline: each number sits in a badge centred on the
+   first line of its text, and a rail in the section color joins the badges. */
+.wiki-article .ed-steps { --step-dot: 1.7rem; counter-reset: step; list-style: none; padding: 0; margin: .4rem 0 1.2rem; }
+.wiki-article .ed-steps li {
+    counter-increment: step; position: relative; display: grid; grid-template-columns: var(--step-dot) minmax(0, 1fr);
+    column-gap: 1rem; margin: 0; padding-bottom: 1.1rem; line-height: 1.7;
+}
+.wiki-article .ed-steps li:last-child { padding-bottom: 0; }
+.ed-steps li::before {
+    content: counter(step); display: grid; place-items: center; box-sizing: border-box;
+    width: var(--step-dot); height: var(--step-dot); border-radius: 50%; position: relative; z-index: 1;
+    font: 600 .75rem/1 ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums;
+    color: var(--section-color, var(--accent)); background: var(--surface);
+    border: 1.5px solid var(--section-color, var(--accent));
+    box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--section-color, var(--accent)) 14%, transparent);
+}
+.ed-steps li:not(:last-child)::after {
+    content: ''; position: absolute; left: calc(var(--step-dot) / 2 - 1px); top: calc(var(--step-dot) + 4px); bottom: 4px; width: 2px;
+    border-radius: 2px; background: linear-gradient(180deg,
+        color-mix(in srgb, var(--section-color, var(--accent)) 70%, transparent),
+        color-mix(in srgb, var(--section-color, var(--accent)) 18%, transparent));
+}
 
 .ed-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .ed-gallery figure { margin: 0; }
@@ -72,7 +90,7 @@
 }
 .wiki-article .ed-gallery figcaption { margin-top: .4rem; font-size: .85rem; color: var(--ink-soft); }
 
-.ed-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.ed-page :focus-visible { outline: 2px solid var(--section-color, var(--accent)); outline-offset: 4px; }
 
 @media (max-width: 1050px) {
     .ed-layout { grid-template-columns: 135px minmax(0, 1fr); gap: 18px; }

@@ -1,7 +1,6 @@
 /* Projects overview 1.2.0: the editorial page style (see editorial.css) with the
    approved figure on the left. Rows take their content height; normal scrolling. */
 .wiki-main:has(.projects-layout) { max-width: 1240px; }
-.wiki-article:has(.projects-layout) { --section-color: var(--accent); }
 .projects-layout { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 28px; margin-top: 2rem; }
 .projects-nav { position: sticky; top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); align-self: start; }
 .wiki-article .projects-nav p { font-size: .875rem; color: var(--ink-soft); margin: 0 0 1rem; }
@@ -10,7 +9,7 @@
     color: var(--ink-soft); background: none; border: 0; border-left: 2px solid transparent; cursor: pointer;
 }
 .projects-nav button:hover { background: var(--surface-2); border-color: var(--ink-soft); }
-.projects-nav button[aria-current] { color: var(--accent); border-color: var(--accent); }
+.projects-nav button[aria-current] { color: var(--section-color, var(--accent)); border-color: var(--section-color, var(--accent)); }
 .projects-list { min-width: 0; border-left: 1px solid var(--border-strong); padding-left: 28px; }
 
 .project-row {
@@ -55,10 +54,10 @@
     display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: .6rem .85rem;
     border: 1px solid var(--border-strong); border-radius: 7px; text-decoration: none; font-size: .875rem; color: var(--ink);
 }
-.wiki-article .project-action-details { border-color: var(--accent); background: var(--surface-2); }
+.wiki-article .project-action-details { border-color: var(--section-color, var(--accent)); background: var(--surface-2); }
 .project-action-pdf svg { color: var(--ink-soft); }
 .wiki-article .project-action:hover { background: var(--bg); border-color: var(--ink-soft); }
-.projects-layout :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.projects-layout :focus-visible { outline: 2px solid var(--section-color, var(--accent)); outline-offset: 4px; }
 
 @media (max-width: 1050px) {
     .projects-layout { grid-template-columns: 135px minmax(0, 1fr); gap: 18px; }

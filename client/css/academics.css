@@ -7,19 +7,19 @@
 .journey-nav button { display: flex; flex-direction: column; gap: .2rem; text-align: left; font: inherit; font-size: .875rem; color: var(--ink-soft); background: transparent; border: 0; border-left: 2px solid var(--border-strong); padding: .7rem .75rem; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
 .journey-nav-year { font-size: .875rem; color: var(--muted); }
 .journey-nav button:hover { background: var(--surface-2); color: var(--ink); border-left-color: var(--ink-soft); }
-.journey-nav button[aria-current="step"] { color: var(--accent); border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); }
-.journey-nav button[aria-current="step"] .journey-nav-year { color: var(--accent); }
-.academics-journey :focus-visible, .update-page :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.journey-nav button[aria-current="step"] { color: var(--section-color, var(--accent)); border-left-color: var(--section-color, var(--accent)); background: color-mix(in srgb, var(--section-color, var(--accent)) 9%, transparent); }
+.journey-nav button[aria-current="step"] .journey-nav-year { color: var(--section-color, var(--accent)); }
+.academics-journey :focus-visible, .update-page :focus-visible { outline: 2px solid var(--section-color, var(--accent)); outline-offset: 3px; }
 .wiki-article .journey-track { list-style: none; padding: 0; margin: 0; min-width: 0; }
 .wiki-article .journey-stop { position: relative; padding: 0 0 2.5rem 1.5rem; margin: 0; border-left: 1px solid var(--border-strong); scroll-margin-top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); }
 .wiki-article .journey-stop:last-child { padding-bottom: 0; }
 .journey-year { position: relative; font-size: .95rem; color: var(--ink-soft); margin: 0 0 1rem; }
 .journey-year::before { content: ''; position: absolute; left: calc(-1.5rem - 5px); top: .45rem; width: 9px; height: 9px; border-radius: 50%; background: var(--border-strong); box-shadow: 0 0 0 4px var(--surface); }
-.is-current .journey-year { color: var(--accent); }
-.is-current .journey-year::before { background: var(--accent); }
+.is-current .journey-year { color: var(--section-color, var(--accent)); }
+.is-current .journey-year::before { background: var(--section-color, var(--accent)); }
 .school-card { border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg); transition: border-color .15s; }
 .journey-stop:hover .school-card { border-color: var(--ink-soft); }
-.journey-stop.is-current .school-card { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
+.journey-stop.is-current .school-card { border-color: color-mix(in srgb, var(--section-color, var(--accent)) 60%, var(--border)); }
 .school-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.25rem; margin-bottom: 1.2rem; }
 .school-names { min-width: 0; }
 .wiki-article .school-heading .school-title { margin-bottom: 0; }
@@ -40,7 +40,7 @@
 .school-facts dd { margin: 0; font-size: 1rem; line-height: 1.5; }
 .school-highlights { border-top: 1px solid var(--border); margin-bottom: 1.2rem; padding-top: .8rem; }
 .school-highlights summary { cursor: pointer; }
-.school-highlights summary:hover { color: var(--accent); }
+.school-highlights summary:hover { color: var(--section-color, var(--accent)); }
 .school-highlights ul { padding-left: 1.1rem; font-size: 1rem; }
 .photo-fallback { min-height: 150px; padding: 1.5rem; }
 .journey-resources { display: flex; flex-wrap: wrap; gap: 1.5rem; border-top: 1px solid var(--border-strong); padding-top: 1.25rem; margin-top: 2rem; }

@@ -648,7 +648,7 @@ export async function renderPage(id) {
     articleEl.innerHTML = '';
     articleEl.appendChild(article);
     rewriteLinks(articleEl);
-    if (!isHomeOverview) colorizeRules(articleEl, (isProjects || isEditorial) ? 'accent' : pageColorName);
+    if (!isHomeOverview) colorizeRules(articleEl, pageColorName);
 
     titleEl = h1;
     scheduleTitleSync();
