@@ -13,8 +13,6 @@ const SECTION_ICON_PATHS = {
     projects: '<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M7 9.5 10 12l-3 2.5"/><path d="M12.5 15h4.5"/>',
     // wrench
     skills: '<path d="M15.2 3.6a5.5 5.5 0 0 0-6.6 7.1L3.5 15.8a2 2 0 0 0 2.8 2.8l5.1-5.1a5.5 5.5 0 0 0 7.1-6.6l-3.1 3.1-2.9-.7-.7-2.9 3.4-2.8z"/>',
-    // coffee cup
-    personal: '<path d="M4 8h13v6.5a4.5 4.5 0 0 1-4.5 4.5h-4A4.5 4.5 0 0 1 4 14.5V8z"/><path d="M17 9.5h1.8a2.7 2.7 0 0 1 0 5.4H17"/><path d="M7.5 3v2M11 3v2"/>',
     // asterisk / spark, widened so its ink slack matches the other glyphs (see above)
     'about-this-website': '<path d="M12 3.5v17M3.7 7.45l16.6 9.1M3.7 16.55l16.6-9.1"/>'
 };
@@ -60,13 +58,6 @@ const PAGE_ICON_PATHS = {
     'skills-software-engineering': '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M13.5 5l-3 14"/>',
     'skills-web-development': '<rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9.5h18"/><circle cx="6.5" cy="7" r=".7"/><circle cx="9" cy="7" r=".7"/>',
     'skills-academic-foundations': '<path d="M3 9.5 12 4.5l9 5"/><path d="M5.5 9.5V18M10 9.5V18M14 9.5V18M18.5 9.5V18"/><path d="M3.5 21h17"/>',
-
-    // --- Personal
-    'interests-and-values': '<path d="M12 20.5s-7.5-4.8-7.5-10a4.2 4.2 0 0 1 7.5-2.6 4.2 4.2 0 0 1 7.5 2.6c0 5.2-7.5 10-7.5 10z"/>',
-    'autotelic-personality': '<path d="M20.5 12a8.5 8.5 0 1 1-2.5-6"/><path d="M20.5 3.5v4.5H16"/>',
-    hobbies: '<circle cx="6" cy="18" r="3"/><circle cx="18" cy="15.5" r="3"/><path d="M9 18V5l12-2v12.5"/>',
-    photos: '<path d="M3 8.5h3.5L8 6h8l1.5 2.5H21v11H3v-11z"/><circle cx="12" cy="13.5" r="3.5"/>',
-    'contact-and-links': '<path d="M10.5 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.7 1.7"/><path d="M13.5 10.5a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1.7-1.7"/>',
 
     // --- About this website
     'tech-stack': '<path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/>',

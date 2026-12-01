@@ -48,6 +48,7 @@ export function buildProjects(h1) {
         const visual = node('figure', 'project-visual');
         if (project.image) {
             const img = node('img'); img.src = 'assets/projects/' + project.image; img.alt = project.alt;
+            if (project.fit === 'logo') visual.classList.add('project-visual-logo');
             img.loading = i === 0 ? 'eager' : 'lazy';
             img.addEventListener('error', () => { visual.replaceChildren(node('p', 'project-image-fallback', 'Project figure unavailable')); }, { once: true });
             visual.append(img);
@@ -60,16 +61,23 @@ export function buildProjects(h1) {
         const header = node('header', 'project-heading');
         const title = node('h2', '', project.title); title.id = 'project-title-' + project.id;
         header.append(title, node('p', 'project-context', project.context));
-        const summary = node('dl', 'project-summary');
-        summary.append(node('dt', '', 'Summary'), node('dd', '', project.summary));
-        content.append(header, node('p', 'project-description', project.description), summary);
-        const footer = node('footer', 'project-footer');
-        const skills = node('ul', 'project-skills'); skills.setAttribute('aria-label', 'Skills');
+        content.append(header);
+        // A leading research question reads as its own lead line, not the first sentence.
+        if (project.question) content.append(node('p', 'project-question', project.question));
+        // Description, results and skills share the label/value fact rows used on the other pages.
+        const facts = node('dl', 'project-facts');
+        const skills = node('ul', 'project-skills');
         project.skills.forEach(skill => skills.append(node('li', '', skill)));
+        const skillsValue = node('dd'); skillsValue.append(skills);
+        facts.append(
+            node('dt', '', 'Description'), node('dd', 'project-description', project.description),
+            node('dt', '', 'Results'), node('dd', '', project.results),
+            node('dt', '', 'Skills'), skillsValue);
         const actions = node('div', 'project-actions');
         actions.append(action('Project details', '#/wiki/' + project.id, 'details', project.title));
         if (project.pdf) actions.append(action(project.proposal ? 'PDF proposal' : 'PDF report', 'pdfs/' + project.pdf, 'pdf', project.title));
-        footer.append(skills, actions); row.append(visual, content, footer); list.append(row); rows.push(row);
+        content.append(facts, actions);
+        row.append(visual, content); list.append(row); rows.push(row);
     });
     const controller = new AbortController(); let frame = 0;
     const sync = () => {

@@ -20,13 +20,13 @@ import { enabledUpdates } from '../updates/selection.js';
 const HOME_IMAGE = 'portraits/ice_cave.JPG';
 // Sticky toolbar height plus breathing room; the deck treats this as the top edge.
 const TOPBAR_OFFSET = 72;
-const SECTION_IDS = ['academics', 'career', 'projects', 'skills', 'personal', 'about-this-website'];
+const SECTION_IDS = ['academics', 'career', 'projects', 'skills', 'about-this-website'];
 
 // Short labels for the home "Explore the wiki" index, kept identical to the top
 // section-nav (index.html) so the two navigations read the same.
 const SECTION_NAV_LABEL = {
     academics: 'Academics', career: 'Career', projects: 'Projects',
-    skills: 'Skills', personal: 'Personal', 'about-this-website': 'About'
+    skills: 'Skills', 'about-this-website': 'About'
 };
 
 // Section → accent color name. A page's dominant color is its section color; each card
@@ -35,7 +35,7 @@ const SECTION_NAV_LABEL = {
 // nav + home index). `pageColorName` here also drives the colored page-title underline.
 const SECTION_COLOR = {
     academics: 'red', career: 'orange', projects: 'yellow',
-    skills: 'green', personal: 'blue', 'about-this-website': 'purple'
+    skills: 'green', 'about-this-website': 'purple'
 };
 
 // Per-card offset around the page's dominant color, cycled by card position. The CSS

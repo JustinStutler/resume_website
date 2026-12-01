@@ -1,44 +1,70 @@
-/* Projects overview 1.0.0: predictable reading zones, normal document scrolling. */
-.wiki-main:has(.projects-layout) { max-width: 1440px; }
+/* Projects overview 1.2.0: the editorial page style (see editorial.css) with the
+   approved figure on the left. Rows take their content height; normal scrolling. */
+.wiki-main:has(.projects-layout) { max-width: 1240px; }
 .wiki-article:has(.projects-layout) { --section-color: var(--accent); }
 .projects-layout { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 28px; margin-top: 2rem; }
 .projects-nav { position: sticky; top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); align-self: start; }
 .wiki-article .projects-nav p { font-size: .875rem; color: var(--ink-soft); margin: 0 0 1rem; }
-.projects-nav button { display: block; width: 100%; text-align: left; font: inherit; font-size: .95rem; padding: .75rem; margin: .25rem 0; color: var(--ink-soft); background: none; border: 0; border-left: 2px solid transparent; cursor: pointer; }
+.projects-nav button {
+    display: block; width: 100%; text-align: left; font: inherit; font-size: .95rem; padding: .75rem; margin: .25rem 0;
+    color: var(--ink-soft); background: none; border: 0; border-left: 2px solid transparent; cursor: pointer;
+}
 .projects-nav button:hover { background: var(--surface-2); border-color: var(--ink-soft); }
 .projects-nav button[aria-current] { color: var(--accent); border-color: var(--accent); }
 .projects-list { min-width: 0; border-left: 1px solid var(--border-strong); padding-left: 28px; }
-.project-row { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.35fr); grid-template-rows: 1fr auto; column-gap: 28px; row-gap: 2rem; min-height: 390px; padding: 2.5rem 0; border-bottom: 1px solid var(--border-strong); scroll-margin-top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); }
-.project-row:first-child { padding-top: 1rem; }
+
+.project-row {
+    display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.4fr); column-gap: 28px; align-items: start;
+    padding: 2.25rem 0; border-bottom: 1px solid var(--border-strong);
+    scroll-margin-top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px);
+}
+.project-row:first-child { padding-top: .5rem; }
 .project-row:last-child { border-bottom: 0; }
-.project-visual { margin: 0; align-self: center; min-width: 0; }
-.project-visual img { display: block; width: 100%; height: 250px; object-fit: contain; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 3px; }
-.project-visual-text { min-height: 220px; padding: 1.5rem; background: var(--bg); border: 1px solid var(--border-strong); display: flex; flex-direction: column; justify-content: center; color: var(--ink-soft); }
+
+.project-visual { margin: .55rem 0 0; min-width: 0; }
+.project-visual img {
+    display: block; width: 100%; height: 220px; object-fit: cover; object-position: center;
+    background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px;
+}
+.project-visual-text {
+    min-height: 220px; padding: 1.5rem; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px;
+    display: flex; flex-direction: column; justify-content: center; color: var(--ink-soft);
+}
 .project-visual-text span { font: 1.35rem Georgia, serif; color: var(--ink); }
-.project-copy { min-width: 0; display: grid; grid-template-rows: minmax(80px, auto) minmax(130px, auto) 1fr; gap: 1.25rem; }
-.wiki-article .project-heading h2 { font: 1.7rem/1.2 Georgia, serif; margin: 0 0 .6rem; padding: 0; border: 0; background: none; }
+
+.project-copy { min-width: 0; max-width: 76ch; }
+.wiki-article .project-heading h2 {
+    font: 400 1.6rem/1.2 Georgia, "Times New Roman", serif; margin: .55rem 0 .35rem; padding: 0; border: 0; background: none;
+}
 .wiki-article .project-heading h2::after { display: none; }
-.wiki-article .project-context { margin: 0; font-size: .875rem; color: var(--ink-soft); }
-.wiki-article .project-description { margin: 0; font-size: 1rem; line-height: 1.7; }
-.project-summary { margin: 0; font-size: 1rem; line-height: 1.6; color: var(--ink-soft); }
-.project-summary dt { font-weight: 500; text-transform: none; letter-spacing: normal; margin-bottom: .35rem; }
-.project-summary dd { margin: 0; color: var(--ink); }
-.project-footer { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1.25rem; }
-.wiki-article .project-skills { display: flex; flex-wrap: wrap; gap: .35rem .8rem; list-style: none; padding: 0; margin: 0; color: var(--ink-soft); font-size: .875rem; }
+.wiki-article .project-context { margin: 0; font: .8rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+.wiki-article .project-question { margin: 1rem 0 0; font: italic 1.1rem/1.5 Georgia, "Times New Roman", serif; color: var(--ink); }
+.project-visual-logo img { object-fit: contain; background: #fff; padding: 1.5rem 2rem; box-sizing: border-box; }
+
+.wiki-article .project-facts {
+    display: grid; grid-template-columns: minmax(90px, max-content) minmax(0, 1fr); gap: .7rem 1.5rem; margin: 1rem 0 1.25rem; line-height: 1.65;
+}
+.wiki-article .project-facts dt { color: var(--ink-soft); font-size: .9rem; line-height: 1.85; font-weight: 500; text-transform: none; letter-spacing: normal; }
+.wiki-article .project-facts dd { margin: 0; }
+.wiki-article .project-skills { display: flex; flex-wrap: wrap; gap: .35rem .8rem; list-style: none; padding: 0; margin: 0; }
 .wiki-article .project-skills li { margin: 0; }
-.project-skills li + li::before { content: '·'; margin-right: .8rem; }
+.project-skills li:not(:last-child)::after { content: '·'; margin-left: .8rem; color: var(--muted); }
+
 .project-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.wiki-article .project-action { display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: .6rem .85rem; border: 1px solid var(--border-strong); border-radius: 7px; text-decoration: none; font-size: .875rem; color: var(--ink); }
+.wiki-article .project-action {
+    display: inline-flex; align-items: center; justify-content: center; gap: .55rem; min-height: 44px; padding: .6rem .85rem;
+    border: 1px solid var(--border-strong); border-radius: 7px; text-decoration: none; font-size: .875rem; color: var(--ink);
+}
 .wiki-article .project-action-details { border-color: var(--accent); background: var(--surface-2); }
 .project-action-pdf svg { color: var(--ink-soft); }
 .wiki-article .project-action:hover { background: var(--bg); border-color: var(--ink-soft); }
 .projects-layout :focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+
 @media (max-width: 1050px) {
     .projects-layout { grid-template-columns: 135px minmax(0, 1fr); gap: 18px; }
     .projects-list { padding-left: 18px; }
     .project-row { column-gap: 20px; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); }
-    .project-copy { grid-template-rows: auto auto auto; }
-    .project-visual img { height: 210px; }
+    .project-visual img { height: 190px; }
 }
 @media (max-width: 700px) {
     .wiki-main:has(.projects-layout) { padding-left: 10px; padding-right: 10px; }
@@ -47,9 +73,11 @@
     .projects-layout { grid-template-columns: minmax(0, 1fr); }
     .projects-nav { position: static; }
     .projects-list { border: 0; padding: 0; }
-    .project-row { grid-template-columns: minmax(0, 1fr); padding: 2rem 0; gap: 1.5rem; }
+    .project-row { grid-template-columns: minmax(0, 1fr); padding: 1.75rem 0; row-gap: 1rem; }
     .project-copy { grid-row: 1; }
-    .project-visual img { height: auto; max-height: 300px; }
-    .project-footer { align-items: start; flex-direction: column; }
+    .project-visual { margin: 0; }
+    .project-visual img { height: auto; aspect-ratio: 16 / 10; }
+    .wiki-article .project-facts { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
+    .wiki-article .project-facts dd { margin-bottom: .6rem; }
 }
 @media print { .projects-nav, .project-actions { display: none; } .projects-layout { display: block; } .project-row { break-inside: avoid; } }

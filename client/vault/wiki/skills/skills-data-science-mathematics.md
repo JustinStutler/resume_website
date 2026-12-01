@@ -11,11 +11,9 @@ last_updated: 2026-07-10
 ---
 # Data Science & Mathematics
 
-- Statistical Modeling, Regression Analysis (Linear, Lasso, Ridge, SVR)
-- Feature Engineering, Skew Correction (Quantile/Log/Box-Cox transforms)
-- Multicollinearity detection and handling
-- Outlier analysis and impact testing
-- Bayesian Statistics, Monte Carlo Methods
-- Hypothesis Testing
-- Data Visualization with Matplotlib and Seaborn
-- Cross-validation strategies (5-fold, 10-fold)
+- Statistical Modeling: Regression analysis (Linear, Lasso, Ridge, SVR)
+- Feature Engineering: Skew correction (Quantile/Log/Box-Cox transforms)
+- Data Quality: Multicollinearity detection and handling, outlier analysis and impact testing
+- Probability & Inference: Bayesian statistics, Monte Carlo methods, hypothesis testing
+- Model Validation: Cross-validation strategies (5-fold, 10-fold)
+- Visualization: Matplotlib, Seaborn

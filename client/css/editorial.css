@@ -1,4 +1,4 @@
-/* Editorial pages 1.0.0: Career, Skills, Personal and About in the home page style.
+/* Editorial pages 1.2.0: Career, Skills and About in the home page style.
    Same contents column and clay accent as Projects; normal scrolling, full opacity. */
 .wiki-main:has(.ed-page) { max-width: 1240px; }
 .wiki-article:has(.ed-page) { --section-color: var(--accent); }
@@ -17,18 +17,19 @@
 .ed-nav button[aria-current] { color: var(--accent); border-color: var(--accent); }
 .ed-list { min-width: 0; border-left: 1px solid var(--border-strong); padding-left: 28px; }
 
-/* ---------- Section: glyph tile + copy, like a home timeline stop ---------- */
+/* ---------- Section: picture tile + copy, like a home timeline stop; no tile without a picture ---------- */
 .ed-section {
-    display: grid; grid-template-columns: 52px minmax(0, 1fr); column-gap: 22px;
+    display: grid; grid-template-columns: 64px minmax(0, 1fr); column-gap: 22px;
     padding: 2.25rem 0; border-bottom: 1px solid var(--border-strong);
     scroll-margin-top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px);
 }
 .ed-section:first-child { padding-top: .5rem; }
 .ed-section:last-child { border-bottom: 0; }
-.ed-tile {
-    width: 52px; height: 52px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-    background: var(--surface-2); border: 1px solid var(--border-strong); color: var(--accent);
-}
+.ed-section-plain { grid-template-columns: minmax(0, 1fr); }
+.ed-tile { width: 64px; height: 64px; margin-top: .4rem; border-radius: 8px; overflow: hidden; background: var(--surface-2); border: 1px solid var(--border-strong); }
+.ed-tile img { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; max-width: none; border: 0; }
+.ed-tile-logo { background: #fff; }
+.wiki-article .ed-tile-logo img { object-fit: contain; padding: 7px; box-sizing: border-box; }
 .ed-copy { min-width: 0; }
 .wiki-article .ed-title {
     font: 400 1.6rem/1.2 Georgia, "Times New Roman", serif; margin: .55rem 0 .35rem; padding: 0; background: none;
@@ -84,8 +85,9 @@
     .ed-layout { grid-template-columns: minmax(0, 1fr); }
     .ed-nav { position: static; }
     .ed-list { border: 0; padding: 0; }
-    .ed-section { grid-template-columns: 40px minmax(0, 1fr); column-gap: 14px; padding: 1.75rem 0; }
-    .ed-tile { width: 40px; height: 40px; }
+    .ed-section { grid-template-columns: 48px minmax(0, 1fr); column-gap: 14px; padding: 1.75rem 0; }
+    .ed-section-plain { grid-template-columns: minmax(0, 1fr); }
+    .ed-tile { width: 48px; height: 48px; margin-top: .2rem; }
     .wiki-article .ed-title { font-size: 1.35rem; margin-top: .3rem; }
     .wiki-article .ed-facts { grid-template-columns: minmax(0, 1fr); gap: .1rem; }
     .wiki-article .ed-facts dd { margin-bottom: .6rem; }

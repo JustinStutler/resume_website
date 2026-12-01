@@ -1,12 +1,11 @@
-// Editorial pages 1.0.0: the home page's style for Career, Skills, Personal and About.
-// Each child page becomes a full-opacity section (glyph tile, serif heading, content)
+// Editorial pages 1.2.0: the home page's style for Career, Skills and About.
+// Each child page becomes a full-opacity section (picture tile when one exists, serif heading, content)
 // beside a sticky contents column. Markdown is tidied into the site's patterns:
 // "Label: value" lists and short ### label/value runs become fact grids, short plain
 // lists become dot-separated lines, image runs become a captioned gallery.
-import { pageIcon } from './icons.js';
 import { background } from './home-data.js';
 
-export const EDITORIAL_PAGES = ['career', 'skills', 'personal', 'about-this-website'];
+export const EDITORIAL_PAGES = ['career', 'skills', 'about-this-website'];
 
 const LABEL_MAX = 40;
 const SHORT_ITEM_MAX = 32;
@@ -45,7 +44,16 @@ function tidyLists(root) {
         if (items.length && pairs.every(Boolean)) { ul.replaceWith(factGrid(pairs)); continue; }
         if (items.every(li => li.textContent.trim().length <= SHORT_ITEM_MAX)) ul.classList.add('ed-inline');
     }
-    root.querySelectorAll('ol').forEach(ol => ol.classList.add('ed-steps'));
+    // Steps are a two-column grid (number, text): wrap each item's content so inline
+    // markup such as `code` stays in the text column instead of becoming its own cell.
+    root.querySelectorAll('ol').forEach(ol => {
+        ol.classList.add('ed-steps');
+        for (const li of ol.children) {
+            const text = node('span');
+            text.append(...li.childNodes);
+            li.append(text);
+        }
+    });
 }
 
 // Consecutive `### Label` + one short paragraph pairs read as facts, not sub-headings.
@@ -95,14 +103,29 @@ function tidy(html) {
 // On the Skills page the per-category "... Skills" suffix only repeats the page title.
 const sectionTitle = (meta, sectionId) => sectionId === 'skills' ? meta.title.replace(/\s+Skills$/, '') : meta.title;
 
-const yearsOf = id => background.find(entry => entry.id === id)?.years || '';
+const entryOf = id => background.find(entry => entry.id === id);
+const yearsOf = id => entryOf(id)?.years || '';
+
+// Pictures come from the home timeline; pages without one get no tile at all.
+function pictureTile(id) {
+    const photo = entryOf(id)?.photo;
+    if (!photo) return null;
+    const tile = node('div', 'ed-tile');
+    if (photo.fit === 'contain') tile.classList.add('ed-tile-logo');
+    const img = node('img');
+    img.src = photo.src; img.alt = photo.alt; img.loading = 'lazy';
+    img.width = 64; img.height = 64;
+    img.addEventListener('error', () => { tile.remove(); }, { once: true });
+    tile.append(img);
+    return tile;
+}
 
 function buildSection(meta, html, sectionId, index) {
     const section = node('section', 'ed-section');
     section.id = 'ed-' + meta.id;
     section.setAttribute('aria-labelledby', 'ed-title-' + meta.id);
-    const tile = node('div', 'ed-tile');
-    tile.innerHTML = pageIcon(meta.id, sectionId, 24);
+    const tile = pictureTile(meta.id);
+    if (!tile) section.classList.add('ed-section-plain');
     const copy = node('div', 'ed-copy');
     const title = node('h2', 'ed-title', sectionTitle(meta, sectionId));
     title.id = 'ed-title-' + meta.id;
@@ -111,7 +134,7 @@ function buildSection(meta, html, sectionId, index) {
     if (years) copy.append(node('p', 'ed-meta', years));
     copy.append(tidy(html));
     section.dataset.index = String(index + 1).padStart(2, '0');
-    section.append(tile, copy);
+    section.append(...(tile ? [tile, copy] : [copy]));
     return section;
 }
 

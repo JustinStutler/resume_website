@@ -17,7 +17,8 @@ test('home background lists every school and role, newest first, with real asset
     }
     for (const entry of background) {
         assert.match(entry.years, /^\d{4}( - \d{4})?$/, 'years use the ASCII hyphen range convention');
-        if (entry.kind === 'school') await access(new URL('../client/' + entry.photo.src, import.meta.url));
+        if (entry.kind === 'school') assert.equal(entry.photo?.fit, 'contain', entry.id + ' shows its school logo');
+        if (entry.photo) await access(new URL('../client/' + entry.photo.src, import.meta.url));
     }
 });
 
@@ -40,4 +41,26 @@ test('every home link resolves to a wiki page, local file, or external profile',
         if (link.href.startsWith('pdfs/')) await access(new URL('../client/' + link.href, import.meta.url));
         else assert.match(link.href, /^(https:\/\/|mailto:)/);
     }
+});
+
+test('home copy is written as a graduate', () => {
+    const text = [profile.tagline, bio, ...background.map(e => e.text)].join(' ');
+    assert.doesNotMatch(text, /\b(pursuing|graduate student|currently|recent projects)\b/i);
+    assert.match(bio, /holds an M\.S\. in Data Intelligence/);
+});
+
+test('the email button copies the address and keeps mailto as the fallback', () => {
+    const email = profile.links.find(link => link.kind === 'email');
+    assert.equal(email.href, 'mailto:' + email.copy);
+    assert.match(email.label, /copy/i);
+});
+
+test('robots rules turn away AI crawlers but allow search engines', async () => {
+    const robots = await readFile(new URL('../client/robots.txt', import.meta.url), 'utf8');
+    const [aiGroup, rest] = robots.split('User-agent: *');
+    for (const bot of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot', 'PerplexityBot']) assert.match(aiGroup, new RegExp('^User-agent: ' + bot + '$', 'm'));
+    assert.match(aiGroup, /^Disallow: \/$/m);
+    assert.match(rest, /Allow: \//);
+    const headers = await readFile(new URL('../client/_headers', import.meta.url), 'utf8');
+    assert.match(headers, /X-Robots-Tag: noai, noimageai/);
 });

@@ -24,7 +24,7 @@ I wanted a portfolio that was more engaging than my previous one, and I also wan
 
 The frontend is a single page application modeled on Wikipedia.
 
-* **Top Navigation Bar:** Persistent search plus six colored section links (Academics, Career, Projects, Skills, Personal, About).
+* **Top Navigation Bar:** Persistent search plus five colored section links (Academics, Career, Projects, Skills, About).
 * **Inline Articles:** Each page renders with its descendant sections expanded in place, so the reader never gets bounced to a tiny standalone page. Hub pages become section blocks and leaf pages become cards, with a lead line, preview image, and a "View PDF" pill where a source document exists.
 * **Curated Home Page:** A short bio and a Wikipedia style infobox, a compact index of the sections, and the "About Me" and "How This Works" sections shown in full.
 * **Collapsible Everything:** Every section header can be clicked to collapse or expand, and the article border color matches the current section.

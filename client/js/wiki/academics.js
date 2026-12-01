@@ -46,17 +46,19 @@ export function buildAcademics({ features, getMeta, getHtml }) {
         nav.append(button); buttons.push(button);
         stop.append(node('div', 'journey-year', school.years));
         const card = node('div', 'school-card');
-        if (features['school-photos']) {
-            const figure = node('figure', 'school-photo');
-            const img = node('img'); img.src = school.photo.src; img.alt = school.photo.alt;
-            img.width = 960; img.height = 640; img.loading = i < 2 ? 'eager' : 'lazy';
-            img.addEventListener('error', () => { img.replaceWith(node('p', 'photo-fallback', school.photo.alt + ' · Photo unavailable')); }, { once: true });
-            const caption = node('figcaption');
-            caption.append(link('Photo: ' + school.photo.author, school.photo.source), document.createTextNode(' · '), link(school.photo.license, school.photo.licenseUrl));
-            figure.append(img, caption); card.append(figure);
-        }
         const content = node('div', 'school-content');
-        content.append(node('p', 'school-stage', school.stage), node('h2', 'school-title', meta.title));
+        const heading = node('header', 'school-heading');
+        const names = node('div', 'school-names');
+        names.append(node('p', 'school-stage', school.stage), node('h2', 'school-title', meta.title));
+        heading.append(names);
+        if (features['school-photos']) {
+            const badge = node('div', 'school-logo');
+            const img = node('img'); img.src = school.logo.src; img.alt = school.logo.alt;
+            img.width = 72; img.height = 72; img.loading = i < 2 ? 'eager' : 'lazy';
+            img.addEventListener('error', () => badge.remove(), { once: true });
+            badge.append(img); heading.append(badge);
+        }
+        content.append(heading);
         if (features['academic-facts']) {
             const source = node('div'); source.innerHTML = getHtml(meta);
             source.querySelector('h1')?.remove();
@@ -73,6 +75,11 @@ export function buildAcademics({ features, getMeta, getHtml }) {
             content.append(source);
             if (!facts.children.length) content.append(node('p', '', meta.summary));
         } else content.append(node('p', 'school-summary', meta.summary));
+        if (features['school-photos']) {
+            const credit = node('p', 'school-logo-credit');
+            credit.append(link('Logo: ' + school.logo.author, school.logo.source), document.createTextNode(' · '), link(school.logo.license, school.logo.licenseUrl));
+            content.append(credit);
+        }
         card.append(content); stop.append(card); track.append(stop); cards.push(stop);
     });
     const controller = new AbortController();

@@ -57,7 +57,7 @@
     --green: #A5BC7C;
     /* sage      → Skills */
     --blue: #7FB3A8;
-    /* warm teal → Personal */
+    /* warm teal (unassigned since the Personal section was removed) */
     --purple: #C78CA6;
     /* dusty rose→ About */
 
@@ -327,6 +327,36 @@ a:hover {
     }
 }
 
+/* Phones: six icon chips plus the controls and search do not fit one row, and a
+   sideways-scrolling nav hid the last sections. The bar wraps to two rows instead:
+   controls + search on top, every section chip spread across the second row.
+   --topbar-h grows with it so sticky titles and jump offsets still clear the bar. */
+@media (max-width: 640px) {
+    :root {
+        --topbar-h: 92px;
+    }
+
+    .topbar-inner {
+        flex-wrap: wrap;
+        row-gap: 8px;
+    }
+
+    .section-nav {
+        order: 3;
+        flex: 1 0 100%;
+        justify-content: space-between;
+        overflow: visible;
+    }
+
+    .search-wrap {
+        flex: 1 1 auto;
+    }
+
+    #wiki-search {
+        width: 100%;
+    }
+}
+
 /* Search, pinned to the top-right of the toolbar */
 .search-wrap {
     position: relative;
@@ -442,10 +472,6 @@ a:hover {
     --section-color: var(--green);
 }
 
-.wiki-article[data-section="personal"] {
-    --section-color: var(--blue);
-}
-
 .wiki-article[data-section="about-this-website"] {
     --section-color: var(--purple);
 }
@@ -473,10 +499,6 @@ a:hover {
 
 [data-section-color="skills"] {
     --sc: var(--green);
-}
-
-[data-section-color="personal"] {
-    --sc: var(--blue);
 }
 
 [data-section-color="about-this-website"] {

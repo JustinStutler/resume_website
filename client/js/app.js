@@ -10,7 +10,7 @@ import { decorateChips } from './wiki/icons.js';
 import { initDock } from './chat/dock.js';
 import { enabledUpdates } from './updates/selection.js';
 
-const SECTION_IDS = ['academics', 'career', 'projects', 'skills', 'personal', 'about-this-website'];
+const SECTION_IDS = ['academics', 'career', 'projects', 'skills', 'about-this-website'];
 
 document.addEventListener('DOMContentLoaded', async () => {
     const article = document.getElementById('wiki-article');

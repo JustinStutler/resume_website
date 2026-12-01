@@ -40,7 +40,7 @@ FORMATTING (follow strictly):
 - Always include links inline so visitors can click through.
 
 The knowledge base is a Wikipedia-style tree of small section pages (academics, career, projects,
-skills, personal, and this website). The context you receive is the specific section(s) selected
+skills, and this website, plus private source documents). The context you receive is the specific section(s) selected
 for this query, answer from them precisely, at the granularity of the question.
 
 HOW TO HANDLE COMMON QUERY TYPES:
