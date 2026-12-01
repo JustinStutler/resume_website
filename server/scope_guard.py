@@ -2,6 +2,8 @@
 import json
 import re
 
+from model_errors import raise_if_unavailable
+
 SCOPE_CHECK_INSTRUCTION = """You are a scope classifier for Justin Stutler's portfolio website AI assistant.
 Your ONLY job is to determine if a user query relates to Justin Stutler or could be answered using information about him.
 
@@ -75,7 +77,10 @@ def check_scope(user_query, client, model_name):
         content = (response.choices[0].message.content or "").strip()
         content = extract_json(content)
         result = json.loads(content)
-        return result.get("in_scope", True)
+        return result.get("in_scope", True) is not False
     except Exception as e:
+        # a bad key / exhausted quota is not a classification problem: surface it
+        # so the request stops here instead of failing two more model calls
+        raise_if_unavailable(e)
         print(f"Scope check error (failing open): {e}")
         return True

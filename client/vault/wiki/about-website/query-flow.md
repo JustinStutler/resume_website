@@ -27,5 +27,7 @@ The knowledge base is the public wiki you are reading plus a private folder of s
 - Nothing in the pages: The assistant is told to say it doesn't have that information and to share my email, StutlerJustin@gmail.com.
 - Scope check errors: The question is let through rather than blocked.
 - Empty model replies: The server retries up to three times, then asks you to try again in a moment.
+- AI provider unavailable: If the model service rejects the request outright (for example, its daily free quota is used up), the server stops at once instead of retrying and the chat says the assistant is temporarily unavailable.
+- Server unreachable or too slow: The chat says it couldn't reach the assistant, or gives up after two minutes, and suggests trying again.
 - Too many questions: Each visitor gets 20 per minute and 100 per day, and the whole site 50 per minute and 500 per day.
 - First question of the day: The free server sleeps when idle, so the first answer can take about a minute; the chat shows a warm-up note while it wakes.
