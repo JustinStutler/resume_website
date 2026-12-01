@@ -1,5 +1,7 @@
 // js/ui.js
 
+import { escapeHtml, sanitizeHtml } from './chat/sanitize.js';
+
 let chatWindowRef, userInputRef, sendBtnRef, suggestionBtnsRef;
 let appContextRef;
 let lastUserMessageRef = null;
@@ -72,7 +74,8 @@ export function addMessage(text, sender, isHtml = false, isLargeContentMsg = fal
     if (isHtml) {
         messageDiv.innerHTML = text;
     } else {
-        messageDiv.innerHTML = text.replace(/\n/g, '<br>');
+        // plain text (visitor messages, status notes): never interpret it as HTML
+        messageDiv.innerHTML = escapeHtml(text).replace(/\n/g, '<br>');
         contentForHistory = text; 
     }
     
@@ -160,10 +163,11 @@ export function setUIDisabledState(disabled, shouldFocusInput = true) {
 export function renderMarkdown(markdownText, sender = 'bot', mainContext) {
     let htmlContent = markdownText; 
     if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
-        htmlContent = marked.parse(markdownText);
+        // model output: keep formatting and safe links, drop everything else
+        htmlContent = sanitizeHtml(marked.parse(markdownText));
     } else {
         console.warn("marked.js not available, rendering raw text with line breaks.");
-        htmlContent = markdownText.replace(/\n/g, '<br>');
+        htmlContent = escapeHtml(markdownText).replace(/\n/g, '<br>');
     }
 
     addMessage(htmlContent, sender, true); 

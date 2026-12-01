@@ -73,13 +73,13 @@
                 </span>
                 <button class="chat-dock-close" id="chat-dock-close" title="Collapse chat" aria-label="Collapse chat">✕</button>
             </div>
-            <div class="chat-window" id="chat-window"></div>
+            <div class="chat-window" id="chat-window" role="log" aria-live="polite"></div>
         </div>
 
         <div class="chat-dock-bar">
             <button class="chat-dock-toggle" id="chat-dock-toggle" title="Expand chat" aria-label="Expand chat" aria-expanded="false">▴</button>
             <div class="chat-input-area">
-                <input type="text" id="user-input" placeholder="Ask the AI anything about Justin…" autocomplete="off">
+                <input type="text" id="user-input" placeholder="Ask the AI anything about Justin…" autocomplete="off" maxlength="1000">
                 <button id="send-btn" title="Send message" aria-label="Send message">
                     <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
