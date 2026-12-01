@@ -1,6 +1,6 @@
 # Section-colored highlights and About step timeline — pages-1.3.0
 
-No commit, push or deployment was performed.
+Committed as 176fc24 and deployed on December 1, 2026 (see below).
 
 ## Changes
 
@@ -26,3 +26,9 @@ No commit, push or deployment was performed.
   sections. Step badge center is 13.6px from the item top; the first text line's
   center is 13.5px.
 - 375x812 About page: timeline renders in one column, no horizontal overflow.
+
+## 2026-12-01 — deployed
+
+- At the user's request, `main` fast-forwarded to 176fc24 and pushed; Netlify
+  redeployed automatically. Live `updates.json` reports `pages-1.3.0` and the live
+  `editorial.css` contains the step-timeline rules.
