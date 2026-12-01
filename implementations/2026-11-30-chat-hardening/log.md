@@ -123,3 +123,17 @@ Results: server pytest 24 passed; `node --test tests/*.test.mjs` 24 passed.
 Deploy decision (user): ship everything on `codex/academics-timeline`, i.e.
 the approved pages-1.2.0 redesign plus these chat fixes, by fast-forwarding
 `main`.
+
+## 2026-12-01 — deployed
+
+- `main` fast-forwarded to 666c2b6 (pages-1.2.0 redesign + chat fixes) and
+  pushed; Netlify and Render redeployed automatically within a few minutes.
+- Live backend: empty question → 400; preflights no longer carry rate-limit
+  headers (not counted); CORS still allows the Netlify origin.
+- **Live outage cause: OpenRouter returns 401 for every call**, i.e. the
+  `OPENROUTER_API_KEY` set on Render is rejected (revoked, expired, or mistyped).
+  The chat now says it is temporarily unavailable instead of retrying.
+  Fix: create a new key at openrouter.ai and set it as `OPENROUTER_API_KEY` in
+  the Render service's environment; Render restarts the service on save.
+- Live site check: home page renders, visitor HTML shows as text, chat shows the
+  unavailable message.
