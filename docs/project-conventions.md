@@ -146,6 +146,17 @@ presentation changes.
 - When the backend, limits or hosting change, update these pages to match
   `server/app.py`, `server/ai_service.py`, `server/config.py` and `server/scope_guard.py`.
 
+## Section colors (December 1, 2026)
+
+- Every page highlights in its own section color, the color of its toolbar icon
+  (Academics clay, Career amber, Projects wheat, Skills sage, About rose): the
+  current contents item, left stripe, title underline, step numbers, focus rings
+  and accented buttons. Page CSS uses `var(--section-color, var(--accent))`; do not
+  pin a page back to the clay accent. Home keeps the full ramp.
+- Numbered steps are a vertical timeline (editorial-pages 1.3.0): round number
+  badges the height of one text line, centered on the step's first line, joined by
+  a fading rail in the section color.
+
 ## AI crawlers
 
 - The site asks AI crawlers not to scrape it: `client/robots.txt` disallows known
