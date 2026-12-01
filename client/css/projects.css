@@ -1,6 +1,6 @@
 /* Projects overview 1.2.0: the editorial page style (see editorial.css) with the
    approved figure on the left. Rows take their content height; normal scrolling. */
-.wiki-main:has(.projects-layout) { max-width: 1240px; }
+.wiki-main:has(.projects-layout) { max-width: var(--page-maxw); }
 .projects-layout { display: grid; grid-template-columns: 165px minmax(0, 1fr); gap: 28px; margin-top: 2rem; }
 .projects-nav { position: sticky; top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); align-self: start; }
 .wiki-article .projects-nav p { font-size: .875rem; color: var(--ink-soft); margin: 0 0 1rem; }
