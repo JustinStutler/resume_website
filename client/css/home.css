@@ -1,6 +1,7 @@
 /* Home overview 1.0.0: portrait header, dated background timeline, then short blocks.
    Reuses wiki.css tokens; normal document scrolling only. */
 .wiki-article:has(.home-overview) { --section-color: var(--accent); }
+.wiki-main:has(.home-overview) { max-width: var(--page-maxw); }
 
 /* ---------- Portrait header ---------- */
 .home-hero {

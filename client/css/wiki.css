@@ -33,6 +33,9 @@
     --snap-gap: 22px;
     --card-gap: 30px;
     --maxw: 1000px;
+    /* Shared column width for the section pages (Home, Academics, Projects, Career,
+       Skills, About) so switching between them never changes the page width. */
+    --page-maxw: 1240px;
     --content-w: calc(var(--maxw) - 44px);
     /* article width reference */
     --chat-w: 680px;
