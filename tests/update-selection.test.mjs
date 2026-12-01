@@ -28,7 +28,7 @@ test('release versions match the registered modules', async () => {
     assert.deepEqual(config, releaseConfig(config.selected));
 });
 
-test('every chronological stop has a wiki record and a local JPEG with attribution', async () => {
+test('every chronological stop has a wiki record and a local PNG logo with attribution', async () => {
     const manifest = JSON.parse(await readFile(new URL('../client/vault/wiki-index.json', import.meta.url)));
     const pages = Object.values(manifest.pages);
     assert.equal(schools.length, 5);
@@ -36,8 +36,8 @@ test('every chronological stop has a wiki record and a local JPEG with attributi
     assert.equal(schools.at(-1).id, 'education-milton-high-school');
     for (const school of schools) {
         assert.ok(pages.some(p => p.id === school.id));
-        const bytes = await readFile(new URL('../client/' + school.photo.src, import.meta.url));
-        assert.equal(bytes.readUInt16BE(0), 0xffd8);
-        assert.ok(school.photo.author && school.photo.source && school.photo.licenseUrl);
+        const bytes = await readFile(new URL('../client/' + school.logo.src, import.meta.url));
+        assert.equal(bytes.readUInt32BE(0), 0x89504e47, school.id + ' logo is a PNG');
+        assert.ok(school.logo.author && school.logo.source && school.logo.licenseUrl);
     }
 });

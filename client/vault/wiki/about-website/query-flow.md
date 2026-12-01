@@ -3,25 +3,29 @@ id: query-flow
 title: Query Flow
 type: wiki
 parent: about-this-website
-related: [tech-stack]
-summary: How a visitor's question becomes a grounded answer, covering scope classification, context retrieval from the markdown knowledge base, and grounded generation, plus failure cases.
-tags: [query-flow, pipeline, scope-guard, retrieval, generation, failure-cases]
+related: [site-pages, tech-stack]
+summary: How a question to the assistant becomes an answer, a scope check, page selection from a map of the knowledge base, related-page expansion, and a grounded answer, plus what happens when something fails.
+tags: [query-flow, pipeline, scope-guard, retrieval, generation, failure-cases, rate-limits]
 sources: [sop]
-last_updated: 2026-07-10
+last_updated: 2026-11-30
 ---
 # Query Flow
 
-## Flow
+## Asking a question
 
-1. A visitor asks a question through the frontend UI.
-2. The frontend sends the query to the backend to kick off the query-handling process.
-3. The backend makes an API call to OpenRouter, which serves free LLMs.
-4. The LLM is first tasked with classifying whether the query is appropriate, and the process ends early if it is not.
-5. The LLM reads a map of the structured knowledge base of markdown files and retrieves the relevant context pages.
-6. The LLM then uses that context to generate its response, which keeps answers grounded in truth.
+1. You type into the chat bar. Your browser sends the question, along with the conversation so far, to a Flask server on Render.
+2. Scope check: a model call decides whether the question is about me or this site. If it isn't, the server sends back a fixed reply and stops there.
+3. Picking pages: the model gets a tree map of the knowledge base, with each page's id, summary and tags, and picks the one to three most specific pages. Simple greetings skip this step.
+4. The server keeps only picks that are real pages, then adds the pages they link to as related, up to six pages in total.
+5. The model writes the answer from those pages only, following set rules: talk about me in the third person, plain conversational prose, links included, and a follow-up question at the end.
 
-### Failure Cases
+The knowledge base is the public wiki you are reading plus a private folder of source documents (resume, statement of purpose, course notes) that is never sent to the browser.
 
-If a query is deemed inappropriate, the LLM immediately responds with a set message: "I'm only able to answer questions about Justin Stutler: his background, education, skills, projects, and experience. Is there something about Justin I can help you with?"
+## When something goes wrong
 
-If a query is appropriate but the information needed to answer it cannot be found, the model responds with a set message: "I don't have specific information about that in my knowledge base. You can reach Justin directly at StutlerJustin@gmail.com."
+- Off-topic questions: The assistant replies "I'm only able to answer questions about Justin Stutler: his background, education, skills, projects, and experience. Is there something about Justin I can help you with?"
+- Nothing in the pages: The assistant is told to say it doesn't have that information and to share my email, StutlerJustin@gmail.com.
+- Scope check errors: The question is let through rather than blocked.
+- Empty model replies: The server retries up to three times, then asks you to try again in a moment.
+- Too many questions: Each visitor gets 20 per minute and 100 per day, and the whole site 50 per minute and 500 per day.
+- First question of the day: The free server sleeps when idle, so the first answer can take about a minute; the chat shows a warm-up note while it wakes.

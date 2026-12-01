@@ -8,9 +8,10 @@ test('overview preserves every public project and resolves its media and detail 
     const ids = Object.values(index.pages).filter(p => p.parent === 'projects').map(p => p.id).sort();
     assert.deepEqual(projects.map(p => p.id).sort(), ids);
     for (const project of projects) {
-        assert.ok(project.description && project.summary && project.skills.length);
+        assert.ok(project.description && project.results && project.skills.length);
         await access(new URL('../client/' + index.pages[project.id].path, import.meta.url));
-        if (project.image) await access(new URL('../client/assets/projects/' + project.image, import.meta.url));
+        assert.ok(project.image && project.alt, project.id + ' has a picture with alt text');
+        await access(new URL('../client/assets/projects/' + project.image, import.meta.url));
         if (project.pdf) await access(new URL('../client/pdfs/' + project.pdf, import.meta.url));
     }
 });
@@ -25,4 +26,11 @@ test('old saved selections adopt new defaults without undoing explicit choices',
     assert.equal(selection['projects-overview'], true);
     assert.equal(selection['home-overview'], true);
     assert.equal(selection['editorial-pages'], true);
+});
+
+test('a leading research question is its own field, not the start of the description', () => {
+    for (const project of projects) {
+        assert.doesNotMatch(project.description, /^[^.!?]*\?/, project.id + ' opens its description with a question');
+        if (project.question) assert.match(project.question, /\?$/);
+    }
 });

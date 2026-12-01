@@ -4,11 +4,11 @@ title: Current Career Direction
 type: wiki
 parent: career
 related: [magmutual-insurance, education-usf-graduate, projects]
-summary: My current career direction, pursuing graduate AI studies with the goal of becoming an AI Engineer who improves the full-stack development lifecycle.
+summary: My career direction after finishing graduate AI studies, becoming an AI Engineer who improves the full-stack development lifecycle.
 tags: [career, goals, ai-engineer, direction, graduate-studies]
 sources: [resume, sop]
-last_updated: 2026-07-10
+last_updated: 2026-11-30
 ---
 # Current Career Direction
 
-I am pursuing graduate study in AI with the goal of becoming an AI Engineer who improves the full-stack development lifecycle.
+With my graduate study in AI complete, my goal is to work as an AI Engineer who improves the full-stack development lifecycle.

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "release": "pages-1.0.0",
+  "release": "pages-1.2.0",
   "versions": {
-    "home-overview": "1.1.0",
-    "editorial-pages": "1.0.0",
-    "projects-overview": "1.0.0",
+    "home-overview": "1.2.0",
+    "editorial-pages": "1.2.0",
+    "projects-overview": "1.2.0",
     "academics-timeline": "1.2.0",
-    "school-photos": "1.0.0",
+    "school-photos": "2.0.0",
     "academic-facts": "1.2.1"
   },
   "selected": {

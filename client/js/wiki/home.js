@@ -1,4 +1,4 @@
-// Home overview 1.1.0: portrait header, dated background timeline, bio, selected
+// Home overview 1.2.0: portrait header, dated background timeline, bio, selected
 // projects and interests. Section navigation lives in the always-visible toolbar. Builds DOM nodes only (no innerHTML for
 // copy), so data strings cannot inject markup.
 import { profile, background, bio } from './home-data.js';
@@ -36,6 +36,30 @@ function richText(tag, cls, text) {
     return element;
 }
 
+const COPIED_MS = 1800;
+
+// Copies the address instead of opening a mail app. If the clipboard is unavailable
+// (insecure context or a denied permission) the mailto link still opens as normal.
+async function copyAddress(event, anchor, link) {
+    if (!navigator.clipboard?.writeText) return;
+    event.preventDefault();
+    try {
+        await navigator.clipboard.writeText(link.copy);
+    } catch {
+        location.href = link.href;
+        return;
+    }
+    anchor.dataset.copied = '';
+    anchor.title = 'Email copied: ' + link.copy;
+    const status = anchor.closest('.home-intro')?.querySelector('.home-copy-status');
+    if (status) status.textContent = 'Email address copied to clipboard';
+    setTimeout(() => {
+        delete anchor.dataset.copied;
+        anchor.title = link.label;
+        if (status) status.textContent = '';
+    }, COPIED_MS);
+}
+
 function buildHeader() {
     const header = node('header', 'home-hero');
     const img = node('img', 'home-portrait');
@@ -51,21 +75,26 @@ function buildHeader() {
         const a = node('a');
         a.href = link.href;
         a.innerHTML = svg(LINK_ICONS[link.kind]);
+        a.className = 'home-link-' + link.kind;
         a.setAttribute('aria-label', link.label);
         a.title = link.label;
         if (/^https?:|^pdfs\//.test(link.href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+        if (link.copy) a.addEventListener('click', event => copyAddress(event, a, link));
         li.append(a); links.append(li);
     }
-    intro.append(name, node('p', 'home-tagline', profile.tagline), links);
+    const status = node('p', 'home-copy-status');
+    status.setAttribute('role', 'status');
+    intro.append(name, node('p', 'home-tagline', profile.tagline), links, status);
     header.append(img, intro);
     return { header, name };
 }
 
 function buildThumb(entry) {
     const thumb = node('div', 'home-thumb');
-    if (entry.kind === 'school' && entry.photo) {
+    if (entry.photo) {
         const img = node('img');
         img.src = entry.photo.src; img.alt = ''; img.loading = 'lazy';
+        if (entry.photo.fit === 'contain') thumb.classList.add('home-thumb-logo');
         img.addEventListener('error', () => { thumb.replaceChildren(); thumb.classList.add('home-thumb-empty'); }, { once: true });
         thumb.append(img);
     } else {
@@ -77,9 +106,7 @@ function buildThumb(entry) {
 
 function buildTimeline() {
     const section = node('section', 'home-background');
-    section.setAttribute('aria-labelledby', 'home-background-title');
-    const title = node('h2', 'home-section-title', 'Background');
-    title.id = 'home-background-title';
+    section.setAttribute('aria-label', 'Background');
     const list = node('ol', 'home-timeline');
     for (const entry of background) {
         const item = node('li', 'home-stop');
@@ -87,7 +114,7 @@ function buildTimeline() {
         item.append(node('span', 'home-years', entry.years), buildThumb(entry), richText('p', 'home-stop-text', entry.text));
         list.append(item);
     }
-    section.append(title, list);
+    section.append(list);
     return section;
 }
 

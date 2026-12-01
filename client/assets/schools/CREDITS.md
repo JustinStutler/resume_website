@@ -14,3 +14,16 @@ respective source license. Source and license links also appear under each photo
 
 The UNG photo represents the institution; the portfolio source does not specify
 which UNG campus Justin attended. Both USF study periods use the same campus photo.
+
+# School logos (home page timeline)
+
+Downloaded from Wikimedia Commons on November 30, 2026, as Wikimedia's 330px PNG
+renderings. Logos are trademarks of their schools; they identify each school and
+imply no endorsement.
+
+| Asset | Subject | Author | License | Source |
+| --- | --- | --- | --- | --- |
+| usf-logo.png | USF Bulls athletic logo | USF Athletics | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Original](https://commons.wikimedia.org/wiki/File:Official_USF_Bulls_Athletic_Logo.png) |
+| ksu-logo.png | Kennesaw State Owls logo | Kennesaw State University | Public domain | [Original](https://commons.wikimedia.org/wiki/File:Kennesaw_State_Owls_logo.svg) |
+| ung-logo.png | University of North Georgia "NG" logo | University of North Georgia | Public domain | [Original](https://commons.wikimedia.org/wiki/File:North_georgia_logo_2024.png) |
+| milton-logo.png | Milton High School "M" logo | Milton High School (Georgia) | Public domain | [Original](https://commons.wikimedia.org/wiki/File:Milton_High_School_(Georgia)_logo.svg) |

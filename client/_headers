@@ -1,0 +1,3 @@
+# Netlify response headers. Asks AI crawlers not to train on or summarize this site.
+/*
+  X-Robots-Tag: noai, noimageai
