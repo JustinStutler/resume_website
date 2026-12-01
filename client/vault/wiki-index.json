@@ -1,7 +1,7 @@
 {
   "home": "justin-stutler",
   "generated_from": "client/vault/wiki",
-  "count": 35,
+  "count": 30,
   "pages": {
     "justin-stutler": {
       "id": "justin-stutler",
@@ -23,7 +23,6 @@
         "career",
         "projects",
         "skills",
-        "personal",
         "about-this-website"
       ]
     },
@@ -32,22 +31,22 @@
       "path": "vault/wiki/about-website/about-this-website.md",
       "title": "How This Portfolio Website Works",
       "short_title": "",
-      "summary": "Hub explaining this AI-powered portfolio, how a question becomes an answer, and what the site runs on.",
+      "summary": "How this portfolio works, a markdown wiki that the browser renders and an AI assistant answers from, plus what it runs on.",
       "hook": "",
       "tags": [
         "portfolio",
         "website",
         "llm-wiki",
-        "obsidian",
+        "markdown",
         "openrouter",
         "architecture",
         "rag"
       ],
       "parent": "justin-stutler",
       "related": [
+        "site-pages",
         "query-flow",
-        "tech-stack",
-        "sop"
+        "tech-stack"
       ]
     },
     "query-flow": {
@@ -55,7 +54,7 @@
       "path": "vault/wiki/about-website/query-flow.md",
       "title": "Query Flow",
       "short_title": "",
-      "summary": "How a visitor's question becomes a grounded answer, covering scope classification, context retrieval from the markdown knowledge base, and grounded generation, plus failure cases.",
+      "summary": "How a question to the assistant becomes an answer, a scope check, page selection from a map of the knowledge base, related-page expansion, and a grounded answer, plus what happens when something fails.",
       "hook": "",
       "tags": [
         "query-flow",
@@ -63,10 +62,34 @@
         "scope-guard",
         "retrieval",
         "generation",
-        "failure-cases"
+        "failure-cases",
+        "rate-limits"
       ],
       "parent": "about-this-website",
       "related": [
+        "site-pages",
+        "tech-stack"
+      ]
+    },
+    "site-pages": {
+      "id": "site-pages",
+      "path": "vault/wiki/about-website/site-pages.md",
+      "title": "How the Pages Load",
+      "short_title": "",
+      "summary": "How the wiki pages work, markdown files with frontmatter, a generated index, hash routing, in-browser rendering and search, and selectable design modules.",
+      "hook": "",
+      "tags": [
+        "wiki",
+        "markdown",
+        "frontmatter",
+        "routing",
+        "search",
+        "rendering",
+        "modules"
+      ],
+      "parent": "about-this-website",
+      "related": [
+        "query-flow",
         "tech-stack"
       ]
     },
@@ -75,22 +98,22 @@
       "path": "vault/wiki/about-website/tech-stack.md",
       "title": "Tech Stack",
       "short_title": "",
-      "summary": "The technologies powering this site, a Python Flask backend on Render, OpenRouter free-tier LLMs, an Obsidian markdown vault, and a vanilla-JS frontend on Netlify.",
+      "summary": "What this site runs on, a vanilla JavaScript frontend on Netlify, a Flask backend on Render, OpenRouter free models, and a markdown knowledge base.",
       "hook": "",
       "tags": [
         "tech-stack",
         "flask",
         "render",
         "openrouter",
-        "obsidian",
+        "markdown",
         "javascript",
         "netlify",
         "github"
       ],
       "parent": "about-this-website",
       "related": [
-        "query-flow",
-        "about-this-website"
+        "site-pages",
+        "query-flow"
       ]
     },
     "academics": {
@@ -241,7 +264,7 @@
       "path": "vault/wiki/career/career-direction.md",
       "title": "Current Career Direction",
       "short_title": "",
-      "summary": "My current career direction, pursuing graduate AI studies with the goal of becoming an AI Engineer who improves the full-stack development lifecycle.",
+      "summary": "My career direction after finishing graduate AI studies, becoming an AI Engineer who improves the full-stack development lifecycle.",
       "hook": "",
       "tags": [
         "career",
@@ -322,133 +345,6 @@
       "related": [
         "magmutual-insurance",
         "career-direction"
-      ]
-    },
-    "autotelic-personality": {
-      "id": "autotelic-personality",
-      "path": "vault/wiki/personal/autotelic-personality.md",
-      "title": "Autotelic Personality",
-      "short_title": "",
-      "summary": "My autotelic personality, pursuing challenge for its own sake across DJing, Brazilian Jiu-Jitsu, and sourdough baking.",
-      "hook": "",
-      "tags": [
-        "personality",
-        "autotelic",
-        "challenge",
-        "djing",
-        "bjj",
-        "sourdough"
-      ],
-      "parent": "personal",
-      "related": [
-        "hobbies",
-        "interests-and-values"
-      ]
-    },
-    "contact-and-links": {
-      "id": "contact-and-links",
-      "path": "vault/wiki/personal/contact-and-links.md",
-      "title": "Contact and Links",
-      "short_title": "",
-      "summary": "How to reach me and find me online, including GitHub, LinkedIn, email, and resume, plus basic personal facts.",
-      "hook": "",
-      "tags": [
-        "contact",
-        "links",
-        "github",
-        "linkedin",
-        "email",
-        "resume"
-      ],
-      "parent": "personal",
-      "related": [
-        "about-this-website"
-      ]
-    },
-    "hobbies": {
-      "id": "hobbies",
-      "path": "vault/wiki/personal/hobbies.md",
-      "title": "Hobbies",
-      "short_title": "",
-      "summary": "My hobbies, DJing and Brazilian Jiu-Jitsu (USF BJJ Club member).",
-      "hook": "",
-      "tags": [
-        "hobbies",
-        "djing",
-        "brazilian-jiu-jitsu",
-        "bjj"
-      ],
-      "parent": "personal",
-      "related": [
-        "interests-and-values",
-        "autotelic-personality"
-      ]
-    },
-    "interests-and-values": {
-      "id": "interests-and-values",
-      "path": "vault/wiki/personal/interests-and-values.md",
-      "title": "Interests and Values",
-      "short_title": "",
-      "summary": "What I care about, applying AI in software workflows, learning new tech, teamwork, continuous learning, and treating every passion as a puzzle.",
-      "hook": "",
-      "tags": [
-        "interests",
-        "values",
-        "ai",
-        "learning",
-        "teamwork"
-      ],
-      "parent": "personal",
-      "related": [
-        "hobbies",
-        "autotelic-personality",
-        "career-direction"
-      ]
-    },
-    "personal": {
-      "id": "personal",
-      "path": "vault/wiki/personal/personal.md",
-      "title": "Personal",
-      "short_title": "",
-      "summary": "Hub for who I am beyond work and school, covering interests, hobbies, personality, contact links, and photos.",
-      "hook": "",
-      "tags": [
-        "personal",
-        "interests",
-        "hobbies",
-        "djing",
-        "bjj",
-        "contact",
-        "links",
-        "photos"
-      ],
-      "parent": "justin-stutler",
-      "related": [
-        "interests-and-values",
-        "hobbies",
-        "autotelic-personality",
-        "contact-and-links",
-        "photos"
-      ]
-    },
-    "photos": {
-      "id": "photos",
-      "path": "vault/wiki/personal/photos.md",
-      "title": "Photos",
-      "short_title": "",
-      "summary": "A small photo gallery of me outside of work and school, covering travel, hobbies, and everyday moments.",
-      "hook": "",
-      "tags": [
-        "personal",
-        "photos",
-        "gallery",
-        "travel",
-        "hobbies"
-      ],
-      "parent": "personal",
-      "related": [
-        "personal",
-        "hobbies"
       ]
     },
     "ai-personal-assistant": {

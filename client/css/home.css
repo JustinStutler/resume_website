@@ -26,7 +26,23 @@
     display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
     border: 1px solid var(--border-strong); border-radius: 50%; color: var(--ink-soft); background: var(--bg);
 }
-.wiki-article .home-links a:hover { color: var(--ink); border-color: var(--accent); }
+/* Each link wears its own brand-like color; hover fills the circle with a tint of it. */
+.wiki-article .home-links a {
+    color: var(--link-color); border-color: color-mix(in srgb, var(--link-color) 45%, var(--border-strong));
+    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
+}
+.wiki-article .home-links a.home-link-github { --link-color: #a371f7; }
+.wiki-article .home-links a.home-link-linkedin { --link-color: #4ea1f3; }
+.wiki-article .home-links a.home-link-email { --link-color: #f26b5e; }
+.wiki-article .home-links a.home-link-resume { --link-color: #3fb970; }
+.wiki-article .home-links a:hover,
+.wiki-article .home-links a[data-copied] {
+    color: var(--link-color); border-color: var(--link-color);
+    background: color-mix(in srgb, var(--link-color) 16%, var(--bg));
+}
+.wiki-article .home-links a:active { transform: scale(.94); }
+.wiki-article .home-copy-status { min-height: 1.4em; margin: .45rem 0 0; font-size: .85rem; color: var(--ink-soft); }
+@media (prefers-reduced-motion: reduce) { .wiki-article .home-links a { transition: none; } .wiki-article .home-links a:active { transform: none; } }
 
 /* ---------- Background timeline ---------- */
 .home-overview .home-section-title { font-size: 1.35rem; margin: 2.25rem 0 1.25rem; }
@@ -54,6 +70,8 @@
     background: var(--surface-2); border: 1px solid var(--border-strong);
 }
 .home-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.home-thumb-logo { background: #fff; }
+.home-thumb-logo img { object-fit: contain; padding: 7px; box-sizing: border-box; }
 .home-thumb-work { display: flex; align-items: center; justify-content: center; color: var(--orange); }
 .home-thumb-work svg { width: 26px; height: 26px; }
 .wiki-article .home-stop-text { grid-column: 4; margin: 0 0 0 18px; line-height: 1.65; }

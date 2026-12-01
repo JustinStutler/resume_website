@@ -20,10 +20,13 @@
 .school-card { border: 1px solid var(--border-strong); border-radius: 6px; background: var(--bg); transition: border-color .15s; }
 .journey-stop:hover .school-card { border-color: var(--ink-soft); }
 .journey-stop.is-current .school-card { border-color: color-mix(in srgb, var(--accent) 60%, var(--border)); }
-.school-photo { margin: 0; }
-.school-photo img { display: block; width: 100%; height: auto; aspect-ratio: 2.6; object-fit: cover; border-radius: 5px 5px 0 0; }
-.school-photo figcaption { font-size: .75rem; line-height: 1.5; padding: .5rem 1.25rem; }
-.school-photo figcaption a { color: var(--ink-soft); }
+.school-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.25rem; margin-bottom: 1.2rem; }
+.school-names { min-width: 0; }
+.wiki-article .school-heading .school-title { margin-bottom: 0; }
+.school-logo { flex: none; width: 72px; height: 72px; border-radius: 8px; background: #fff; border: 1px solid var(--border-strong); overflow: hidden; }
+.school-logo img { display: block; width: 100%; height: 100%; object-fit: contain; padding: 8px; box-sizing: border-box; }
+.wiki-article .school-logo-credit { margin: 1rem 0 0; font-size: .75rem; line-height: 1.5; color: var(--muted); }
+.wiki-article .school-logo-credit a { color: var(--ink-soft); }
 .school-content { padding: 1.25rem; }
 .wiki-article .school-details h3 { font: inherit; font-weight: 600; font-size: 1rem; margin: 1.25rem 0 .4rem; padding: 0; background: none; border: 0; }
 .wiki-article .school-details p, .wiki-article .school-details ul { margin: .4rem 0; }
@@ -47,7 +50,10 @@
     .journey-nav { position: static; }
     .wiki-article:has(.academics-journey) { padding: 20px 16px 30px; }
     .wiki-main:has(.academics-journey) { padding-left: 10px; padding-right: 10px; }
+    .wiki-article:has(.academics-journey) h1 { margin-left: -16px; margin-right: -16px; padding-left: 16px; padding-right: 16px; --rule-w: calc(100% - 32px); background-position-x: 16px; }
     .school-content { padding: 1rem; }
+    .school-logo { width: 56px; height: 56px; }
+    .school-logo img { padding: 6px; }
     .school-facts { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) { .journey-nav button, .school-card { transition: none; } }

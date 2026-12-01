@@ -72,16 +72,24 @@ presentation changes.
 ## Projects presentation (November 30, 2026)
 
 - Use the existing modest serif page heading and clay rule for Projects.
-- Present all projects as spacious illustrated rows with consistent heading,
-  description, summary, and footer zones. Keep normal scrolling and full opacity.
-- Use the sentence-case label `Summary` throughout, with neutral result text.
-- Keep skills at the bottom of each row. Use distinct book/document icons for
+- Present all projects as illustrated rows in the editorial page style (1.2.0):
+  serif title, mono context line, optional question, then `Description`,
+  `Results` and `Skills` as label/value fact rows, then the actions. Rows take their content height; keep
+  normal scrolling and full opacity. A leading research question is its own
+  italic lead line (`question` field), never the start of the description.
+- Use the sentence-case label `Results` (not `Summary`) throughout, with neutral result text
+  (`results` field in `projects-data.js`).
+- Keep skills as the last fact row, above the actions. Use distinct book/document icons for
   `Project details` (wiki write-up) and `PDF report` (original document).
   Label proposals `PDF proposal`; omit PDF actions when no document exists.
 - Use `Statistics` as the category name. Preserve the left image placement on
   desktop and allow an accessible stacked layout on narrow screens.
+- Project pictures fill their frame (`object-fit: cover`, cropped); logos are
+  shown whole on white instead.
 - Use actual report figures with source records. Do not present generated mockup
-  charts as project evidence. Text panels can stand in when no image is available.
+  charts as project evidence. When a report has no usable figure, use a credited
+  picture of the subject (Connect 4 board, dominoes) or the tool's logo (OpenClaw,
+  PHP), recorded in `assets/projects/SOURCES.md`. Every project has a picture.
 - The release is `projects-1.0.0`, with a selectable `projects-overview` module.
   The user approved this Projects layout as the baseline on November 30, 2026.
 
@@ -89,24 +97,61 @@ presentation changes.
 
 - Karpathy-inspired and background-led: round portrait, serif name, one-line
   tagline and circular icon links, then a dated Background timeline, newest first.
-- Timeline entries are one or two first-person sentences linking to the wiki
-  record. Schools reuse the Academics photos; roles use the career glyph tile.
+- No "Background" heading: the timeline follows the header directly (it keeps
+  an accessible name). Timeline entries are one or two first-person sentences
+  linking to the wiki record. Schools show their logo on white, shared with
+  Academics through `logos` in `academics-data.js`. PieHole shows a pie picture;
+  MagMutual shows its egg mark from magmutual.com (credited in `assets/home/CREDITS.md`). Credits live beside each asset.
+- Write home copy as a graduate (user decision, November 30, 2026): "earned" and
+  "holds", never "pursuing", "current" or "graduate student".
+- Contact links use their own colors (GitHub purple, LinkedIn blue, email red,
+  resume green), brightened for the dark theme. The email button copies the
+  address and announces it; mailto stays as the fallback.
   Keep GPA and detailed facts on Academics.
 - Below the timeline: a third-person Bio, Selected projects drawn from
   `projects-data.js`, Interests from the home markdown, and the section index.
 - The section toolbar is the home page's navigation and is visible from first
   load (home-overview 1.1.0). Do not add a second section index to the page.
 
-## Career, Skills, Personal and About (November 30, 2026)
+## Career, Skills and About (November 30, 2026)
 
 - Same style as Home: the Projects-style sticky Contents column and clay accent,
-  with each child page as a full-opacity section (glyph tile, serif heading).
+  with each child page as a full-opacity section with a serif heading.
+- Section tiles show a real picture only (editorial-pages 1.1.0): Career roles use
+  their home timeline picture (MagMutual mark, PieHole pie). A section without a
+  picture has no tile and no glyph; its copy takes the full width.
   No fading cards, carousel snapping, or click-to-fold on these pages.
 - Present `Label: value` facts as definition grids, short plain lists as
   dot-separated lines, ordered lists as numbered steps, and photos as a captioned
   gallery. Career roles show the same years as the home timeline.
-- Skills section titles omit the redundant "Skills" suffix.
+- Skills section titles omit the redundant "Skills" suffix. Every skill area uses
+  `Label: value` rows except the short Academic Foundations list.
+- On phones (640px and narrower) the toolbar wraps to two rows so all six section
+  chips are visible (five since Personal was removed); `--topbar-h` grows to match. Never hide sections behind a
+  sideways-scrolling bar.
 - Release `pages-1.0.0` adds the selectable `editorial-pages` module.
+- The Personal section (its hub, Interests and Values, Hobbies, Autotelic
+  Personality, Contact and Links, and Photos) was removed at the user's request on
+  November 30, 2026; do not restore it. Contact links live on Home. The user's own
+  wording for those pages remains in git history if it is ever wanted again.
+- Numbered steps wrap each item's content so inline code stays in the text column.
+
+## How This Portfolio Website Works
+
+- Three sections, all describing what the code actually does: How the Pages Load
+  (markdown + frontmatter, generated `wiki-index.json`, hash routing, in-browser
+  rendering and search, versioned modules, AI-crawler opt-out), Query Flow (scope
+  check, page selection from the tree map, related-page expansion up to six pages,
+  grounded answer, failure cases with the real limits and messages) and Tech Stack.
+- When the backend, limits or hosting change, update these pages to match
+  `server/app.py`, `server/ai_service.py`, `server/config.py` and `server/scope_guard.py`.
+
+## AI crawlers
+
+- The site asks AI crawlers not to scrape it: `client/robots.txt` disallows known
+  AI training and answer-engine bots while allowing search engines, and
+  `client/_headers` plus a page meta tag send `noai, noimageai`. These are
+  requests that well-behaved bots honor, not enforcement.
 
 ## Release maintenance
 
@@ -115,6 +160,9 @@ presentation changes.
 - The checkbox table at `client/updates.html` controls browser-local previews.
   Exported selections become shared defaults only when applied to
   `client/updates.json` and deployed.
+- Academics (school-photos 2.0.0, ID kept for saved choices): each card's header
+  puts the stage and school name on the left and the school logo to the right,
+  with the logo credit at the end of the card. Campus photos are no longer shown.
 - Keep all three currently approved features enabled by default. Future modules
   should be individually selectable when useful, with explicit dependencies.
 - Bump release/module versions appropriately, retain earlier commits/tags, and
