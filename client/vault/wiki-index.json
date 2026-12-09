@@ -123,7 +123,7 @@
       "path": "vault/wiki/academics/academics.md",
       "title": "Academics",
       "short_title": "",
-      "summary": "Hub for my education history; links to a page per institution plus full coursework and GRE scores.",
+      "summary": "Hub for my education history; links to a page per institution plus full coursework.",
       "hook": "",
       "tags": [
         "education",
@@ -143,8 +143,7 @@
         "education-kennesaw-state-university",
         "education-university-of-north-georgia",
         "education-milton-high-school",
-        "courses",
-        "gre-scores"
+        "courses"
       ]
     },
     "education-kennesaw-state-university": {
@@ -225,13 +224,11 @@
         "graduate",
         "data-intelligence",
         "ai-certificate",
-        "gre",
         "masters"
       ],
       "parent": "academics",
       "related": [
         "education-usf-undergraduate",
-        "gre-scores",
         "projects",
         "career-direction"
       ]

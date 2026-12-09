@@ -15,7 +15,7 @@ IN-SCOPE queries (return true):
 - Questions about Justin's academic projects (computer vision, housing analysis, robotics, capstone, etc.)
 - Questions about Justin's personal background, hobbies (DJing, Brazilian Jiu-Jitsu), interests
 - Questions about Justin's goals, motivations, statement of purpose, career plans
-- Questions about Justin's GRE scores, certifications, achievements
+- Questions about Justin's certifications and achievements
 - Questions about Justin's contact info, resume, LinkedIn, GitHub, social links
 - "Is Justin a good fit for [role]?" or "Would Justin be good at [job]?": these are about Justin's qualifications
 - "Tell me about Justin" or "Tell me about his projects/work/skills": clearly about Justin
