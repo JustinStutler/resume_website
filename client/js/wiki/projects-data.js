@@ -22,9 +22,6 @@ export const projects = [
     { id: 'uninformed-informed-search', category: 'Agents & search', title: 'Search algorithms for domino puzzles', context: 'Artificial intelligence · 2025',
       description: 'Implemented Iterative Deepening and A* search on domino puzzles of increasing size. The comparison examines how a heuristic changes search behavior as the state space grows from small grids to much larger combinations.',
       results: 'Heuristic-guided search reduces exploration; the chosen heuristic does not guarantee an optimal solution.', skills: ['Python', 'A* search', 'Heuristic design'], image: 'dominoes.jpg', alt: 'Domino tiles scattered on a table', pdf: 'Uninformed-and-Informed-Search.pdf' },
-    { id: 'ai-personal-assistant', category: 'Agents & search', title: 'AI personal assistant', context: 'Independent project',
-      description: 'Explores a personal productivity assistant built with OpenClaw. The work connects language models with tool use, planning, and multi-step reasoning to investigate practical agent behavior beyond a conversational interface.',
-      results: 'Explores planning and tool use for personal productivity.', skills: ['Python', 'OpenClaw', 'Agentic AI'], image: 'openclaw-logo.png', alt: 'The OpenClaw logo', fit: 'logo' },
     { id: 'senior-capstone', category: 'Web development', title: 'Full-stack senior capstone', context: 'Undergraduate capstone · 2024',
       description: 'Built a full-stack web application with PHP and MySQL for the undergraduate Information Science capstone. The application connects a web interface with persistent data and supports creating, reading, updating, and deleting records.',
       results: 'Connects frontend interaction, server-side logic, and relational data storage.', skills: ['PHP', 'MySQL', 'JavaScript'], image: 'php-logo.png', alt: 'The PHP logo', fit: 'logo' }

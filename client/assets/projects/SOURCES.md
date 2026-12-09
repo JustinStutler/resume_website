@@ -23,7 +23,6 @@ Downloaded from Wikimedia Commons on November 30, 2026 (Wikimedia renderings, un
 | --- | --- | --- | --- | --- |
 | connect-four.jpg | Learning to play Connect 4 | Popperipopp | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [Original](https://commons.wikimedia.org/wiki/File:Connect_Four.jpg) |
 | dominoes.jpg | Search algorithms for domino puzzles | Wikidata Q34788025 (see source page) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Original](https://commons.wikimedia.org/wiki/File:Domino_--_2021_--_6766.jpg) |
-| openclaw-logo.png | AI personal assistant | Onur Solmaz | MIT | [Original](https://commons.wikimedia.org/wiki/File:Openclaw-logo-text-dark.svg) |
 | php-logo.png | Full-stack senior capstone | Colin Viebrock | Public domain | [Original](https://commons.wikimedia.org/wiki/File:PHP-logo.svg) |
 
 ## Original project figures
