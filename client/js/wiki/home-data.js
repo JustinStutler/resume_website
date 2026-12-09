@@ -13,7 +13,7 @@ export const profile = {
         { kind: 'github', label: 'GitHub', href: 'https://github.com/JustinStutler' },
         { kind: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/justin-stutler-a72b961a8' },
         { kind: 'email', label: 'Copy email address', href: 'mailto:StutlerJustin@gmail.com', copy: 'StutlerJustin@gmail.com' },
-        { kind: 'resume', label: 'Resume (PDF)', href: 'pdfs/Resume-3-25-26.pdf' }
+        { kind: 'resume', label: 'Resume (PDF)', href: 'pdfs/Justin-Stutler-Resume.pdf' }
     ]
 };
 
