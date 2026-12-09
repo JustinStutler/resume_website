@@ -6,7 +6,7 @@ import {
 } from '../client/js/api.js';
 
 const SITE = 'https://justinstutlerai.netlify.app/';
-const config = { IS_LOCAL_DEVELOPMENT: false, RENDER_BACKEND_URL: 'https://render/ask', LOCAL_BACKEND_URL: 'http://localhost:5001/ask' };
+const config = { IS_LOCAL_DEVELOPMENT: false, BACKEND_URL: 'https://pc.example.ts.net/ask', LOCAL_BACKEND_URL: 'http://localhost:5001/ask' };
 
 test('visitor text is escaped, so typed HTML shows literally', () => {
     assert.equal(escapeHtml('<img src=x onerror="a()"> & \'b\''),
@@ -23,10 +23,10 @@ test('answer links: web, mail and in-site routes allowed; script and data URLs r
     }
 });
 
-test('visitors on the live site only ever call the Render backend', () => {
-    assert.deepEqual(backendCandidates(config, null), ['https://render/ask']);
+test('visitors on the live site only ever call the self-hosted backend', () => {
+    assert.deepEqual(backendCandidates(config, null), ['https://pc.example.ts.net/ask']);
     assert.deepEqual(backendCandidates({ ...config, IS_LOCAL_DEVELOPMENT: true }, null), ['http://localhost:5001/ask']);
-    assert.deepEqual(backendCandidates(config, 'https://render/ask'), ['https://render/ask']);
+    assert.deepEqual(backendCandidates(config, 'https://pc.example.ts.net/ask'), ['https://pc.example.ts.net/ask']);
 });
 
 test('history sent with a question excludes that question and keeps only recent turns', () => {
@@ -52,8 +52,17 @@ test('every failure gets a specific, non-empty message', () => {
     assert.match(failureMessage({ errorStatus: 400, data: { error: 'Your question is too long. Please keep it under 1000 characters.' } }), /too long/);
     assert.match(failureMessage({ errorStatus: 400, data: { error: "Invalid request: 'query' is empty." } }), /rephrase/);
     assert.match(failureMessage({ errorStatus: 'TIMEOUT', data: null }), /too long to answer/);
-    assert.match(failureMessage({ errorStatus: 'NETWORK_ERROR', data: null }), /couldn't reach/);
+    assert.doesNotMatch(failureMessage({ errorStatus: 'TIMEOUT', data: null }), /wak/);
+    assert.match(failureMessage({ errorStatus: 413, data: null }), /too long/);
     assert.match(failureMessage({ errorStatus: 500, data: null }), /went wrong/);
+});
+
+test('a backend that cannot be reached at all (PC off) shows the unavailable message', () => {
+    // with the PC off nothing answers, or Funnel answers 502/504 without CORS
+    // headers, which the browser also reports as a network error
+    for (const errorStatus of ['NETWORK_ERROR', 502, 504]) {
+        assert.match(failureMessage({ errorStatus, data: null }), /temporarily unavailable/, String(errorStatus));
+    }
 });
 
 const reply = (status, body) => async () => ({ ok: status < 400, status, json: async () => body });

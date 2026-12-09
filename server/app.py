@@ -1,6 +1,7 @@
 # server/app.py
+import ipaddress
+
 from flask import Flask, request, jsonify, make_response
-from flask_cors import CORS
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from werkzeug.middleware.proxy_fix import ProxyFix
@@ -10,28 +11,44 @@ from ai_service import client, MODEL_NAME
 from config import Config
 from model_errors import ProviderUnavailable, UNAVAILABLE_MESSAGE
 
-app = Flask(__name__)
+# Largest request accepted; a full 20-turn history is well under this
+MAX_BODY_BYTES = 256 * 1024
 
-# Requests reach the app through proxies, so the socket address is a proxy's,
-# not the visitor's: keyed on that, the "per visitor" limits below would really
-# be one limit shared by everyone. Render's edge is Cloudflare, which puts the
-# visitor's address in CF-Connecting-IP and overwrites any value a visitor sends
-# themselves. Elsewhere, fall back to the last X-Forwarded-For hop.
+app = Flask(__name__)
+app.config["MAX_CONTENT_LENGTH"] = MAX_BODY_BYTES
+
+# Every request arrives through Tailscale Funnel, so the socket address is
+# always 127.0.0.1: keyed on that, the "per visitor" limits below would really
+# be one limit shared by everyone. Funnel sets X-Forwarded-For to the visitor's
+# address and replaces any value the visitor sent, so its last hop is trusted.
+# Other headers such as CF-Connecting-IP pass through Funnel untouched and are
+# ignored: a visitor could set a new one on every request.
+# This is only safe because the server listens on 127.0.0.1 (see serve.py).
 app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
 
-
-def visitor_address():
-    return request.headers.get("CF-Connecting-IP") or get_remote_address()
+IPV6_VISITOR_PREFIX = 64
 
 
-# Basic CORS setup (allows everything by default, but we fine-tune in handlers)
-CORS(app)
+def visitor_key() -> str:
+    """The visitor's address. An IPv6 visitor usually holds a whole /64, so
+    it is keyed on that: per address, they could take a fresh limit each time."""
+    address = get_remote_address()
+    try:
+        ip = ipaddress.ip_address(address)
+    except ValueError:
+        return address
+    if ip.version == 6:
+        return str(ipaddress.ip_network(f"{ip}/{IPV6_VISITOR_PREFIX}", strict=False))
+    return address
 
+
+# The per-process memory store is enough: serve.py runs a single process
 limiter = Limiter(
-    key_func=visitor_address,
+    key_func=visitor_key,
     app=app,
     default_limits=[],
     headers_enabled=True,
+    storage_uri="memory://",
 )
 
 # Bounds on what a visitor can send. The chat bar caps typing at the same
@@ -75,6 +92,12 @@ def _clean_history(raw_history):
 
 def _bad_request(message):
     return _with_cors(jsonify({"error": message})), 400
+
+
+@app.errorhandler(413)
+def request_too_large(e):
+    response = jsonify({"error": "That request is too long. Please ask a shorter question."})
+    return _with_cors(response), 413
 
 
 @app.errorhandler(429)
@@ -142,10 +165,9 @@ def ask_justin_ai():
         return _with_cors(jsonify({"response": bot_response})), 200
 
     except ProviderUnavailable as e:
-        # bad API key, no credits or free quota used up: say so plainly
+        # Ollama stopped or the model is missing: say so plainly
         print(f"MODEL PROVIDER UNAVAILABLE: {e}")
-        # the provider's status (401 bad key, 402 no credits, 429 daily quota)
-        # is included so an outage can be diagnosed without server logs
+        # the status (404 model missing, 503 Ollama unreachable) is included so an outage can be diagnosed without server logs
         response = jsonify(
             {"error": "provider_unavailable", "status": e.status, "response": UNAVAILABLE_MESSAGE}
         )
@@ -156,4 +178,5 @@ def ask_justin_ai():
 
 
 if __name__ == "__main__":
-    app.run(debug=True, port=5001)
+    # development only; serve.py runs the real server
+    app.run(host="127.0.0.1", port=5001)
