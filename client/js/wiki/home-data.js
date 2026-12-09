@@ -11,7 +11,7 @@ export const profile = {
     portrait: { src: 'assets/home/portrait.jpg', alt: 'Justin Stutler smiling on a balcony above the New York City skyline at dusk' },
     links: [
         { kind: 'github', label: 'GitHub', href: 'https://github.com/JustinStutler' },
-        { kind: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/justin-stutler-a72b961a8' },
+        { kind: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/justinstutler' },
         { kind: 'email', label: 'Copy email address', href: 'mailto:StutlerJustin@gmail.com', copy: 'StutlerJustin@gmail.com' },
         { kind: 'resume', label: 'Resume (PDF)', href: 'pdfs/Justin-Stutler-Resume.pdf' }
     ]
