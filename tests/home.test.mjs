@@ -55,12 +55,18 @@ test('the email button copies the address and keeps mailto as the fallback', () 
     assert.match(email.label, /copy/i);
 });
 
-test('robots rules turn away AI crawlers but allow search engines', async () => {
+test('robots rules turn away AI training crawlers but allow search engines and AI search tools', async () => {
     const robots = await readFile(new URL('../client/robots.txt', import.meta.url), 'utf8');
     const [aiGroup, rest] = robots.split('User-agent: *');
-    for (const bot of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot', 'PerplexityBot']) assert.match(aiGroup, new RegExp('^User-agent: ' + bot + '$', 'm'));
+    for (const bot of ['GPTBot', 'ClaudeBot', 'Google-Extended', 'CCBot']) assert.match(aiGroup, new RegExp('^User-agent: ' + bot + '$', 'm'));
+    for (const bot of ['ChatGPT-User', 'OAI-SearchBot', 'Claude-User', 'Claude-SearchBot', 'PerplexityBot', 'Perplexity-User']) assert.ok(!aiGroup.includes(bot), bot + ' must not be blocked');
     assert.match(aiGroup, /^Disallow: \/$/m);
     assert.match(rest, /Allow: \//);
     const headers = await readFile(new URL('../client/_headers', import.meta.url), 'utf8');
     assert.match(headers, /X-Robots-Tag: noai, noimageai/);
+});
+
+test('static home title matches the approved home title', async () => {
+    const html = await readFile(new URL('../client/index.html', import.meta.url), 'utf8');
+    assert.equal(html.match(/<title>(.*?)<\/title>/)[1], 'Justin Stutler · AI Engineer');
 });
