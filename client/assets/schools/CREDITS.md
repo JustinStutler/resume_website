@@ -12,8 +12,6 @@ respective source license. Source and license links also appear under each photo
 | kennesaw.jpg | Burruss Building, Kennesaw State | Thejerm | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [Original](https://commons.wikimedia.org/wiki/File:Kennesaw_State_Burruss_Building.jpg) |
 | usf.jpg | USF Tampa campus overlook | FightingRaven531 | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) | [Original](https://commons.wikimedia.org/wiki/File:Usf_tampa_overlook.jpg) |
 
-The UNG photo represents the institution; the portfolio source does not specify
-which UNG campus Justin attended. Both USF study periods use the same campus photo.
 
 # School logos (home page timeline)
 

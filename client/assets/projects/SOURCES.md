@@ -1,6 +1,6 @@
 # Project figure sources
 
-These figures are extracted without image editing from the user's existing public
+These figures are extracted without image editing from Justin's public
 project PDFs with Poppler `pdfimages -png`. They are report evidence, not generated
 mockup artwork. Original PDFs remain unchanged.
 
