@@ -17,6 +17,9 @@ import { buildHome } from './home.js';
 import { buildEditorial, unmountEditorial, EDITORIAL_PAGES } from './editorial.js';
 import { enabledUpdates } from '../updates/selection.js';
 
+export const SITE_NAME = 'Justin Stutler';
+export const HOME_TITLE = 'Justin Stutler · AI Engineer';
+
 const HOME_IMAGE = 'portraits/ice_cave.JPG';
 // Sticky toolbar height plus breathing room; the deck treats this as the top edge.
 const TOPBAR_OFFSET = 72;
@@ -545,7 +548,7 @@ function renderMessage(id, message) {
     link.setAttribute('href', '#/wiki/' + getHomeId());
     home.appendChild(link);
     articleEl.appendChild(home);
-    document.title = 'Not found | Justin Stutler Wiki';
+    document.title = 'Not found · ' + SITE_NAME;
 }
 
 export async function renderPage(id) {
@@ -665,6 +668,6 @@ export async function renderPage(id) {
         if (toc) articleEl.appendChild(toc);
     }
 
-    document.title = meta.title + ' | Justin Stutler Wiki';
+    document.title = isHome ? HOME_TITLE : meta.title + ' · ' + SITE_NAME;
     window.scrollTo({ top: 0, behavior: 'auto' });
 }
