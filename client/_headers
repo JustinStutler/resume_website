@@ -1,3 +1,6 @@
 # Netlify response headers. Asks AI crawlers not to train on or summarize this site.
 /*
   X-Robots-Tag: noai, noimageai
+
+/videos/*
+  Cache-Control: public, max-age=604800
