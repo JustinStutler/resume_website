@@ -1,7 +1,7 @@
 {
   "home": "justin-stutler",
   "generated_from": "client/vault/wiki",
-  "count": 30,
+  "count": 29,
   "pages": {
     "justin-stutler": {
       "id": "justin-stutler",
@@ -349,27 +349,6 @@
         "career-direction"
       ]
     },
-    "ai-personal-assistant": {
-      "id": "ai-personal-assistant",
-      "path": "vault/wiki/projects/ai-personal-assistant.md",
-      "title": "AI Personal Assistant with OpenClaw",
-      "short_title": "AI Assistant",
-      "summary": "Personal project building an AI assistant on the OpenClaw framework to explore agentic AI patterns, including tool use, planning, and multi-step reasoning.",
-      "hook": "A personal AI assistant built on the OpenClaw agent framework to explore how AI can plan and use tools on its own.",
-      "tags": [
-        "projects",
-        "ai-assistant",
-        "openclaw",
-        "agentic-ai",
-        "personal-assistant"
-      ],
-      "parent": "projects",
-      "related": [
-        "about-this-website",
-        "skills-ai-machine-learning",
-        "projects"
-      ]
-    },
     "deep-learning-capstone": {
       "id": "deep-learning-capstone",
       "path": "vault/wiki/projects/deep-learning-capstone.md",
@@ -475,7 +454,6 @@
         "facial-recognition",
         "reinforcement-learning",
         "transformer",
-        "openclaw",
         "clip",
         "album-art",
         "connect-4",
@@ -487,7 +465,6 @@
       "related": [
         "deep-learning-capstone",
         "transformer-rl-agent",
-        "ai-personal-assistant",
         "house-prices",
         "facial-recognition",
         "robot-localization",
