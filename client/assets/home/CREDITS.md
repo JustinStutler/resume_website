@@ -1,6 +1,6 @@
 # Home page images
 
-- `portrait.jpg`: cropped from the user's own `portraits/nyc.jpg`.
+- `portrait.jpg`: cropped from Justin's own `portraits/nyc.jpg`.
 - `piehole-pie.jpg`: "Apple pie 24" by Shisma, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/),
   [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Apple_pie_24.jpg), 500px rendering, downloaded
   November 30, 2026. Stands in for PieHole; it is not a photo of PieHole's food.
