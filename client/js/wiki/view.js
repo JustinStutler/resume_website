@@ -13,6 +13,7 @@ import { mountDeck, unmountDeck, focusCard, activeCard, DECK_CHANGE } from './de
 import { mountCollapse, unmountCollapse } from './collapse.js';
 import { buildAcademics, unmountAcademics } from './academics.js';
 import { buildProjects, unmountProjects } from './projects.js';
+import { projects } from './projects-data.js';
 import { buildHome } from './home.js';
 import { buildEditorial, unmountEditorial, EDITORIAL_PAGES } from './editorial.js';
 import { enabledUpdates } from '../updates/selection.js';
@@ -339,6 +340,33 @@ function pdfButton(meta) {
     return a;
 }
 
+export function buildPresentation(id) {
+    const video = projects.find(project => project.id === id)?.video;
+    if (!video?.final) return null;
+    const section = el('section', 'project-presentation');
+    section.setAttribute('aria-label', 'Presentation');
+    const heading = el('h2'); heading.textContent = 'Presentation';
+    const figure = el('figure');
+    const player = el('video');
+    player.setAttribute('controls', '');
+    player.setAttribute('preload', 'none');
+    player.setAttribute('playsinline', '');
+    player.setAttribute('poster', 'videos/' + video.poster);
+    player.setAttribute('src', 'videos/' + video.final);
+    const caption = el('figcaption'); caption.textContent = 'Final presentation · ' + video.length;
+    figure.append(player, caption);
+    section.append(heading, figure);
+    if (video.proposal) {
+        const link = el('a');
+        link.textContent = 'Watch the project proposal (' + video.proposalLength + ')';
+        link.href = 'videos/' + video.proposal;
+        link.target = '_blank'; link.rel = 'noopener noreferrer';
+        link.setAttribute('aria-label', link.textContent + ' (opens in a new tab)');
+        section.appendChild(link);
+    }
+    return section;
+}
+
 function projectImage(meta) {
     const media = MEDIA_MAP[meta.id];
     if (!media || !media.img) return null;
@@ -632,6 +660,8 @@ export async function renderPage(id) {
         // Leaf reached directly: show its preview media inline.
         const img = projectImage(meta);
         if (img && orderedChildren(id).length === 0) article.insertBefore(img, h1.nextSibling);
+        const presentation = buildPresentation(id);
+        if (presentation) article.insertBefore(presentation, article.querySelector(':scope > h2, :scope > h3'));
         // Make the page's own ## sections collapsible (before appending any embeds).
         makeBodyHeadersCollapsible(article);
         // Full descendant tree. Its cards become a vertical carousel: each one snaps
