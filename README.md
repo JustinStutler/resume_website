@@ -1,6 +1,6 @@
 # Justin's Portfolio AI Assistant
 
-[![Generic badge](https://img.shields.io/badge/LLM-OpenRouter%20Free%20Tier-blue.svg)](https://openrouter.ai/)
+[![Generic badge](https://img.shields.io/badge/LLM-Self%20hosted%20Ollama-blue.svg)](https://ollama.com/)
 [![Generic badge](https://img.shields.io/badge/Interface-Wiki%20%2B%20AI%20Chat-green.svg)](https://shields.io/)
 [![Generic badge](https://img.shields.io/badge/Purpose-Resume/Portfolio-orange.svg)](https://shields.io/)
 
@@ -45,7 +45,7 @@ The knowledge base uses what Andrej Karpathy calls an [LLM Wiki](https://gist.gi
 The vault is split across two locations for a deliberate reason.
 
 * **`client/vault/wiki/`** is public. Netlify serves it directly, and it is the single source of truth for the wiki UI. A generated manifest, `wiki-index.json`, maps every page to its path, title, summary, tags, parent, and related links.
-* **`Portfolio_Website_Vault/sources/`** is private and backend only. It holds the raw immutable documents (resume, statement of purpose, course materials, and so on) and never sits under `client/`, so Netlify never exposes it.
+* **Private sources** stay on the backend machine and out of this repository (default `private/vault/sources/`, or set `VAULT_SOURCES_PATH`). They hold the raw documents (resume, statement of purpose, course materials) and are never served by Netlify. Without them the backend answers from the public wiki alone.
 
 The backend loads both roots and merges them, so AI retrieval sees the full picture while the public wiki stays self contained. Adding knowledge is just creating a new `.md` file with frontmatter, regenerating the index with `server/gen_wiki_index.py`, and redeploying. No Python changes required.
 
@@ -55,7 +55,7 @@ The structured wiki approach produced noticeably better answers than traditional
 
 ### Three Stage Pipeline
 
-Chat queries flow through three sequential LLM calls, all served by OpenRouter free tier models.
+Chat queries flow through three sequential LLM calls, all served by an open weight model running on my own PC (see Self Hosted Model below).
 
 1. **Scope Guard** (`server/scope_guard.py`): A fast JSON mode call classifies the query as in scope (about Justin) or out of scope. Out of scope queries get a hard refusal with no context retrieval, and the stage fails open on an API error so legitimate queries are never blocked.
 
@@ -67,7 +67,17 @@ The original version used a two call pipeline (context selection plus answer gen
 
 ### Deployment
 
-Render hosts the backend and Netlify hosts the frontend. Both run on the free tier, which means the backend can take roughly a minute to cold start if it has not been called recently.
+Netlify hosts the frontend. The backend and the chat model both run on my own PC and are published through Tailscale Funnel, so there is no cold start; while the PC is off, the wiki still loads and the chat says the assistant is temporarily unavailable.
+
+### Self Hosted Backend and Model
+
+The chat runs entirely on my own PC (RTX 3080 Ti). Ollama serves the model on localhost only, and the Flask backend, run by Waitress (`server/serve.py`), also listens on localhost only and calls Ollama directly through its OpenAI compatible API. Tailscale Funnel publishes just the backend at `https://desktop-lgt16dr.tail9a5c32.ts.net/ask`, which is the `BACKEND_URL` in `client/js/config.js`.
+
+* Start serving: `powershell -ExecutionPolicy Bypass -File local_llm\start.ps1` (starts Ollama with one slot, builds and loads the model, restarts the backend and the Funnel; logs go to `local_llm/backend.log`)
+* Stop serving: `powershell -ExecutionPolicy Bypass -File local_llm\stop.ps1`
+* Change the model: set `LOCAL_LLM_BASE_MODEL` in `local_llm/.env` and run `start.ps1` again
+
+Security: only the backend is reachable from the internet. Rate limits key on the `X-Forwarded-For` address that Funnel sets (it replaces any value a visitor sends), browser access is limited to the site's own origin, and requests over 256 KB are refused. When the PC is off or asleep, the chat says the assistant is temporarily unavailable.
 
 ## Tech Stack
 
@@ -75,29 +85,18 @@ This project uses a stack I reach for often on personal projects.
 
 * **Python and Flask** for the backend API server
 * **JavaScript (ES6), HTML, CSS** for the frontend, vanilla modules with no framework or build step
-* **OpenRouter free tier models** (via the OpenAI compatible API) powering the chatbot
+* **Ollama** on my own GPU powering the chatbot (called through the OpenAI compatible API), with the backend published through **Tailscale Funnel**
 * **RESTful API** connecting the frontend and backend
 * **Git** for version control
-* **Netlify** for the frontend, **Render** for the backend
+* **Netlify** for the frontend; the backend runs on my own PC under **Waitress**
 
 ## What's New
-
-**Approved current baseline: academics-1.3.1** (November 30, 2026).
-See the [approved version](docs/approved-version.md) and
-[project design and editorial conventions](docs/project-conventions.md) before
-making future updates. All three academic update modules are approved and enabled.
-
-**Academics timeline and selectable updates (local release 1.3.1)**
-The academics page offers a newest-first vertical timeline with a left contents column,
-campus photos, and complete academic details inside each card. Open `updates.html` on the served frontend to select
-modules, preview choices in your browser, and export release defaults. See the
-[release guide](implementations/2026-11-30-academics-timeline/README.md).
 
 **Latest: Wikipedia Style Wiki plus Docked Chat**
 Replaced the old suggestion chips and full screen chat with a Wikipedia style single page application. The UI now has a top navigation bar mapped to wiki sections, an article area that renders each page with its sections inline, collapsible headers, a curated home page, and an always accessible docked chat panel.
 
 **Split Vault**
-Reorganized the knowledge base into a public wiki tree under `client/vault/wiki/` (served straight from Netlify, with a generated `wiki-index.json` manifest) and a private `Portfolio_Website_Vault/sources/` directory for raw documents that stays backend only.
+Reorganized the knowledge base into a public wiki tree under `client/vault/wiki/` (served straight from Netlify, with a generated `wiki-index.json` manifest) and private raw documents that stay on the backend only.
 
 **LLM Wiki Knowledge Base**
 Replaced the old `server/content/*.txt` context system with a structured LLM Wiki, and added the scope guard as an initial pipeline stage to reject off topic queries before any retrieval.
@@ -107,4 +106,4 @@ Replaced the old `server/content/*.txt` context system with a structured LLM Wik
 * Continued interface and UX improvements
 
 ## Built With
-Claude, OpenRouter, my own brain, patience, curiosity, and iteration
+Claude, Ollama, my own brain, patience, curiosity, and iteration

@@ -71,3 +71,9 @@ _me/
 ______/
 p1/
 p2/
+# --- Local model server (token, pid, logs) ---
+local_llm/.ollama-pid
+
+# --- Private, local only (sources, notes, game plan, agent instructions) ---
+private/
+AGENTS.md

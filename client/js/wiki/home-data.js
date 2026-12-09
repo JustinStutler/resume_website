@@ -1,5 +1,4 @@
-// Home overview 1.2.0. Facts follow docs/project-conventions.md and the public wiki
-// records; full detail stays on the linked pages.
+// Home overview 1.2.0. Facts follow the public wiki records; full detail stays on the linked pages.
 // Timeline thumbnails: school logos and a picture for each job (see assets/schools/CREDITS.md
 // and assets/home/CREDITS.md). Entries without one fall back to the career glyph tile.
 import { logos } from './academics-data.js';
