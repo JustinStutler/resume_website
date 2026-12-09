@@ -1,6 +1,7 @@
 // Projects overview 1.2.0. `results` is the outcome line shown under the Results label. Full technical narratives remain in the public wiki.
 export const projects = [
-    { id: 'deep-learning-capstone', category: 'Computer vision', title: 'Music genre from album art', context: 'Graduate capstone · 2026',
+    { id: 'deep-learning-capstone',
+      video: { final: 'album-art-final-presentation.mp4', poster: 'album-art-final-presentation.jpg', length: '6:03', proposal: 'album-art-proposal.mp4', proposalLength: '5:43' }, category: 'Computer vision', title: 'Music genre from album art', context: 'Graduate capstone · 2026',
       question: 'Can album artwork reveal a song’s genre?',
       description: 'I compared CNNs, ResNets, and pretrained CLIP representations across 20 genres, examining how architecture and regularization affect classification performance.',
       results: 'CLIP reached approximately 44% top-1 accuracy; custom models reached roughly 15–20%.', skills: ['PyTorch', 'Computer vision', 'Model evaluation'], image: 'album-art.png', alt: 'An album artwork example from the song genre project report', pdf: 'Song-Genre-Project.pdf' },
@@ -13,7 +14,8 @@ export const projects = [
     { id: 'house-prices', category: 'Statistics', title: 'House-price prediction', context: 'Data science · 2025',
       description: 'Built a prediction pipeline for home sale prices in Ames, Iowa. The project progresses from baseline regression through feature engineering, gradient boosting, Optuna tuning, and stacking ensembles, with comparisons documented in a notebook report.',
       results: 'Combines feature engineering and model comparison in an end-to-end regression workflow.', skills: ['Gradient boosting', 'Optuna', 'Ensembles'], image: 'housing.png', alt: 'Statistical visualization from the house-price regression report', pdf: 'House-Prices---Advanced-Regression-Techniques.pdf' },
-    { id: 'transformer-rl-agent', category: 'Agents & search', title: 'Learning to play Connect 4', context: 'Deep learning · 2026',
+    { id: 'transformer-rl-agent',
+      video: { final: 'connect4-final-presentation.mp4', poster: 'connect4-final-presentation.jpg', length: '7:32', proposal: 'connect4-proposal.mp4', proposalLength: '4:26' }, category: 'Agents & search', title: 'Learning to play Connect 4', context: 'Deep learning · 2026',
       question: 'Does attention help a reinforcement-learning agent learn board-game strategy?',
       description: 'Trained nine Connect 4 agents through self-play: MLP and Transformer Deep Q-Networks, each also trained with prioritized replay, reward shaping or history stacking, plus a Decision Transformer learned from 50,000 games of the best agent. Ranked them in a round-robin tournament with Elo ratings.',
       results: 'The Transformer DQN with prioritized replay ranked first at 1282 Elo, 201 points above its baseline. A three-times-smaller MLP placed second, and reward shaping hurt both architectures.', skills: ['PyTorch', 'Reinforcement learning', 'Transformers'], image: 'connect4-elo.png', alt: 'Bar chart of final Elo ratings for the ten Connect 4 agents', pdf: 'Connect-4-Proposal.pdf', proposal: true },

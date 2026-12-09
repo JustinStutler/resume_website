@@ -8,6 +8,7 @@ const node = (tag, cls, text) => {
 };
 const icons = {
     details: '<path d="M3 4h7a3 3 0 0 1 2 1 3 3 0 0 1 2-1h7v15h-7a3 3 0 0 0-2 1 3 3 0 0 0-2-1H3z"/><path d="M12 5v15"/>',
+    video: '<circle cx="12" cy="12" r="9"/><path d="m10 8 6 4-6 4z"/>',
     pdf: '<path d="M14 2H5v20h14V7z"/><path d="M14 2v5h5M8 12h8M8 16h6"/>'
 };
 function action(label, href, kind, title) {
@@ -15,8 +16,8 @@ function action(label, href, kind, title) {
     a.href = href;
     a.innerHTML = '<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true">' + icons[kind] + '</svg>';
     a.append(node('span', '', label));
-    a.setAttribute('aria-label', label + ': ' + title + (kind === 'pdf' ? ' (opens in a new tab)' : ''));
-    if (kind === 'pdf') { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
+    a.setAttribute('aria-label', label + ': ' + title + ((kind === 'pdf' || kind === 'video') ? ' (opens in a new tab)' : ''));
+    if ((kind === 'pdf' || kind === 'video')) { a.target = '_blank'; a.rel = 'noopener noreferrer'; }
     return a;
 }
 let cleanup = () => {};
@@ -76,6 +77,7 @@ export function buildProjects(h1) {
         const actions = node('div', 'project-actions');
         actions.append(action('Project details', '#/wiki/' + project.id, 'details', project.title));
         if (project.pdf) actions.append(action(project.proposal ? 'PDF proposal' : 'PDF report', 'pdfs/' + project.pdf, 'pdf', project.title));
+        if (project.video?.final) actions.append(action('Watch presentation', 'videos/' + project.video.final, 'video', project.title));
         content.append(facts, actions);
         row.append(visual, content); list.append(row); rows.push(row);
     });

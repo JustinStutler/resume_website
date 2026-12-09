@@ -34,3 +34,55 @@ test('a leading research question is its own field, not the start of the descrip
         if (project.question) assert.match(project.question, /\?$/);
     }
 });
+
+
+test('every presentation and poster named in project data exists', async () => {
+    for (const { video } of projects.filter(p => p.video)) {
+        for (const field of ['final', 'poster', 'proposal']) {
+            await access(new URL('../client/videos/' + video[field], import.meta.url));
+        }
+    }
+});
+
+// Minimal DOM surface for exercising the renderer without a browser dependency.
+class Element {
+    constructor(tag) { this.tagName = tag.toUpperCase(); this.children = []; this.dataset = {}; this.attributes = {}; this.classList = { add() {} }; }
+    append(...children) { this.children.push(...children); }
+    appendChild(child) { this.append(child); return child; }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    addEventListener() {}
+}
+function descendants(element) {
+    return [element, ...element.children.flatMap(descendants)];
+}
+function mockDocument() {
+    globalThis.document = { createElement: tag => new Element(tag) };
+    globalThis.window = { addEventListener() {} };
+    globalThis.requestAnimationFrame = () => 1;
+    globalThis.cancelAnimationFrame = () => {};
+}
+
+test('project rows render the new-tab presentation action only for a final video', async () => {
+    mockDocument();
+    const { buildProjects, unmountProjects } = await import('../client/js/wiki/projects.js');
+    const verify = () => {
+        const root = buildProjects(new Element('h1'));
+        for (const row of descendants(root).filter(e => e.dataset.projectId)) {
+            const project = projects.find(p => p.id === row.dataset.projectId);
+            const links = descendants(row).filter(e => e.className === 'project-action project-action-video');
+            assert.equal(links.length, project.video?.final ? 1 : 0, project.id);
+            if (links.length) {
+                assert.equal(links[0].href, 'videos/' + project.video.final);
+                assert.equal(links[0].target, '_blank');
+                assert.match(links[0].rel, /noopener/);
+                assert.match(links[0].attributes['aria-label'], /opens in a new tab/);
+            }
+        }
+        unmountProjects();
+    };
+    verify();
+    const project = projects.find(p => p.video);
+    const video = project.video;
+    try { project.video = { proposal: video.proposal }; verify(); }
+    finally { project.video = video; }
+});
