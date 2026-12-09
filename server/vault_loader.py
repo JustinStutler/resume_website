@@ -7,7 +7,10 @@ import re
 # loaded for the AI pipeline only.
 _HERE = os.path.dirname(__file__)
 WIKI_PATH = os.path.join(_HERE, "..", "client", "vault", "wiki")
-SOURCES_PATH = os.path.join(_HERE, "..", "Portfolio_Website_Vault", "sources")
+SOURCES_PATH = os.environ.get(
+    "VAULT_SOURCES_PATH",
+    os.path.join(_HERE, "..", "private", "vault", "sources"),
+)
 VAULT_PATHS = [WIKI_PATH, SOURCES_PATH]
 # back-compat alias used by tooling; points at the public wiki root
 VAULT_PATH = WIKI_PATH
