@@ -86,3 +86,25 @@ test('project rows render the new-tab presentation action only for a final video
     try { project.video = { proposal: video.proposal }; verify(); }
     finally { project.video = video; }
 });
+
+
+test('both project page players use shared posters, no preload and no autoplay', async () => {
+    mockDocument();
+    const { buildPresentation } = await import('../client/js/wiki/view.js');
+    for (const id of ['transformer-rl-agent', 'deep-learning-capstone']) {
+        const data = projects.find(p => p.id === id).video;
+        const section = buildPresentation(id);
+        const player = descendants(section).find(e => e.tagName === 'VIDEO');
+        assert.equal(player.attributes.preload, 'none');
+        assert.equal(player.attributes.autoplay, undefined);
+        assert.equal(player.attributes.controls, '');
+        assert.equal(player.attributes.playsinline, '');
+        assert.equal(player.attributes.poster, 'videos/' + data.poster);
+        assert.equal(player.attributes.src, 'videos/' + data.final);
+        assert.equal(descendants(section).find(e => e.tagName === 'FIGCAPTION').textContent, 'Final presentation · ' + data.length);
+        const link = descendants(section).find(e => e.tagName === 'A');
+        assert.equal(link.href, 'videos/' + data.proposal);
+        assert.equal(link.textContent, 'Watch the project proposal (' + data.proposalLength + ')');
+    }
+    assert.equal(buildPresentation('facial-recognition'), null);
+});

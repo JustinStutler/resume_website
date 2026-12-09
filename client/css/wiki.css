@@ -1941,3 +1941,24 @@ html {
         max-width: 90%;
     }
 }
+/* Self-hosted presentations use native controls and never start automatically. */
+.project-presentation { margin: 24px 0; }
+.project-presentation figure { margin: 0; }
+.project-presentation video {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    box-sizing: border-box;
+}
+.project-presentation figcaption,
+.project-presentation > a {
+    font-size: 0.85rem;
+    color: var(--muted);
+}
+.project-presentation figcaption { margin: 8px 0; }
+.project-presentation :focus-visible {
+    outline: 2px solid var(--section-color, var(--accent));
+    outline-offset: 3px;
+}
