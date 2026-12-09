@@ -549,8 +549,8 @@
       "path": "vault/wiki/projects/transformer-rl-agent.md",
       "title": "Transformer-Based Reinforcement Learning Agent: Connect 4",
       "short_title": "RL Connect 4",
-      "summary": "Deep Learning project (USF, Spring 2026), a Transformer-based DQN that learns Connect 4 via self-play, benchmarked against MLP DQN, heuristic, random, and a Decision Transformer.",
-      "hook": "A Connect 4 AI that teaches itself to play from scratch, using a transformer's attention to spot board threats no human ever showed it.",
+      "summary": "I trained nine Connect 4 agents through self-play and ranked them against a random reference in a round-robin tournament. Transformer DQN with prioritized experience replay ranked first at 1282.2 Elo; the smaller vanilla MLP placed second.",
+      "hook": "Nine Connect 4 agents taught themselves to play, then fought it out in a tournament. Attention plus prioritized replay won; reward shaping backfired.",
       "tags": [
         "projects",
         "reinforcement-learning",
@@ -561,7 +561,9 @@
         "connect-4",
         "dqn",
         "self-play",
-        "pettingzoo"
+        "pettingzoo",
+        "elo",
+        "prioritized-experience-replay"
       ],
       "parent": "projects",
       "related": [
