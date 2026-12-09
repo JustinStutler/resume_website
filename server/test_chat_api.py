@@ -1,12 +1,13 @@
 # server/test_chat_api.py
-"""Tests for the /ask chat endpoint, with a scripted stand-in for OpenRouter.
+"""Tests for the /ask chat endpoint, with a scripted stand-in for the local model.
 
 Run from server/:  python -m pytest -q
 No network or API key is needed.
 """
 import os
 
-os.environ.setdefault("OPENROUTER_API_KEY", "test-key-not-real")
+os.environ.setdefault("LLM_BASE_URL", "http://127.0.0.1:9/v1")
+os.environ.setdefault("LLM_API_KEY", "test-key-not-real")
 
 import openai
 import pytest
@@ -37,11 +38,13 @@ class FakeModel:
     def __init__(self, in_scope=True, picks='["query-flow"]', answer="An answer.", fail=None):
         self.in_scope, self.picks, self.answer, self.fail = in_scope, picks, answer, fail
         self.calls = []
+        self.options = []
         self.chat = self
         self.completions = self
 
-    def create(self, model, messages, **_):
+    def create(self, model, messages, **options):
         self.calls.append(messages)
+        self.options.append(options)
         if self.fail is not None:
             raise self.fail
         if "scope classifier" in messages[0]["content"]:
@@ -67,8 +70,9 @@ def http():
 
 
 def ask(http, body, ip="203.0.113.7", **kw):
-    """POST as a visitor arriving through Cloudflare, as on Render."""
-    return http.post("/ask", json=body, headers={"CF-Connecting-IP": ip}, **kw)
+    """POST as a visitor arriving through Tailscale Funnel, which sets
+    X-Forwarded-For to the visitor's address (overwriting any sent value)."""
+    return http.post("/ask", json=body, headers={"X-Forwarded-For": ip}, **kw)
 
 
 # --- happy paths -----------------------------------------------------------
@@ -160,26 +164,52 @@ def test_history_is_capped(model, http):
 
 # --- provider failures ------------------------------------------------------
 
-@pytest.mark.parametrize("status, detail", [
-    (401, "No auth credentials found"),
-    (402, "Insufficient credits"),
-    (429, "Rate limit exceeded: free-models-per-day. Add 10 credits to unlock 1000"),
+def _connection_error():
+    """What the SDK raises when this PC is off or the tunnel is down."""
+    err = openai.APIConnectionError.__new__(openai.APIConnectionError)
+    Exception.__init__(err, "Connection error.")
+    return err
+
+
+class ConnectTimeout(Exception):
+    """Stands in for httpx's ConnectTimeout, matched by class name."""
+
+
+class ReadTimeout(Exception):
+    """Stands in for httpx's ReadTimeout."""
+
+
+def _timeout(cause):
+    err = openai.APITimeoutError.__new__(openai.APITimeoutError)
+    Exception.__init__(err, "Request timed out.")
+    err.__cause__ = cause
+    return err
+
+
+@pytest.mark.parametrize("fail, status", [
+    (_status_error(404, "model 'portfolio-chat' not found"), 404),  # model not built
+    (_status_error(502, "bad gateway"), 502),
+    (_status_error(504, "gateway timeout"), 504),
+    (_connection_error(), 503),                           # PC off or asleep
+    (_timeout(ConnectTimeout()), 503),                    # tunnel never answered
 ])
-def test_bad_key_or_exhausted_quota_reports_unavailable_after_one_call(model, http, status, detail):
-    model.fail = _status_error(status, detail)
+def test_unreachable_or_misconfigured_model_reports_unavailable_after_one_call(model, http, fail, status):
+    model.fail = fail
     r = ask(http, {"query": "Tell me about Justin"})
     assert r.status_code == 503
     assert r.get_json()["response"] == UNAVAILABLE_MESSAGE
     assert r.get_json()["status"] == status  # diagnosable without server logs
-    assert len(model.calls) == 1  # no retries burning more quota
+    assert len(model.calls) == 1  # no retries against a machine that is off
 
 
 @pytest.mark.parametrize("status, detail", [
-    (429, "Rate limit exceeded: free-models-per-min"),
-    (403, "Your chosen model requires moderation and your input was flagged"),
+    (429, "server busy, please try again"),
+    (400, "bad request"),
+    (503, "model timed out"),
+    (None, "slow answer"),
 ])
-def test_burst_limits_and_moderation_are_not_reported_as_an_outage(model, http, status, detail):
-    model.fail = _status_error(status, detail)
+def test_busy_slow_or_bad_request_is_not_reported_as_an_outage(model, http, status, detail):
+    model.fail = _status_error(status, detail) if status else _timeout(ReadTimeout())
     r = ask(http, {"query": "Tell me about Justin"})
     assert r.status_code == 200
     assert "trouble generating" in r.get_json()["response"]
@@ -217,10 +247,29 @@ def test_each_visitor_behind_the_proxy_has_their_own_limit(model, http):
     assert ask(http, {"query": "hi"}, ip="198.51.100.3").status_code == 200
 
 
-def test_without_cloudflare_the_last_forwarded_hop_identifies_the_visitor(model, http):
-    def via_proxy(ip):
-        return http.post("/ask", json={"query": "hi"}, headers={"X-Forwarded-For": ip})
-    for _ in range(20):
-        via_proxy("198.51.100.4")
-    assert via_proxy("198.51.100.4").status_code == 429
-    assert via_proxy("198.51.100.5").status_code == 200
+def test_a_spoofed_cloudflare_header_cannot_dodge_the_visitor_limit(model, http):
+    # Funnel passes CF-Connecting-IP through untouched, so a visitor could set
+    # a fresh one on every request; only X-Forwarded-For (set by Funnel) counts
+    def spoofed(n):
+        return http.post("/ask", json={"query": "hi"}, headers={
+            "X-Forwarded-For": "198.51.100.4", "CF-Connecting-IP": f"192.0.2.{n}"})
+    for n in range(20):
+        spoofed(n)
+    assert spoofed(99).status_code == 429
+
+
+# --- what the model is asked for ---------------------------------------------
+
+def test_every_model_call_caps_the_answer_length(model, http):
+    ask(http, {"query": "Tell me about Justin"})
+    assert len(model.options) == 3
+    assert all(o.get("max_tokens") == appmod.Config.LLM_MAX_TOKENS for o in model.options)
+
+
+def test_ipv6_visitors_share_a_limit_across_their_slash_64(model, http):
+    # one IPv6 visitor usually holds a whole /64; keyed per address, they
+    # could take a fresh limit on every request
+    for n in range(20):
+        assert ask(http, {"query": "hi"}, ip=f"2001:db8:1:2::{n + 1:x}").status_code == 200
+    assert ask(http, {"query": "hi"}, ip="2001:db8:1:2:ffff::1").status_code == 429
+    assert ask(http, {"query": "hi"}, ip="2001:db8:1:3::1").status_code == 200  # another /64

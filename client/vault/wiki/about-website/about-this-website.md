@@ -5,7 +5,7 @@ type: wiki
 parent: justin-stutler
 related: [site-pages, query-flow, tech-stack]
 summary: How this portfolio works, a markdown wiki that the browser renders and an AI assistant answers from, plus what it runs on.
-tags: [portfolio, website, llm-wiki, markdown, openrouter, architecture, rag]
+tags: [portfolio, website, llm-wiki, markdown, ollama, architecture, rag]
 sources: [sop]
 last_updated: 2026-11-30
 ---

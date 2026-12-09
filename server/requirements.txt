@@ -1,7 +1,6 @@
 Flask
 python-dotenv
-Flask-CORS
-gunicorn
+waitress
 openai
 Flask-Limiter
 python-frontmatter

@@ -1,21 +1,21 @@
-# server/model_errors.py
 """Classify model-provider failures.
 
-Some OpenRouter errors cannot be fixed by retrying: a rejected API key, no
-credits, or the free-tier daily quota being used up. Retrying those only burns
-time and hides the real cause behind a vague message, so the pipeline stops at
-the first one and reports the outage instead.
+The chat model runs on Justin's own PC: Ollama on localhost, called by this
+backend on the same PC. Some failures cannot be fixed by retrying: Ollama is
+stopped, or the served model has not been built. Retrying those
+only burns time and hides the real cause behind a vague message, so the
+pipeline stops at the first one and reports the outage instead.
 
 Everything else keeps the normal handling (scope check fails open, page
-selection falls back, generation retries): that includes OpenRouter's short
-per-minute 429 bursts and 403 moderation refusals of a single message, which
-say nothing about whether the next question will work.
+selection falls back, generation retries): that includes a busy 429 and a
+single bad request, which say nothing about whether the next question will work.
 """
+import openai
 
-# 401 bad key, 402 out of credits
-ACCOUNT_STATUS = frozenset({401, 402})
-# OpenRouter's daily free-model cap, e.g. "Rate limit exceeded: free-models-per-day"
-DAILY_QUOTA_MARKERS = ("per-day", "per day")
+# 404 model not found (start.ps1 not run), 502/504 from anything in between
+UNAVAILABLE_STATUS = frozenset({404, 502, 504})
+# reported for a connection that never got an HTTP reply (Ollama not running)
+UNREACHABLE_STATUS = 503
 
 UNAVAILABLE_MESSAGE = (
     "The AI assistant is temporarily unavailable, so I can't answer right now. "
@@ -25,7 +25,7 @@ UNAVAILABLE_MESSAGE = (
 
 
 class ProviderUnavailable(Exception):
-    """The model provider refused the call for a reason retrying won't fix."""
+    """The model server refused or missed the call for a reason retrying won't fix."""
 
     def __init__(self, status: int, detail: str = ""):
         super().__init__(f"model provider unavailable (HTTP {status}): {detail}")
@@ -43,10 +43,22 @@ def is_rate_limited(exc: Exception) -> bool:
     return provider_status(exc) == 429
 
 
+def _is_unreachable(exc: Exception) -> bool:
+    """No HTTP reply at all: refused, reset, or the connection never opened."""
+    if not isinstance(exc, openai.APIConnectionError):
+        return False
+    # APITimeoutError subclasses APIConnectionError. A slow answer (read
+    # timeout) is not an outage and keeps the retry path; a connect timeout
+    # means Ollama never answered
+    if isinstance(exc, openai.APITimeoutError):
+        return type(exc.__cause__).__name__ == "ConnectTimeout"
+    return True
+
+
 def raise_if_unavailable(exc: Exception) -> None:
     """Re-raise exc as ProviderUnavailable when retrying cannot help."""
+    if _is_unreachable(exc):
+        raise ProviderUnavailable(UNREACHABLE_STATUS, str(exc)[:200]) from exc
     status = provider_status(exc)
-    text = str(exc).lower()
-    daily_quota = status == 429 and any(m in text for m in DAILY_QUOTA_MARKERS)
-    if status in ACCOUNT_STATUS or daily_quota:
+    if status in UNAVAILABLE_STATUS:
         raise ProviderUnavailable(status, str(exc)[:200]) from exc

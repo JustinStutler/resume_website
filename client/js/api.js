@@ -1,8 +1,8 @@
 // js/api.js
 // Sends a chat question to the Flask backend and shows the outcome.
 
-// The free Render server can take about a minute to wake, then makes up to five
-// model calls; past this the request is abandoned instead of spinning forever.
+// A normal answer is three model calls on the backend (five with retries, at
+// most 35 s each); past this the request is abandoned instead of spinning.
 export const REQUEST_TIMEOUT_MS = 120000;
 export const WARM_UP_NOTICE_MS = 3500;
 // Recent turns sent as context. The server keeps at most 20 as well.
@@ -10,16 +10,19 @@ export const MAX_HISTORY_TURNS = 20;
 export const MAX_QUERY_CHARS = 1000;
 
 const CONTACT = 'You can also reach Justin directly at StutlerJustin@gmail.com.';
+// same text as the backend's UNAVAILABLE_MESSAGE (server/model_errors.py)
+const UNAVAILABLE = "The AI assistant is temporarily unavailable, so I can't answer right now. " +
+    'Please try again later, browse the wiki above, or reach Justin directly at StutlerJustin@gmail.com.';
 
 /**
  * Which backends to try, in order. Visitors on the live site only ever talk to
- * Render: falling back to their own localhost would make browsers ask for
+ * the self-hosted backend: falling back to their own localhost would make browsers ask for
  * local-network access and could never succeed anyway.
  * @returns {string[]}
  */
 export function backendCandidates(config, activeUrl) {
     if (activeUrl) return [activeUrl];
-    return [config.IS_LOCAL_DEVELOPMENT ? config.LOCAL_BACKEND_URL : config.RENDER_BACKEND_URL];
+    return [config.IS_LOCAL_DEVELOPMENT ? config.LOCAL_BACKEND_URL : config.BACKEND_URL];
 }
 
 /**
@@ -50,15 +53,21 @@ export function failureMessage(result) {
         case 429:
             return "You've sent a lot of messages! Please wait a moment before asking again.";
         case 503:
-            return serverText || "The AI assistant is temporarily unavailable. Please try again later. " + CONTACT;
+            return serverText || UNAVAILABLE;
+        // The backend runs on Justin's PC: while it is off nothing answers (a
+        // network error), or Funnel answers 502/504 itself
+        case 'NETWORK_ERROR':
+        case 502:
+        case 504:
+            return UNAVAILABLE;
+        case 413:
+            return "That question is too long. Please ask a shorter one.";
         case 400:
             return (result.data && typeof result.data.error === 'string' && !result.data.error.startsWith('Invalid request'))
                 ? result.data.error
                 : "I couldn't read that question. Please rephrase it and try again.";
         case 'TIMEOUT':
-            return "The assistant took too long to answer. The server may still be waking up, so please try again in a moment. " + CONTACT;
-        case 'NETWORK_ERROR':
-            return "Sorry, I couldn't reach the AI assistant. Please check your connection and try again in a moment. " + CONTACT;
+            return "The assistant took too long to answer. Please try again in a moment. " + CONTACT;
         default:
             return "Sorry, something went wrong on the assistant's side. Please try again in a moment. " + CONTACT;
     }
@@ -105,7 +114,7 @@ function showWarmUpNote(dom, loadingElement) {
     if (dom.chatWindow.querySelector('.warm-up-message')) return;
     const note = document.createElement('div');
     note.classList.add('message', 'bot', 'warm-up-message');
-    note.textContent = "Thinking... (If this is the first question in a while, the server may be waking up, which takes about a minute.)";
+    note.textContent = "Thinking... (Detailed answers can take up to half a minute.)";
     dom.chatWindow.insertBefore(note, loadingElement);
     dom.chatWindow.scrollTop = dom.chatWindow.scrollHeight;
 }
