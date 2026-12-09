@@ -13,7 +13,7 @@ last_updated: 2026-12-09
 ---
 # Transformer-Based Reinforcement Learning Agent: Connect 4
 
-Course: Deep Learning, University of South Florida graduate program, Project 2
+Course: Deep Learning capstone, University of South Florida graduate program
 Dates: 3/15/2026 - 5/8/2026
 Status: Completed
 Project Type: Individual project

@@ -6,8 +6,8 @@ tags: [projects, deep-learning, computer-vision, cnn, resnet, pytorch, ablation-
 type: wiki
 parent: projects
 related: [transformer-rl-agent, house-prices, skills-ai-machine-learning, projects]
-summary: Graduate capstone (USF, Spring 2026), an ablation study of CNNs vs. ResNets plus a CLIP baseline for predicting music genre from album art.
-hook: Can a neural network guess a song's genre just from its album cover? My grad capstone pits CNNs, ResNets, and CLIP against that question.
+summary: Deep Learning capstone (USF, Spring 2026), an ablation study of CNNs vs. ResNets plus a CLIP baseline for predicting music genre from album art.
+hook: Can a neural network guess a song's genre just from its album cover? My Deep Learning capstone pits CNNs, ResNets, and CLIP against that question.
 sources: [resume, sop]
 last_updated: 2026-12-09
 ---
@@ -15,7 +15,7 @@ last_updated: 2026-12-09
 
 Course: Graduate Capstone, University of South Florida (Spring 2026)
 Status: Completed
-Date: 1/30/2026 - 3/1/2026
+Date: January 30, 2026 to March 1, 2026
 
 ## Project Overview
 
