@@ -354,8 +354,8 @@
       "path": "vault/wiki/projects/deep-learning-capstone.md",
       "title": "Deep Learning Computer Vision Capstone: Song Genre from Album Art",
       "short_title": "Vision Capstone",
-      "summary": "Graduate capstone (USF, Spring 2026), an ablation study of CNNs vs. ResNets plus a CLIP baseline for predicting music genre from album art.",
-      "hook": "Can a neural network guess a song's genre just from its album cover? My grad capstone pits CNNs, ResNets, and CLIP against that question.",
+      "summary": "Deep Learning capstone (USF, Spring 2026), an ablation study of CNNs vs. ResNets plus a CLIP baseline for predicting music genre from album art.",
+      "hook": "Can a neural network guess a song's genre just from its album cover? My Deep Learning capstone pits CNNs, ResNets, and CLIP against that question.",
       "tags": [
         "projects",
         "deep-learning",
