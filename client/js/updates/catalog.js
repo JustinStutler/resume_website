@@ -1,6 +1,6 @@
 // Stable IDs and per-module versions keep future updates independently selectable.
 export const updates = [
-    { id: 'home-overview', version: '2.0.0', title: 'Portrait home page', description: 'Portrait header with role, location and color-coded links, an Ask AI about me box with example questions, three featured projects, and the background timeline drawn with joined dots.', requires: [] },
+    { id: 'home-overview', version: '2.0.0', title: 'Portrait home page', description: 'Portrait header with role, location and color-coded links, an Ask AI about me card whose Try it out button opens the chat, three featured projects, and the background timeline drawn with joined dots.', requires: [] },
     { id: 'editorial-pages', version: '1.5.0', title: 'Editorial section pages', description: 'Career, Skills and About beside a contents column drawn as a timeline. Career opens with the role I am looking for, then each job on its own card.', requires: [] },
     { id: 'projects-overview', version: '2.1.0', title: 'Organized projects overview', description: 'Project rows with pictures from the projects themselves, each headline result set large, skill chips that open the Skills page, and detail, code, PDF and video actions. Project pages open the same way, beside a contents column.', requires: [] },
     { id: 'academics-timeline', version: '1.3.0', title: 'Vertical academics timeline', description: 'Five stops, most recent first, with a left contents column drawn as a timeline of joined dots.', requires: [] },

@@ -6,7 +6,7 @@
 import * as UI from '../ui.js';
 import * as API from '../api.js';
 import * as Config from '../config.js';
-import { buildQuestions, onAsk } from './questions.js';
+import { buildQuestions, onAsk, onOpen } from './questions.js';
 import { bulbIcon } from '../wiki/icons.js';
 
 const GREETING = "I'm Justin's AI assistant. Ask me about his projects, skills, education or experience.";
@@ -107,6 +107,11 @@ export function initDock() {
         if (e.key !== 'Escape') return;
         close();
         toggle.focus();
+    });
+    onOpen(() => {
+        open();
+        ensureGreeting();
+        userInput.focus({ preventScroll: true });
     });
     onAsk(question => {
         if (botBusy) { open(); return; }

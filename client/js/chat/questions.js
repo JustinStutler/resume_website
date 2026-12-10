@@ -8,9 +8,14 @@ export const exampleQuestions = [
 ];
 
 const ASK_EVENT = 'ask-assistant';
+const OPEN_EVENT = 'open-assistant';
 
 export const askAssistant = question => document.dispatchEvent(new CustomEvent(ASK_EVENT, { detail: question }));
 export const onAsk = handler => document.addEventListener(ASK_EVENT, event => handler(event.detail));
+
+// Opens the chat without asking anything, ready for the visitor to type.
+export const openAssistant = () => document.dispatchEvent(new CustomEvent(OPEN_EVENT));
+export const onOpen = handler => document.addEventListener(OPEN_EVENT, () => handler());
 
 /** @returns {HTMLElement} a list of buttons that each ask their question */
 export function buildQuestions(questions = exampleQuestions) {
