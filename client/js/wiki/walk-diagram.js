@@ -1,0 +1,177 @@
+// The boxes and lines of the moving diagram. Boxes are ordinary HTML laid out by CSS (two rows on
+// desktop, two columns on phones); the lines are drawn to fit wherever the boxes land.
+import { nodes, edges } from './walkthrough-data.js';
+import { node } from './project-parts.js';
+
+const SVG = 'http://www.w3.org/2000/svg';
+const ARROW = 9;
+const DASH = 7;
+const GAP = 6;
+const TIP_GAP = 10;
+const TIP_LINGER_MS = 160;
+const ICONS = {
+    question: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
+    scope: '<path d="M4 5h16l-6.5 8v6l-3-1.8V13z"/>',
+    prepared: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v2h6v-2M8.5 12.5l2.3 2.2 4.7-4.7"/>',
+    search: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5 5"/>',
+    write: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="m14 7 3 3"/>',
+    ready: '<path d="M13 3 5.5 13.5H12L11 21l7.5-10.5H12z"/>',
+    reply: '<circle cx="12" cy="12" r="8.5"/><path d="m8 12.3 2.8 2.7L16 9.5"/>',
+    offline: '<path d="M12 3.5v8"/><path d="M7 6.8a7.5 7.5 0 1 0 10 0"/>',
+    refuse: '<circle cx="12" cy="12" r="8.5"/><path d="m6 6 12 12"/>',
+    wiki: '<path d="M12 6.5C10 5 7.5 4.5 4 4.5v13c3.5 0 6 .5 8 2 2-1.5 4.5-2 8-2v-13c-3.5 0-6 .5-8 2z"/><path d="M12 6.5v13"/>',
+    unsure: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.7M12 16.5v.01"/>',
+    server: '<rect x="4" y="4.5" width="16" height="6" rx="1.5"/><rect x="4" y="13.5" width="16" height="6" rx="1.5"/><path d="M7.5 7.5h.01M7.5 16.5h.01"/>'
+};
+export const walkIcon = id => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[id] + '</svg>';
+
+export const colorOf = id => 'var(--' + nodes.find(n => n.id === id).color + ')';
+/** A situation's one color. */
+export const pathColor = scenario => 'var(--' + scenario.color + ')';
+
+const svgNode = (tag, attributes = {}) => {
+    const element = document.createElementNS(SVG, tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    return element;
+};
+
+/** Points of the line between two boxes: straight when they face each other, else down, across and down. */
+export function edgePoints(a, b) {
+    const overlapX = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
+    const overlapY = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
+    if (overlapX > 20) {
+        const x = Math.max(a.x, b.x) + overlapX / 2;
+        return b.y > a.y ? [[x, a.y + a.h], [x, b.y]] : [[x, a.y], [x, b.y + b.h]];
+    }
+    if (overlapY > 20) {
+        const y = Math.max(a.y, b.y) + overlapY / 2;
+        return b.x > a.x ? [[a.x + a.w, y], [b.x, y]] : [[a.x, y], [b.x + b.w, y]];
+    }
+    const out = a.x + a.w * .88, into = b.x + b.w / 2, middle = (a.y + a.h + b.y) / 2;
+    return [[out, a.y + a.h], [out, middle], [into, middle], [into, b.y]];
+}
+
+/** Dash pattern that shows only the first `shown` of a line `total` long. */
+export function litDashes(shown, total, dashed) {
+    if (!dashed || shown <= 0) return [Math.max(shown, 0), total + 1];
+    const pattern = [];
+    for (let at = 0; at < shown; at += DASH + GAP) pattern.push(Math.min(DASH, shown - at), GAP);
+    return [...pattern.slice(0, -1), total + 1];
+}
+
+// Ends the line short of the box and puts an arrowhead in the space.
+function drawEdge(points, { line, lit, arrow }) {
+    const [x, y] = points.at(-1), [px, py] = points.at(-2);
+    const dx = Math.sign(x - px), dy = Math.sign(y - py);
+    const bx = x - dx * ARROW, by = y - dy * ARROW, half = ARROW * .6;
+    const d = 'M' + [...points.slice(0, -1), [bx, by]].map(p => p.join(' ')).join('L');
+    line.setAttribute('d', d);
+    lit.setAttribute('d', d);
+    arrow.setAttribute('d', `M${x} ${y}L${bx + dy * half} ${by + dx * half}L${bx - dy * half} ${by - dx * half}Z`);
+}
+
+function addTips(diagram, boxes, onHold) {
+    const tip = node('div', 'walk-tip');
+    tip.id = 'walk-tip';
+    tip.setAttribute('role', 'tooltip');
+    tip.hidden = true;
+    diagram.append(tip);
+    let leaving = 0;
+    const hide = () => {
+        clearTimeout(leaving);
+        document.removeEventListener('keydown', onKey);
+        tip.hidden = true;
+        onHold(false);
+    };
+    const onKey = event => { if (event.key === 'Escape') hide(); };
+    // Waits a moment, so the pointer can move onto the pop-up itself.
+    const leave = () => { clearTimeout(leaving); leaving = setTimeout(hide, TIP_LINGER_MS); };
+    tip.addEventListener('mouseenter', () => clearTimeout(leaving));
+    tip.addEventListener('mouseleave', leave);
+    tip.addEventListener('click', hide);
+    for (const { id, what, why } of nodes) {
+        const box = boxes.get(id);
+        box.setAttribute('aria-describedby', tip.id);
+        const show = () => {
+            clearTimeout(leaving);
+            tip.replaceChildren(node('p', '', what), node('p', '', why));
+            tip.style.setProperty('--node', colorOf(id));
+            tip.hidden = false;
+            const left = box.offsetLeft + (box.offsetWidth - tip.offsetWidth) / 2;
+            tip.style.left = Math.max(0, Math.min(left, diagram.clientWidth - tip.offsetWidth)) + 'px';
+            // The top row opens upward, so it never covers the boxes below.
+            const top = Math.min(...[...boxes.values()].map(other => other.offsetTop));
+            tip.style.top = (box.offsetTop === top ? top - tip.offsetHeight - TIP_GAP : box.offsetTop + box.offsetHeight + TIP_GAP) + 'px';
+            document.addEventListener('keydown', onKey);
+            onHold(true);
+        };
+        for (const type of ['mouseenter', 'focus', 'click']) box.addEventListener(type, show);
+        for (const type of ['mouseleave', 'blur']) box.addEventListener(type, leave);
+    }
+}
+
+function buildBoxes() {
+    return new Map(nodes.map(({ id, title, note }) => {
+        const box = node('button', 'walk-node walk-node-' + id);
+        box.type = 'button';
+        box.style.setProperty('--node', colorOf(id));
+        box.innerHTML = walkIcon(id);
+        box.append(node('strong', '', title), node('span', '', note));
+        return [id, box];
+    }));
+}
+
+function buildLines() {
+    return new Map(edges.map(edge => {
+        // Lines are plain until a situation travels them; then they take its color (--path).
+        const style = '--node: var(--border-strong)';
+        return [edge.id, {
+            edge,
+            line: svgNode('path', { class: 'walk-edge walk-edge-' + edge.kind, style }),
+            lit: svgNode('path', { class: 'walk-lit', style, 'stroke-dasharray': '0 9999' }),
+            arrow: svgNode('path', { class: 'walk-arrow', style }),
+            label: edge.label ? node('span', 'walk-edge-label', edge.label) : null
+        }];
+    }));
+}
+
+/** @param {(held: boolean) => void} onHold called when a pop-up opens or closes */
+export function buildDiagram(onHold) {
+    const diagram = node('div', 'walk-diagram');
+    const home = node('div', 'walk-home');
+    home.append(node('span', '', 'Runs on my PC'));
+    const svg = svgNode('svg', { class: 'walk-lines', 'aria-hidden': 'true' });
+    const boxes = buildBoxes();
+    const lines = buildLines();
+    const all = [...lines.values()];
+    const token = svgNode('circle', { class: 'walk-token', r: 8 });
+    svg.append(...all.flatMap(({ line, lit, arrow }) => [line, lit, arrow]), token);
+    diagram.append(home, svg, ...boxes.values(), ...all.flatMap(({ label }) => label || []));
+    addTips(diagram, boxes, onHold);
+
+    const rect = id => {
+        const box = boxes.get(id);
+        return { x: box.offsetLeft, y: box.offsetTop, w: box.offsetWidth, h: box.offsetHeight };
+    };
+    const layout = () => {
+        svg.setAttribute('viewBox', `0 0 ${diagram.clientWidth} ${diagram.clientHeight}`);
+        for (const parts of all) {
+            const points = edgePoints(rect(parts.edge.from), rect(parts.edge.to));
+            drawEdge(points, parts);
+            if (!parts.label) continue;
+            const [[x1, y1], [x2, y2]] = points;
+            parts.label.style.left = (x1 + x2) / 2 + 'px';
+            parts.label.style.top = (y1 + y2) / 2 + 'px';
+            parts.label.dataset.line = x1 === x2 ? 'down' : 'across';
+        }
+    };
+    /** Light up a line from its start to `share` (0 to 1) of its length; returns where that ends. */
+    const light = (id, share) => {
+        const { lit, arrow, edge } = lines.get(id);
+        const total = lit.getTotalLength();
+        lit.setAttribute('stroke-dasharray', litDashes(total * share, total, edge.kind === 'stop').join(' '));
+        arrow.classList.toggle('is-done', share === 1);
+        return lit.getPointAtLength(total * share);
+    };
+    return { diagram, boxes, lines, token, layout, light };
+}

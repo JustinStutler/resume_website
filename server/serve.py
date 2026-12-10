@@ -13,6 +13,7 @@ import os
 
 from waitress import serve
 
+import pipeline
 from app import MAX_BODY_BYTES, app
 
 HOST = "127.0.0.1"
@@ -20,8 +21,8 @@ DEFAULT_PORT = 5001
 # Ollama answers one question at a time, so further questions queue in these
 # threads; past four in flight, even preflights wait for a free thread
 THREADS = 4
-# longer than the slowest full answer: up to five model calls (scope check,
-# page selection, three generation tries) of at most 35 s each
+# longer than the slowest full answer: up to four model calls (the on-topic
+# check and three answer tries) of at most 35 s each
 CHANNEL_TIMEOUT_SECONDS = 180
 
 
@@ -40,5 +41,6 @@ def waitress_options() -> dict:
 
 if __name__ == "__main__":
     options = waitress_options()
+    pipeline.start()
     print(f"chat backend on http://{options['host']}:{options['port']}", flush=True)
     serve(app, **options)

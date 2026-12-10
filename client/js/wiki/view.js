@@ -16,6 +16,11 @@ import { buildProjects, unmountProjects } from './projects.js';
 import { projects } from './projects-data.js';
 import { buildHome } from './home.js';
 import { buildEditorial, unmountEditorial, EDITORIAL_PAGES } from './editorial.js';
+import { buildSkills } from './skills.js';
+import { unmountWalkthrough } from './walkthrough.js';
+import { buildAbout } from './about.js';
+import { buildCareer } from './career.js';
+import { openProjectPage, addContents, unmountProjectPage, boxTables } from './project-page.js';
 import { enabledUpdates } from '../updates/selection.js';
 
 export const SITE_NAME = 'Justin Stutler';
@@ -567,7 +572,17 @@ function buildHomeIndex(restIds) {
     return box;
 }
 
+// Stops whatever the page being replaced left running.
+function unmountPage() {
+    unmountAcademics();
+    unmountProjects();
+    unmountEditorial();
+    unmountWalkthrough();
+    unmountProjectPage();
+}
+
 function renderMessage(id, message) {
+    unmountPage();
     articleEl.innerHTML = '';
     articleEl.appendChild(el('h1', null, 'Page not found'));
     articleEl.appendChild(el('p', 'wiki-page-error', message));
@@ -589,12 +604,13 @@ export async function renderPage(id) {
     }
 
     const isHome = id === getHomeId();
-    const features = (isHome || ['academics', 'projects', ...EDITORIAL_PAGES].includes(id)) ? await enabledUpdates() : {};
+    const features = await enabledUpdates();
     if (myToken !== renderToken) return;
     const isTimeline = id === 'academics' && features['academics-timeline'];
     const isProjects = id === 'projects' && features['projects-overview'];
     const isHomeOverview = isHome && features['home-overview'];
-    const isEditorial = EDITORIAL_PAGES.includes(id) && features['editorial-pages'];
+    const isSkills = id === 'skills' && features['editorial-pages'] && features['skills-explorer'];
+    const isEditorial = !isSkills && EDITORIAL_PAGES.includes(id) && features['editorial-pages'];
     // Home is just the bio + a colored section index (no expanded content). Other
     // pages embed their full descendant tree inline.
     const embedRoots = isHome ? [] : orderedChildren(id);
@@ -619,9 +635,9 @@ export async function renderPage(id) {
     _cardIdx = 0;
 
     const article = el('div', 'article-body', mdToHtml(bodyCache.get(meta.path)));
-    unmountAcademics();
-    unmountProjects();
-    unmountEditorial();
+    unmountPage();
+    let startPage = () => {};
+    let isProjectPage = false;
     let deckCards = [];
 
     let h1 = article.querySelector('h1');
@@ -643,12 +659,18 @@ export async function renderPage(id) {
         article.insertBefore(buildInfobox(meta), h1.nextSibling);
         // Colored index of every section, no expanded content.
         article.appendChild(buildHomeIndex(SECTION_IDS));
+    } else if (isSkills) {
+        const { controls, sections, start } = buildSkills();
+        article.appendChild(buildEditorial({ h1, sectionId: id, introHtml: '', controls, children: sections }));
+        startPage = start;
     } else if (isEditorial) {
         // The hub's own prose becomes the page intro; each child page is a section.
         const intro = el('div');
         while (h1.nextSibling) intro.appendChild(h1.nextSibling);
+        const custom = id === 'career' ? buildCareer()
+            : id === 'about-this-website' && features['question-walkthrough'] ? buildAbout() : null;
         article.appendChild(buildEditorial({ h1, sectionId: sectionColorOf(id), introHtml: intro.innerHTML,
-            children: embedRoots.map(m => ({ meta: m, html: stripLeadingH1(mdToHtml(bodyCache.get(m.path) || '')) })) }));
+            children: custom || embedRoots.map(m => ({ meta: m, html: stripLeadingH1(mdToHtml(bodyCache.get(m.path) || '')) })) }));
     } else if (isProjects) {
         h1.textContent = 'Projects';
         h1.insertAdjacentHTML('afterbegin', h1Icon);
@@ -657,13 +679,16 @@ export async function renderPage(id) {
         article.appendChild(buildAcademics({ features, getMeta: getPageMeta,
             getHtml: m => mdToHtml(bodyCache.get(m.path) || '') }));
     } else {
-        // Leaf reached directly: show its preview media inline.
+        // A project opens with its result, facts and links. Anything else reached directly
+        // shows its preview media inline.
+        isProjectPage = features['projects-overview'] && openProjectPage(article, id);
         const img = projectImage(meta);
-        if (img && orderedChildren(id).length === 0) article.insertBefore(img, h1.nextSibling);
+        if (!isProjectPage && img && orderedChildren(id).length === 0) article.insertBefore(img, h1.nextSibling);
         const presentation = buildPresentation(id);
         if (presentation) article.insertBefore(presentation, article.querySelector(':scope > h2, :scope > h3'));
         // Make the page's own ## sections collapsible (before appending any embeds).
-        makeBodyHeadersCollapsible(article);
+        if (isProjectPage) addContents(article);
+        else makeBodyHeadersCollapsible(article);
         // Full descendant tree. Its cards become a vertical carousel: each one snaps
         // under the toolbar as it comes up. The document ends with the last card, so
         // there is nothing below it to scroll into.
@@ -681,6 +706,7 @@ export async function renderPage(id) {
     articleEl.innerHTML = '';
     articleEl.appendChild(article);
     rewriteLinks(articleEl);
+    boxTables(articleEl);
     if (!isHomeOverview) colorizeRules(articleEl, pageColorName);
 
     titleEl = h1;
@@ -693,11 +719,12 @@ export async function renderPage(id) {
         mountDeck(deckCards, TOPBAR_OFFSET);
         mountTitleTracker(h1, deckCards);
     }
-    if (!isHome && !isTimeline && !isProjects && !isEditorial) {
+    if (!isHome && !isTimeline && !isProjects && !isEditorial && !isSkills && !isProjectPage) {
         const toc = buildToc(article);
         if (toc) articleEl.appendChild(toc);
     }
 
     document.title = isHome ? HOME_TITLE : meta.title + ' · ' + SITE_NAME;
     window.scrollTo({ top: 0, behavior: 'auto' });
+    startPage();
 }

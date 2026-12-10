@@ -76,3 +76,78 @@ test('postQuestion reports answers, HTTP errors, bad bodies, network errors and 
     const hang = (_url, { signal }) => new Promise((_, reject) => signal.addEventListener('abort', () => reject(Object.assign(new Error('aborted'), { name: 'AbortError' }))));
     assert.equal((await postQuestion('u', {}, hang, 10)).errorStatus, 'TIMEOUT');
 }));
+
+test('pages an answer used are read safely, and an older server sends none', async () => {
+    const { pagesRead } = await import('../client/js/api.js');
+    assert.deepEqual(pagesRead({ response: 'x' }), []);
+    assert.deepEqual(pagesRead({ pages: 'projects' }), []);
+    assert.deepEqual(pagesRead({ pages: [{ id: 'projects', title: 'Projects' }, null, { id: 3 }] }), [{ id: 'projects', title: 'Projects' }]);
+});
+
+test('the next question is read only when the server sends text', async () => {
+    const { nextQuestion } = await import('../client/js/api.js');
+    assert.equal(nextQuestion({ next_question: ' Who won? ' }), 'Who won?');
+    for (const data of [null, {}, { next_question: 3 }]) assert.equal(nextQuestion(data), '');
+});
+
+// --- step-by-step replies, stats and ratings --------------------------------
+import { splitLines, readEvents, rateUrl, STREAM_TYPE } from '../client/js/chat/stream.js';
+import { formatMs, formatCount, summaryText, tokenText } from '../client/js/chat/steps.js';
+import { sendRating } from '../client/js/chat/rating.js';
+import { streamOutcome, answerId } from '../client/js/api.js';
+
+const streamed = (chunks, status = 200) => async () => new Response(
+    new ReadableStream({ start(c) { for (const chunk of chunks) c.enqueue(new TextEncoder().encode(chunk)); c.close(); } }),
+    { status, headers: { 'content-type': STREAM_TYPE } });
+
+test('received text is split into whole lines, keeping the unfinished rest', () => {
+    assert.deepEqual(splitLines('{"a":1}\n{"b"'), { lines: ['{"a":1}'], rest: '{"b"' });
+    assert.deepEqual(splitLines('\n\n'), { lines: [], rest: '' });
+});
+
+test('each step event is handed on as it arrives, even when split across chunks', async () => {
+    const seen = [];
+    const response = await streamed(['{"type":"start","id":"x"}\n{"type":"st', 'ep","key":"scope","status":"active"}\nnot json\n', '{"type":"answer","response":"hi"}'])();
+    const last = await readEvents(response, event => seen.push(event.type));
+    assert.deepEqual(seen, ['start', 'step', 'answer']);
+    assert.equal(last.response, 'hi');
+});
+
+test('postQuestion follows a step-by-step reply to its answer or error', quiet(async () => {
+    const events = [];
+    const handlers = { onConnected: () => events.push('connected'), onEvent: e => events.push(e.type) };
+    const ok = await postQuestion('u', {}, streamed(['{"type":"start"}\n', '{"type":"answer","response":"hi","id":"' + 'a'.repeat(32) + '"}\n']), 1000, handlers);
+    assert.equal(ok.success, true);
+    assert.equal(ok.data.response, 'hi');
+    assert.deepEqual(events, ['connected', 'start', 'answer']);
+    const down = await postQuestion('u', {}, streamed(['{"type":"error","http_status":503,"response":"down"}\n']));
+    assert.deepEqual([down.success, down.errorStatus, failureMessage(down)], [false, 503, 'down']);
+    assert.equal((await postQuestion('u', {}, streamed(['{"type":"start"}\n']))).errorStatus, 'BAD_RESPONSE');
+}));
+
+test('outcome, answer id and rating address are read safely', () => {
+    assert.equal(streamOutcome(null).errorStatus, 'BAD_RESPONSE');
+    assert.equal(streamOutcome({ type: 'error' }).errorStatus, 500);
+    assert.equal(answerId({ id: 'f'.repeat(32) }), 'f'.repeat(32));
+    for (const bad of [{ id: '../x' }, { id: 5 }, null]) assert.equal(answerId(bad), '');
+    assert.equal(rateUrl('https://pc.example.ts.net/ask'), 'https://pc.example.ts.net/rate');
+});
+
+test('times, tokens and the folded summary read plainly', () => {
+    assert.equal(formatMs(850.4), '850 ms');
+    assert.equal(formatMs(12345), '12.3 s');
+    assert.equal(formatCount(2431), '2,431');
+    assert.equal(tokenText({ calls: 1, prompt_tokens: 1204, completion_tokens: 56 }), '1,204 in · 56 out');
+    assert.equal(tokenText({ calls: 0 }), '');
+    assert.equal(summaryText({ totalMs: 9800, stats: { total_tokens: 2431, model_calls: 3 } }), 'Answered in 9.8 s · 2,431 tokens · 3 model calls');
+    assert.equal(summaryText({ totalMs: 120, stats: { total_tokens: 0, model_calls: 0 } }), 'Answered in 120 ms');
+    assert.equal(summaryText({ totalMs: 2000, stats: { total_tokens: 1, model_calls: 1 } }), 'Answered in 2.0 s · 1 token · 1 model call');
+});
+
+test('a rating is sent as id and number, and a failure is reported not thrown', async () => {
+    let sent;
+    assert.equal(await sendRating('r', 'abc', 4, async (url, options) => { sent = [url, JSON.parse(options.body)]; return { ok: true }; }), true);
+    assert.deepEqual(sent, ['r', { id: 'abc', rating: 4 }]);
+    assert.equal(await sendRating('r', 'abc', 4, async () => ({ ok: false })), false);
+    assert.equal(await sendRating('r', 'abc', 4, async () => { throw new TypeError('offline'); }), false);
+});

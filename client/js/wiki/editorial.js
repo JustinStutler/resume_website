@@ -4,6 +4,7 @@
 // "Label: value" lists and short ### label/value runs become fact grids, short plain
 // lists become dot-separated lines, image runs become a captioned gallery.
 import { background } from './home-data.js';
+import { buildContents } from './contents.js';
 
 export const EDITORIAL_PAGES = ['career', 'skills', 'about-this-website'];
 
@@ -120,7 +121,7 @@ function pictureTile(id) {
     return tile;
 }
 
-function buildSection(meta, html, sectionId, index) {
+function buildSection({ meta, html, body, note }, sectionId, index) {
     const section = node('section', 'ed-section');
     section.id = 'ed-' + meta.id;
     section.setAttribute('aria-labelledby', 'ed-title-' + meta.id);
@@ -130,9 +131,9 @@ function buildSection(meta, html, sectionId, index) {
     const title = node('h2', 'ed-title', sectionTitle(meta, sectionId));
     title.id = 'ed-title-' + meta.id;
     copy.append(title);
-    const years = yearsOf(meta.id);
-    if (years) copy.append(node('p', 'ed-meta', years));
-    copy.append(tidy(html));
+    const when = note || yearsOf(meta.id);
+    if (when) copy.append(node('p', 'ed-meta', when));
+    copy.append(body || tidy(html));
     section.dataset.index = String(index + 1).padStart(2, '0');
     section.append(...(tile ? [tile, copy] : [copy]));
     return section;
@@ -143,56 +144,38 @@ export function unmountEditorial() { cleanup(); cleanup = () => {}; }
 
 /**
  * @param {{ h1: HTMLElement, sectionId: string, introHtml: string,
- *           children: { meta: { id: string, title: string }, html: string }[] }} options
+ *           controls?: HTMLElement,
+ *           children: { meta: { id: string, title: string }, html?: string, body?: HTMLElement, note?: string,
+ *                       contents?: { note?: string, label?: string } }[] }} options
+ *   A section shows `body` when given, otherwise its tidied `html`; `note` replaces its years.
+ *   `contents` sets the small line, and a shorter name, for its entry in the contents list.
+ *   `controls` sits at the top of the sections and may hide some of them.
  * @returns {HTMLElement}
  */
-export function buildEditorial({ h1, sectionId, introHtml, children }) {
+export function buildEditorial({ h1, sectionId, introHtml, controls, children }) {
     unmountEditorial();
-    const root = node('div', 'ed-page');
+    const root = node('div', 'ed-page ed-page-' + sectionId);
     if (introHtml.trim()) {
         const intro = tidy(introHtml);
         intro.classList.add('ed-intro');
         root.append(intro);
     }
     const layout = node('div', 'ed-layout');
-    const nav = node('nav', 'ed-nav');
-    nav.setAttribute('aria-label', 'Contents');
-    nav.append(node('p', '', 'Contents'));
     const list = node('div', 'ed-list');
-    const sections = children.map(({ meta, html }, i) => buildSection(meta, html, sectionId, i));
-    const buttons = sections.map((section, i) => {
-        const button = node('button', '', sectionTitle(children[i].meta, sectionId));
-        button.type = 'button';
-        button.setAttribute('aria-controls', section.id);
-        button.addEventListener('click', () => section.scrollIntoView({
-            block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'
-        }));
-        nav.append(button);
-        return button;
-    });
+    const sections = children.map((child, i) => buildSection(child, sectionId, i));
+    if (controls) list.append(controls);
     list.append(...sections);
-    layout.append(nav, list);
-    root.append(layout);
-
     const track = node('span', 'title-track');
     track.setAttribute('aria-hidden', 'true');
     h1.append(track);
-    const controller = new AbortController();
-    let frame = 0;
-    const sync = () => {
-        frame = 0;
-        if (!root.isConnected || !sections.length) return;
-        const offset = parseFloat(getComputedStyle(sections[0]).scrollMarginTop) + 30;
-        let index = 0;
-        sections.forEach((section, i) => { if (section.getBoundingClientRect().top <= offset) index = i; });
-        if (window.scrollY + innerHeight >= document.documentElement.scrollHeight - 3) index = sections.length - 1;
-        buttons.forEach((button, i) => i === index ? button.setAttribute('aria-current', 'location') : button.removeAttribute('aria-current'));
-        track.textContent = sections[index].dataset.index + ' / ' + sectionTitle(children[index].meta, sectionId);
-    };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(sync); };
-    window.addEventListener('scroll', schedule, { passive: true, signal: controller.signal });
-    window.addEventListener('resize', schedule, { passive: true, signal: controller.signal });
-    cleanup = () => { controller.abort(); cancelAnimationFrame(frame); };
-    schedule();
+    const labels = children.map(({ meta }) => sectionTitle(meta, sectionId));
+    const contents = buildContents({
+        entries: sections.map((target, i) => ({ label: labels[i], ...children[i].contents, target })),
+        onCurrent: i => { track.textContent = i < 0 ? '' : sections[i].dataset.index + ' / ' + labels[i]; }
+    });
+    controls?.addEventListener('skills-change', contents.refresh);
+    cleanup = contents.stop;
+    layout.append(contents.nav, list);
+    root.append(layout);
     return root;
 }

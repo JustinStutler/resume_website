@@ -3,6 +3,10 @@
 // chips so the two navigations stay identical. Stroke icons (not filled) so they
 // inherit the chip's section color via currentColor and stay legible at 16px.
 
+// The site's mark. Its parts are named so CSS can light it and make it "charge" while the
+// assistant works (see .bulb in chat.css).
+const BULB = '<path class="bulb-glass" d="M9.3 16.6c0-1.6-.8-2.6-1.8-3.7a6 6 0 1 1 9 0c-1 1.1-1.8 2.1-1.8 3.7z"/><path class="bulb-filament" d="M10.2 13.4l1.1-2.2.7 1.3.7-1.3 1.1 2.2"/><path class="bulb-base" d="M9.6 19h4.8M10.4 21.2h3.2"/>';
+
 const SECTION_ICON_PATHS = {
     // mortarboard. Ink starts at x=3.1 (not 2) so its left slack matches the other
     // glyphs; the chips compensate for a uniform slack, so an outlier reads misaligned.
@@ -13,8 +17,8 @@ const SECTION_ICON_PATHS = {
     projects: '<rect x="2.5" y="4" width="19" height="16" rx="2.5"/><path d="M7 9.5 10 12l-3 2.5"/><path d="M12.5 15h4.5"/>',
     // wrench
     skills: '<path d="M15.2 3.6a5.5 5.5 0 0 0-6.6 7.1L3.5 15.8a2 2 0 0 0 2.8 2.8l5.1-5.1a5.5 5.5 0 0 0 7.1-6.6l-3.1 3.1-2.9-.7-.7-2.9 3.4-2.8z"/>',
-    // asterisk / spark, widened so its ink slack matches the other glyphs (see above)
-    'about-this-website': '<path d="M12 3.5v17M3.7 7.45l16.6 9.1M3.7 16.55l16.6-9.1"/>'
+    // light bulb: the site's own mark (the assistant, and how it works)
+    'about-this-website': BULB
 };
 
 // Every leaf page gets its OWN glyph. Reusing one section glyph across a section's
@@ -67,6 +71,16 @@ function svg(paths, size) {
     return '<svg class="chip-icon" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" '
         + 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
         + 'stroke-linejoin="round" aria-hidden="true">' + paths + '</svg>';
+}
+
+/** The light bulb, with rays that show while it is lit. */
+export function bulbIcon(size = 16) {
+    return '<svg class="bulb" viewBox="0 0 24 24" width="' + size + '" height="' + size + '" '
+        + 'fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" '
+        + 'stroke-linejoin="round" aria-hidden="true">'
+        + '<path class="bulb-ray" d="M3 9.5h1.2"/><path class="bulb-ray" d="M5.4 3.6l.9.9"/>'
+        + '<path class="bulb-ray" d="M18.6 3.6l-.9.9"/><path class="bulb-ray" d="M19.8 9.5H21"/>'
+        + BULB + '</svg>';
 }
 
 // Inline SVG for a section, or '' when the id has no glyph.

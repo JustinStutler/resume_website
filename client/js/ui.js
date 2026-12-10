@@ -1,6 +1,8 @@
 // js/ui.js
 
 import { escapeHtml, sanitizeHtml } from './chat/sanitize.js';
+import { askAssistant } from './chat/questions.js';
+import { buildRating } from './chat/rating.js';
 
 let chatWindowRef, userInputRef, sendBtnRef, suggestionBtnsRef;
 let appContextRef;
@@ -114,17 +116,93 @@ export function addMessage(text, sender, isHtml = false, isLargeContentMsg = fal
     return messageDiv;
 }
 
-export function showLoadingIndicator() {
-    const loadingMessage = addMessage('', 'bot');
-    if (loadingMessage) {
-        loadingMessage.innerHTML = '<div class="loading-dots"><span></span><span></span><span></span></div>';
+/** The wiki pages an answer was written from, as links. */
+export function addPagesRead(pages) {
+    if (!pages.length) return;
+    const message = addMessage('', 'bot', false, false, ['chat-read']);
+    if (!message) return;
+    const details = document.createElement('details');
+    const summary = document.createElement('summary');
+    summary.textContent = 'Read ' + pages.length + (pages.length === 1 ? ' page' : ' pages');
+    const list = document.createElement('ul');
+    for (const { id, title } of pages) {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = '#/wiki/' + encodeURIComponent(id);
+        link.textContent = title;
+        item.append(link);
+        list.append(item);
     }
-    return loadingMessage;
+    details.append(summary, list);
+    message.append(details);
 }
 
-export function removeLoadingIndicator(loadingElement) {
-    if (loadingElement && loadingElement.parentNode) {
-        loadingElement.parentNode.removeChild(loadingElement);
+// The answer while it is being written: shown as it streams in, then replaced in place by the final text.
+let draft = null;
+let draftText = '';
+let draftFrame = 0;
+
+function markdownHtml(markdownText) {
+    if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
+        // model output: keep formatting and safe links, drop everything else
+        return sanitizeHtml(marked.parse(markdownText));
+    }
+    return escapeHtml(markdownText).replace(/\n/g, '<br>');
+}
+
+/** Add streamed answer text, redrawing at most once per frame. */
+export function streamDraft(text) {
+    draftText += text;
+    if (!draft) draft = addMessage('', 'bot', true, false, ['chat-draft']);
+    if (!draft || draftFrame) return;
+    draftFrame = requestAnimationFrame(() => {
+        draftFrame = 0;
+        if (!draft) return;
+        draft.innerHTML = markdownHtml(draftText);
+        boxSections(draft);
+    });
+}
+
+/** Stop streaming: a failed answer keeps what it had written so far. */
+export function endDraft() {
+    if (draftFrame) cancelAnimationFrame(draftFrame);
+    if (draft) {
+        draft.innerHTML = markdownHtml(draftText);
+        boxSections(draft);
+        draft.classList.remove('chat-draft');
+    }
+    draft = null;
+    draftText = '';
+    draftFrame = 0;
+}
+
+/** "Rate this answer 1-5" under an answer. */
+export function addRating(url, answerId) {
+    if (!chatWindowRef) return;
+    chatWindowRef.append(buildRating(url, answerId));
+}
+
+/** A button under the answer that asks the next question. Only the latest answer has one. */
+export function addNextQuestion(question) {
+    if (!chatWindowRef) return;
+    chatWindowRef.querySelector('.chat-next')?.remove();
+    if (!question) return;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'chat-next';
+    button.textContent = question;
+    button.addEventListener('click', () => askAssistant(question));
+    chatWindowRef.append(button);
+}
+
+// Puts each heading and what follows it in a box of its own.
+function boxSections(message) {
+    for (const heading of message.querySelectorAll(':scope > :is(h1, h2, h3, h4)')) {
+        const section = document.createElement('section');
+        section.className = 'reply-section';
+        heading.before(section);
+        section.append(heading);
+        while (section.nextSibling && !/^H[1-4]$/.test(section.nextSibling.nodeName)) section.append(section.nextSibling);
     }
 }
 
@@ -161,16 +239,19 @@ export function setUIDisabledState(disabled, shouldFocusInput = true) {
 }
 
 export function renderMarkdown(markdownText, sender = 'bot', mainContext) {
-    let htmlContent = markdownText; 
-    if (typeof marked !== 'undefined' && typeof marked.parse === 'function') {
-        // model output: keep formatting and safe links, drop everything else
-        htmlContent = sanitizeHtml(marked.parse(markdownText));
-    } else {
-        console.warn("marked.js not available, rendering raw text with line breaks.");
-        htmlContent = escapeHtml(markdownText).replace(/\n/g, '<br>');
+    const htmlContent = markdownHtml(markdownText);
+    // a streamed answer is finished where it was written, so nothing below it moves
+    const streamed = sender === 'bot' ? draft : null;
+    if (streamed) {
+        if (draftFrame) cancelAnimationFrame(draftFrame);
+        draft = null;
+        draftText = '';
+        draftFrame = 0;
+        streamed.innerHTML = htmlContent;
+        streamed.classList.remove('chat-draft');
     }
-
-    addMessage(htmlContent, sender, true); 
+    const message = streamed || addMessage(htmlContent, sender, true);
+    if (message && sender === 'bot') boxSections(message);
 
     if (sender === 'bot' && mainContext && mainContext.state) {
         mainContext.state.addMessageToHistory('model', markdownText);

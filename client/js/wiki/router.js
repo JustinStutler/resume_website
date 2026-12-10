@@ -14,6 +14,8 @@ export function currentId() {
 export function navigate(id) {
     if (!id) return;
     if (currentId() === id) {
+        // drop a Skills choice from the address, so the section link shows the plain page
+        if (location.hash.includes('?')) { location.hash = '#/wiki/' + id; return; }
         renderPage(id); // same page, re-render (e.g. clicked the active section)
         return;
     }

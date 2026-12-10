@@ -1,0 +1,194 @@
+/* Skills search and the How This Website Works walkthrough. Chips are in projects.css. */
+
+/* ---------- Skills ---------- */
+.skill-controls { margin-bottom: 1.5rem; }
+.skill-search {
+    width: 100%; box-sizing: border-box; min-height: 48px; padding: .6rem 1rem;
+    font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px;
+}
+.skill-search::placeholder { color: var(--muted); opacity: 1; }
+.wiki-article .skill-label { margin: 1.25rem 0 .6rem; font-size: .9rem; color: var(--ink-soft); }
+.skill-places, .wiki-article .skill-used ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: .6rem; }
+.place-tile, .wiki-article a.place-tile {
+    display: flex; align-items: center; gap: .7rem; width: 100%; box-sizing: border-box; padding: .4rem; min-height: 56px;
+    font: inherit; text-align: left; text-decoration: none; color: var(--ink); cursor: pointer;
+    background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px; transition: background-color .15s, border-color .15s;
+}
+.place-tile:hover, .wiki-article a.place-tile:hover { border-color: var(--section-color, var(--accent)); background: var(--surface-2); }
+.place-tile[aria-pressed="true"] {
+    border-color: var(--section-color, var(--accent)); background: color-mix(in srgb, var(--section-color, var(--accent)) 18%, transparent);
+    box-shadow: 0 0 0 1px var(--section-color, var(--accent));
+}
+.place-picture { flex: none; display: grid; place-items: center; width: 60px; height: 42px; border-radius: 5px; overflow: hidden; background: var(--surface-2); color: var(--green); }
+.wiki-article .place-picture img { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; border: 0; border-radius: 0; max-width: none; }
+/* Project pictures are 1200 x 800 with the example in a 500px square at 70, 90: show only that. */
+.place-picture-project { position: relative; width: 46px; height: 46px; }
+.wiki-article .place-picture-project img { position: absolute; left: -14%; top: -18%; width: 240%; height: 160%; }
+.place-picture svg { width: 22px; height: 22px; }
+.place-words { min-width: 0; }
+.place-title, .place-note { display: block; }
+.place-title { font-size: .9rem; line-height: 1.3; }
+.place-note { font-size: .78rem; line-height: 1.4; color: var(--muted); }
+.skill-summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem 1.1rem; margin-top: 1.1rem; }
+.wiki-article .skill-status { margin: 0; color: var(--ink-soft); }
+.skill-clear { font: inherit; color: var(--link); background: none; border: 0; padding: .2rem 0; cursor: pointer; }
+.skill-clear:hover { text-decoration: underline; }
+.skill-clear[hidden], .skill-open[hidden], .skill-chips li[hidden] { display: none; }
+/* One panel per group, close together, so the page reads as a single board. */
+.ed-list:has(.skill-controls) .ed-section { padding: 1.1rem 1.25rem 1.25rem; margin-bottom: .9rem; background: var(--bg); border: 1px solid var(--border); border-radius: 10px; }
+.wiki-article .ed-list:has(.skill-controls) .ed-title { margin: 0; font-size: 1.3rem; }
+.skill-group { margin-top: .8rem; }
+.wiki-article .skill-also { margin: .9rem 0 0; color: var(--muted); font-size: .9rem; }
+.skill-also:empty { display: none; }
+.skill-used { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.wiki-article .skill-used p { margin: 0 0 .6rem; color: var(--ink-soft); font-size: .9rem; }
+.wiki-article .skill-used ul { list-style: none; margin: 0; padding: 0; }
+.wiki-article .skill-used li { margin: 0; }
+
+/* ---------- How it works: the moving diagram ---------- */
+/* Boxes are plain (--node), except the outcomes. Each situation has one color (--path, set on
+   the diagram): its dot, the lines it travels and the boxes it reaches all take it. */
+.walk { margin: 1rem 0 0; }
+.walk-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.5rem; }
+.walk-tabs, .walk-controls { display: flex; flex-wrap: wrap; gap: .5rem; }
+.walk-tab, .walk-button {
+    font: inherit; font-size: .9rem; min-height: 38px; padding: .3rem .9rem; cursor: pointer;
+    color: var(--ink-soft); background: none; border: 1px solid var(--border-strong); border-radius: 7px;
+}
+.walk-tab { display: inline-flex; align-items: center; gap: .5rem; }
+.walk-tab::before { content: ''; width: 9px; height: 9px; border-radius: 50%; background: var(--node); }
+.walk-tab:hover, .walk-button:hover { color: var(--ink); background: var(--surface-2); }
+.walk-tab[aria-pressed="true"] { color: var(--ink); border-color: var(--node); background: color-mix(in srgb, var(--node) 18%, transparent); }
+.walk-controls .walk-button:nth-child(2) { min-width: 5.2rem; }
+
+.walk-diagram {
+    --path: var(--path-answer);
+    position: relative; display: grid; column-gap: 40px; row-gap: 62px; margin-top: 1.25rem; padding: 42px 0 22px;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-areas: "question prepared scope search write reply" "offline ready refuse wiki wiki unsure";
+}
+.walk-home {
+    position: absolute; inset: 0 calc((100% - 200px) / 6 + 20px);
+    border: 1px solid var(--border); border-radius: 12px; background: color-mix(in srgb, var(--bg) 55%, transparent);
+}
+.walk-home span { position: absolute; top: 9px; left: 16px; font-size: .8rem; color: var(--muted); }
+.walk-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+.walk-node {
+    position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    min-height: 88px; padding: .5rem; box-sizing: border-box; font: inherit; cursor: help; color: var(--ink);
+    background: color-mix(in srgb, var(--node) 9%, var(--bg)); border: 1.5px solid color-mix(in srgb, var(--node) 50%, var(--bg)); border-radius: 10px;
+    transition: border-color .2s, background-color .2s, box-shadow .2s;
+}
+.walk-node svg { width: 20px; height: 20px; margin-bottom: .2rem; color: var(--node); }
+.walk-node strong { font-weight: 500; font-size: .95rem; line-height: 1.3; }
+.walk-node > span { font-size: .78rem; line-height: 1.35; color: var(--ink-soft); }
+.walk-node-question { grid-area: question; } .walk-node-scope { grid-area: scope; } .walk-node-search { grid-area: search; }
+.walk-node-prepared { grid-area: prepared; } .walk-node-ready { grid-area: ready; }
+.walk-node-write { grid-area: write; } .walk-node-reply { grid-area: reply; } .walk-node-offline { grid-area: offline; }
+.walk-node-refuse { grid-area: refuse; } .walk-node-wiki { grid-area: wiki; } .walk-node-unsure { grid-area: unsure; }
+.walk-node:hover { border-color: var(--node); }
+.walk-node.is-done { border-color: var(--path); }
+.walk-node.is-here, .walk-node.is-read { border-color: var(--path); background: color-mix(in srgb, var(--path) 26%, var(--bg)); }
+.walk-node.is-here svg, .walk-node.is-done svg { color: var(--path); }
+.walk-node.is-here { box-shadow: 0 0 0 4px color-mix(in srgb, var(--path) 28%, transparent), 0 0 22px color-mix(in srgb, var(--path) 35%, transparent); }
+
+.walk-edge, .walk-lit { fill: none; stroke: var(--node); stroke-width: 2; }
+.walk-edge { opacity: .38; }
+.walk-edge-stop { stroke-dasharray: 7 6; }
+.walk-edge-read { stroke-dasharray: 1 6; stroke-linecap: round; stroke-width: 3; }
+.walk-edge-read.is-read { opacity: 1; stroke: var(--path); animation: walk-read .6s linear infinite; }
+.is-paused .walk-edge-read.is-read { animation-play-state: paused; }
+@keyframes walk-read { to { stroke-dashoffset: -14; } }
+.walk-lit { stroke-width: 3.5; stroke: var(--path); }
+.walk-arrow { fill: var(--node); opacity: .7; }
+.walk-arrow.is-done { fill: var(--path); opacity: 1; }
+.walk-token { fill: var(--path); stroke: var(--bg); stroke-width: 2.5; }
+.walk-edge-label {
+    position: absolute; z-index: 3; transform: translate(-50%, calc(-100% - 7px)); white-space: nowrap;
+    font-size: .78rem; line-height: 1.2; color: var(--ink-soft);
+}
+.walk-edge-label[data-line="down"] { transform: translate(10px, -50%); }
+
+/* Pop-up on a box: hover, focus or tap. */
+.walk-tip {
+    position: absolute; z-index: 5; width: min(290px, calc(100vw - 60px)); box-sizing: border-box; padding: .8rem .95rem;
+    background: var(--surface-2); border: 1px solid var(--node); border-radius: 9px; box-shadow: 0 8px 26px rgba(0, 0, 0, .45);
+}
+.walk-tip[hidden] { display: none; }
+.wiki-article .walk-tip p { margin: 0; font-size: .9rem; line-height: 1.5; color: var(--ink); }
+.wiki-article .walk-tip p + p { margin-top: .45rem; color: var(--ink-soft); }
+
+.wiki-article .walk-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.25rem; list-style: none; padding: 0; margin: .25rem 0 0; font-size: .82rem; color: var(--ink-soft); }
+.wiki-article .walk-legend li { display: flex; align-items: center; gap: .45rem; margin: 0; }
+.walk-swatch { width: 11px; height: 11px; border-radius: 3px; background: var(--node); }
+.walk-dash { width: 24px; border-top: 2px solid var(--ink-soft); }
+.walk-dash-stop { border-top-style: dashed; }
+.walk-dash-read { border-top: 3px dotted var(--ink-soft); }
+
+/* Tall enough for the longest step, so the page never jumps. */
+.walk-panel {
+    min-height: 206px; margin-top: 1.25rem; padding: 1rem 1.25rem; box-sizing: border-box; background: var(--bg);
+    border: 1px solid var(--border); border-left: 3px solid var(--node); border-radius: 8px; transition: border-color .2s;
+}
+.wiki-article .walk-count { margin: 0 0 .25rem; font: .8rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+.wiki-article .walk-title { margin: 0 0 .3rem; font: 400 1.35rem/1.3 Georgia, "Times New Roman", serif; color: var(--ink); }
+.wiki-article .walk-text { margin: 0 0 .75rem; color: var(--ink-soft); line-height: 1.6; max-width: 76ch; }
+.wiki-article .walk-shows blockquote { margin: 0; padding: 0; border: 0; background: none; color: var(--ink); font: .88rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; max-width: 88ch; }
+.wiki-article .walk-pages { display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; margin: 0; padding: 0; }
+.wiki-article .walk-pages li { margin: 0; padding: .25rem .75rem; border: 1px solid var(--border-strong); border-radius: 6px; font-size: .9rem; }
+.wiki-article .walk-pages li.is-picked { border-color: var(--node); }
+.walk-pages li span { margin-left: .5rem; color: var(--node); }
+
+/* ---------- How it works: ideas and parts ---------- */
+.about-ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin-top: 1rem; align-items: stretch; }
+/* the "How it works" line sits at the bottom of every card, so a row's lines match */
+.about-idea { display: flex; flex-direction: column; padding: 1.15rem 1.25rem; background: var(--bg); border: 1px solid var(--border); border-top: 3px solid var(--node); border-radius: 8px; }
+.wiki-article .about-idea h3 { margin: 0 0 .35rem; padding: 0; background: none; font: 400 1.2rem/1.3 Georgia, "Times New Roman", serif; color: var(--ink); }
+.wiki-article .about-idea h3::after { display: none; }
+.wiki-article .about-idea p { margin: 0; line-height: 1.6; color: var(--ink-soft); }
+.about-idea details { margin-top: auto; padding-top: .7rem; }
+.about-idea summary { cursor: pointer; font-size: .9rem; color: var(--node); }
+.wiki-article .about-idea details p { margin-top: .45rem; font-size: .95rem; }
+.wiki-article .about-parts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 34px; list-style: none; padding: 0; margin: 1rem 0 0; }
+.wiki-article .about-parts li {
+    /* the four cards share rows (icon, name, text, tools), so each line starts level with its neighbours */
+    position: relative; display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; align-content: start;
+    margin: 0; padding: 1rem; border-radius: 10px;
+    background: color-mix(in srgb, var(--node) 9%, var(--bg)); border: 1.5px solid color-mix(in srgb, var(--node) 50%, var(--bg));
+}
+.about-parts li:not(:last-child)::after { content: '→'; position: absolute; right: -27px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 1.1rem; }
+.about-parts strong, .about-parts span { display: block; }
+.about-parts svg { width: 22px; height: 22px; color: var(--node); margin-bottom: .3rem; }
+.about-parts strong { font-weight: 500; }
+.about-parts span { margin-top: .25rem; font-size: .88rem; line-height: 1.5; color: var(--ink-soft); }
+.about-parts .about-tools { margin-top: 0; padding-top: .6rem; font: .78rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink); }
+.wiki-article .about-more { margin: 1.4rem 0 0; color: var(--ink-soft); font-size: .95rem; }
+
+@media (max-width: 900px) {
+    .walk-diagram {
+        column-gap: 44px; row-gap: 38px; padding: 4px 4px 12px;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        grid-template-areas: "question offline" "prepared ready" "scope refuse" "search wiki" "write wiki" "reply unsure";
+    }
+    .walk-home { display: none; }
+    /* The words stay on screen while the taller diagram plays. */
+    .walk { display: flex; flex-direction: column; }
+    .walk-panel { order: -1; margin: 0 0 1rem; }
+    .walk-bar { order: -2; margin-bottom: 1rem; }
+    .wiki-article .about-parts { grid-template-columns: minmax(0, 1fr); gap: 30px; }
+    .about-parts li:not(:last-child)::after { content: '↓'; right: 50%; top: auto; bottom: -27px; transform: translateX(50%); }
+}
+@media (max-width: 700px) {
+    .walk-panel { min-height: 322px; }
+    .about-ideas { grid-template-columns: minmax(0, 1fr); }
+    /* Searching replaces the contents list on a phone. */
+    .ed-layout:has(.skill-controls) > .ed-nav { display: none; }
+    .skill-places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+    .skill-places .place-picture { width: 40px; height: 40px; }
+    .skill-places .place-title { font-size: .82rem; overflow-wrap: anywhere; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .walk-edge-read.is-read { animation: none; }
+    .walk-node, .walk-panel, .skill-chip, .place-tile { transition: none; }
+}
+@media print { .walk-controls, .walk-tabs, .skill-controls { display: none; } }

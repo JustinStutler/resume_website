@@ -3,13 +3,7 @@
 .wiki-main:has(.academics-journey) { max-width: var(--page-maxw); }
 .journey-intro { color: var(--ink-soft); max-width: 42rem; }
 .journey-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 2rem; align-items: start; margin-top: 2rem; }
-.journey-nav { position: sticky; top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
-.wiki-article .journey-nav-label { margin: 0 0 .6rem; color: var(--ink-soft); font-size: .875rem; }
-.journey-nav button { display: flex; flex-direction: column; gap: .2rem; text-align: left; font: inherit; font-size: .875rem; color: var(--ink-soft); background: transparent; border: 0; border-left: 2px solid var(--border-strong); padding: .7rem .75rem; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
-.journey-nav-year { font-size: .875rem; color: var(--muted); }
-.journey-nav button:hover { background: var(--surface-2); color: var(--ink); border-left-color: var(--ink-soft); }
-.journey-nav button[aria-current="step"] { color: var(--section-color, var(--accent)); border-left-color: var(--section-color, var(--accent)); background: color-mix(in srgb, var(--section-color, var(--accent)) 9%, transparent); }
-.journey-nav button[aria-current="step"] .journey-nav-year { color: var(--section-color, var(--accent)); }
+.journey-nav { position: sticky; top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); display: flex; flex-direction: column; min-width: 0; }
 .academics-journey :focus-visible, .update-page :focus-visible { outline: 2px solid var(--section-color, var(--accent)); outline-offset: 3px; }
 .wiki-article .journey-track { list-style: none; padding: 0; margin: 0; min-width: 0; }
 .wiki-article .journey-stop { position: relative; padding: 0 0 2.5rem 1.5rem; margin: 0; border-left: 1px solid var(--border-strong); scroll-margin-top: calc(var(--topbar-h) + var(--title-h, 66px) + 24px); }
@@ -57,7 +51,7 @@
     .school-logo img { padding: 6px; }
     .school-facts { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .journey-nav button, .school-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .journey-nav button, .journey-nav button::before, .school-card { transition: none; } }
 @media print {
     .journey-layout { display: block; }
     .journey-nav { display: none; }

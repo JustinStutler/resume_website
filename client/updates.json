@@ -1,13 +1,15 @@
 {
   "schemaVersion": 1,
-  "release": "pages-1.4.3",
+  "release": "pages-1.6.0",
   "versions": {
-    "home-overview": "1.2.1",
-    "editorial-pages": "1.3.0",
-    "projects-overview": "1.3.3",
-    "academics-timeline": "1.2.2",
+    "home-overview": "2.0.0",
+    "editorial-pages": "1.5.0",
+    "projects-overview": "2.1.0",
+    "academics-timeline": "1.3.0",
     "school-photos": "2.0.0",
-    "academic-facts": "1.2.1"
+    "academic-facts": "1.2.1",
+    "skills-explorer": "1.1.0",
+    "question-walkthrough": "2.0.0"
   },
   "selected": {
     "home-overview": true,
@@ -15,6 +17,8 @@
     "projects-overview": true,
     "academics-timeline": true,
     "school-photos": true,
-    "academic-facts": true
+    "academic-facts": true,
+    "skills-explorer": true,
+    "question-walkthrough": true
   }
 }

@@ -3,7 +3,7 @@ id: site-pages
 title: How the Pages Load
 type: wiki
 parent: about-this-website
-related: [query-flow, tech-stack]
+related: [query-flow, design-choices, tech-stack]
 summary: How the wiki pages work, markdown files with frontmatter, a generated index, hash routing, in-browser rendering and search, and selectable design modules.
 tags: [wiki, markdown, frontmatter, routing, search, rendering, modules]
 last_updated: 2026-11-30

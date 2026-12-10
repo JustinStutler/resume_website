@@ -46,7 +46,7 @@ test('every home link resolves to a wiki page, local file, or external profile',
 test('home copy is written as a graduate', () => {
     const text = [profile.tagline, bio, ...background.map(e => e.text)].join(' ');
     assert.doesNotMatch(text, /\b(pursuing|graduate student|currently|recent projects)\b/i);
-    assert.match(bio, /holds an M\.S\. in Data Intelligence/);
+    assert.match(bio, /hold an M\.S\. in Data Intelligence/);
 });
 
 test('the email button copies the address and keeps mailto as the fallback', () => {

@@ -1,32 +1,16 @@
-# Project figure sources
+# Project picture sources
 
-These figures are extracted without image editing from Justin's public
-project PDFs with Poppler `pdfimages -png`. They are report evidence, not generated
-mockup artwork. Original PDFs remain unchanged.
+Every picture comes from the project it stands for, except the capstone's PHP logo.
+Each is one example at the left with its label, beside the project's results, composed at 1200 x 800. Reports are in client/pdfs or linked from the project.
 
-| Asset | PDF in client/pdfs | Page | Image on selected page |
-| --- | --- | --- | --- |
-| album-art.png | Song-Genre-Project.pdf | 8 | First color image |
-| localization.png | Robot-Localization-with-Particle-Filtering.pdf | 10 | First color image |
-| housing.png | House-Prices---Advanced-Regression-Techniques.pdf | 15 | First color image |
-| faces.png | Facial-Recognition.pdf | 8 | First color image |
-
-Report links appear alongside the corresponding project. Embedded third-party
-dataset/artwork rights remain with their respective owners; no new license is claimed.
-
-## Illustrative pictures
-
-Projects without a usable figure in their report use a picture of the subject instead.
-Downloaded from Wikimedia Commons on November 30, 2026 (Wikimedia renderings, unedited).
-
-| Asset | Project | Author | License | Source |
-| --- | --- | --- | --- | --- |
-| connect-four.jpg | Learning to play Connect 4 | Popperipopp | [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) | [Original](https://commons.wikimedia.org/wiki/File:Connect_Four.jpg) |
-| dominoes.jpg | Search algorithms for domino puzzles | Wikidata Q34788025 (see source page) | [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) | [Original](https://commons.wikimedia.org/wiki/File:Domino_--_2021_--_6766.jpg) |
-| php-logo.png | Full-stack senior capstone | Colin Viebrock | Public domain | [Original](https://commons.wikimedia.org/wiki/File:PHP-logo.svg) |
-
-## Original project figures
-
-| Asset | Source | Attribution |
+| Asset | What it shows | Where it comes from |
 | --- | --- | --- |
-| connect4-elo.png | Connect 4 project report (2026), final Elo rankings figure | Justin Stutler, own work |
+| album-art.webp | One album cover and its genre label, beside test accuracy | Cover and label from the dataset sample in the report (page 8). It is from the training split, so the bars are results over the whole test set, not a prediction for this cover |
+| faces.webp | Four photos of one person, beside average F-scores | Olivetti Faces photos shown in the report (pages 17 to 19). Scores are the averages in the report's conclusion |
+| localization.webp | The map after one turn, beside the average distance off | Frame from the report (page 10). Distances are the report's averages at the start and after 10 turns |
+| housing.webp | Sale price against home size, beside prediction error | Plot from the report (page 67), redrawn dark with a legend. Errors are the report's RMSLE scores |
+| connect4.webp | Final board of a game the winning Transformer won, beside tournament ratings | A 20-move game played on December 10, 2026 with the project's saved agents and redrawn. It is a new game, not one of the tournament's. Ratings are the tournament's Elo |
+| dominoes.webp | A solved 3 x 3 puzzle, beside puzzles solved by each search | A new puzzle, generated and solved with the A* search and mismatch heuristic described in the report. Counts are the report's results |
+| capstone.webp | The PHP logo, beside the create, read, update and delete actions the app supports | Logo by Colin Viebrock, public domain, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:PHP-logo.svg) |
+
+Rights in dataset images and album artwork remain with their owners; no new license is claimed.

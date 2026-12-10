@@ -34,7 +34,7 @@ export function buildAcademics({ features, getMeta, getHtml }) {
         const meta = getMeta(school.id);
         if (!meta) return;
         const button = node('button'); button.type = 'button';
-        button.append(node('span', 'journey-nav-year', school.years), node('span', '', school.label));
+        button.append(node('span', 'contents-note', school.years), node('span', '', school.label));
         const stop = node('li', 'journey-stop'); stop.dataset.schoolId = school.id;
         stop.id = 'timeline-' + school.id;
         button.setAttribute('aria-controls', stop.id);

@@ -14,6 +14,9 @@ import pytest
 
 import ai_service
 import app as appmod
+import model_status
+import search
+from chat_log import ChatLog
 import scope_guard
 from model_errors import UNAVAILABLE_MESSAGE
 
@@ -22,6 +25,15 @@ def _reply(content):
     message = type("Message", (), {"content": content})()
     choice = type("Choice", (), {"message": message})()
     return type("Response", (), {"choices": [choice]})()
+
+
+def _stream(content, usage=None):
+    """A streamed reply as the SDK gives it: text pieces, then a last part with the usage."""
+    pieces = [content[i:i + 7] for i in range(0, len(content), 7)]
+    for piece in pieces:
+        delta = type("Delta", (), {"content": piece})()
+        yield type("Part", (), {"choices": [type("Choice", (), {"delta": delta})()], "usage": None})()
+    yield type("Part", (), {"choices": [], "usage": usage})()
 
 
 def _status_error(status, detail="provider said no"):
@@ -35,8 +47,8 @@ def _status_error(status, detail="provider said no"):
 class FakeModel:
     """Answers each pipeline stage; records every call."""
 
-    def __init__(self, in_scope=True, picks='["query-flow"]', answer="An answer.", fail=None):
-        self.in_scope, self.picks, self.answer, self.fail = in_scope, picks, answer, fail
+    def __init__(self, in_scope=True, answer="An answer.", fail=None):
+        self.in_scope, self.answer, self.fail = in_scope, answer, fail
         self.calls = []
         self.options = []
         self.chat = self
@@ -49,16 +61,23 @@ class FakeModel:
             raise self.fail
         if "scope classifier" in messages[0]["content"]:
             return _reply('{"in_scope": %s}' % ("true" if self.in_scope else "false"))
-        if "Knowledge Base Map" in messages[-1]["content"]:
-            return _reply(self.picks)
+        if options.get("stream"):
+            return _stream(self.answer)
         return _reply(self.answer)
 
 
+def _no_embeddings(*args, **kwargs):
+    """Tests run without Ollama: search falls back to keywords, prepared answers to exact wordings."""
+    raise OSError("no embedding model in tests")
+
+
 @pytest.fixture
-def model(monkeypatch):
+def model(monkeypatch, tmp_path):
     fake = FakeModel()
     monkeypatch.setattr(ai_service, "client", fake)
-    monkeypatch.setattr(appmod, "client", fake)
+    monkeypatch.setattr(model_status, "model_state", lambda *a, **k: model_status.READY)
+    monkeypatch.setattr(appmod, "chat_log", ChatLog(tmp_path / "chat-logs"))
+    monkeypatch.setattr(search, "embed", _no_embeddings)
     monkeypatch.setattr(ai_service, "RATE_LIMIT_BACKOFF_SECONDS", 0)
     appmod.limiter.reset()
     return fake
@@ -77,13 +96,12 @@ def ask(http, body, ip="203.0.113.7", **kw):
 
 # --- happy paths -----------------------------------------------------------
 
-def test_in_scope_question_runs_all_three_stages(model, http):
-    r = ask(http, {"query": "How does this site work?", "history": []})
+def test_in_scope_question_is_checked_then_answered_from_search_results(model, http):
+    r = ask(http, {"query": "How does the chat answer a question?", "history": []})
     assert r.status_code == 200
-    assert r.get_json() == {"response": "An answer."}
-    assert len(model.calls) == 3
-    # the selected page reaches the answer prompt
-    assert "Query Flow" in model.calls[-1][-1]["content"]
+    assert r.get_json()["response"] == "An answer."
+    assert len(model.calls) == 2  # the on-topic check and the answer
+    assert "When You Ask a Question" in model.calls[-1][-1]["content"]
 
 
 def test_off_topic_question_gets_fixed_refusal_and_stops(model, http):
@@ -93,17 +111,26 @@ def test_off_topic_question_gets_fixed_refusal_and_stops(model, http):
     assert len(model.calls) == 1
 
 
-def test_greeting_skips_page_selection(model, http):
-    ask(http, {"query": "hi"})
-    assert len(model.calls) == 2  # scope check + answer
+def test_small_talk_gets_a_set_reply_without_the_model(model, http):
+    assert "Ask me about Justin" in ask(http, {"query": "Hi!"}).get_json()["response"]
+    assert ask(http, {"query": "thank you"}).get_json()["response"] == "You're welcome!"
+    assert model.calls == []
 
 
-def test_unknown_page_ids_from_the_model_are_dropped(model):
-    model.picks = '["query-flow", "not-a-page", 7]'
-    picked = ai_service.select_context("how does it work", [])
-    assert picked[0] == "query-flow"
-    assert "not-a-page" not in picked and 7 not in picked
-    assert len(picked) <= 6
+def test_a_prepared_question_is_answered_without_the_model(model, http):
+    body = ask(http, {"query": "What is Justin's work experience?"}).get_json()
+    assert "MagMutual" in body["response"] and body["source"] == "prepared"
+    assert body["next_question"] and model.calls == []
+
+
+def test_follow_up_question_searches_with_the_conversation_in_view(model, http):
+    history = [
+        {"role": "user", "parts": [{"text": "Tell me about his Connect 4 project"}]},
+        {"role": "model", "parts": [{"text": "He trained nine agents."}]},
+    ]
+    ask(http, {"query": "What was the hardest part?", "history": history})
+    assert "Visitor: Tell me about his Connect 4 project" in model.calls[0][-1]["content"]
+    assert "Connect 4" in model.calls[-1][-1]["content"].split("User's current query")[0]
 
 
 def test_history_is_sent_to_the_answer_stage(model, http):
@@ -213,7 +240,7 @@ def test_busy_slow_or_bad_request_is_not_reported_as_an_outage(model, http, stat
     r = ask(http, {"query": "Tell me about Justin"})
     assert r.status_code == 200
     assert "trouble generating" in r.get_json()["response"]
-    assert len(model.calls) == 1 + 1 + 3  # scope fails open, select falls back, 3 tries
+    assert len(model.calls) == 1 + 3  # scope fails open, then 3 tries
 
 
 def test_transient_errors_still_fail_open_and_retry(model, http):
@@ -221,13 +248,13 @@ def test_transient_errors_still_fail_open_and_retry(model, http):
     r = ask(http, {"query": "Tell me about Justin"})
     assert r.status_code == 200
     assert "trouble generating" in r.get_json()["response"]
-    assert len(model.calls) == 1 + 1 + 3  # scope (fails open) + select + 3 tries
+    assert len(model.calls) == 1 + 3  # scope (fails open) + 3 tries
 
 
 def test_empty_model_replies_are_retried_three_times(model, http):
     model.answer = ""
     model.in_scope = True
-    r = ask(http, {"query": "hi"})
+    r = ask(http, {"query": "Tell me about Justin"})
     assert "trouble generating" in r.get_json()["response"]
     assert len(model.calls) == 1 + 3
 
@@ -262,7 +289,7 @@ def test_a_spoofed_cloudflare_header_cannot_dodge_the_visitor_limit(model, http)
 
 def test_every_model_call_caps_the_answer_length(model, http):
     ask(http, {"query": "Tell me about Justin"})
-    assert len(model.options) == 3
+    assert len(model.options) == 2
     assert all(o.get("max_tokens") == appmod.Config.LLM_MAX_TOKENS for o in model.options)
 
 
@@ -273,3 +300,11 @@ def test_ipv6_visitors_share_a_limit_across_their_slash_64(model, http):
         assert ask(http, {"query": "hi"}, ip=f"2001:db8:1:2::{n + 1:x}").status_code == 200
     assert ask(http, {"query": "hi"}, ip="2001:db8:1:2:ffff::1").status_code == 429
     assert ask(http, {"query": "hi"}, ip="2001:db8:1:3::1").status_code == 200  # another /64
+
+
+def test_reply_names_public_pages_but_never_private_sources(monkeypatch):
+    private = {"id": "secret-notes", "title": "Secret Notes", "type": "source", "related": [], "content": "x"}
+    monkeypatch.setitem(ai_service.VAULT, "secret-notes", private)
+    pages = ai_service.public_pages(["secret-notes", "query-flow"])
+    assert [page["id"] for page in pages] == ["query-flow"]
+    assert all(set(page) == {"id", "title"} for page in pages)

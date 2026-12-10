@@ -1,9 +1,8 @@
 /* wiki.css: self-contained styles for the Wikipedia-style wiki + docked AI chat */
 
 :root {
-    /* Structural tokens, shared by every theme, not re-themed. */
-    /* Warm charcoal + cream, not cold blue-gray: the neutrals carry most of the
-       "warm paper" feel, which is why every surface is warm-shifted rather than gray. */
+    /* Structural tokens. Warm charcoal + cream: the neutrals carry most of the "warm
+       paper" feel, which is why every surface is warm-shifted rather than gray. */
     --bg: #262624;
     --surface: #302F2C;
     --surface-2: #3A3936;
@@ -14,9 +13,6 @@
     --border: #3D3B37;
     --border-strong: #52504A;
     --divider: rgba(255, 255, 255, 0.10);
-    /* faint neutral rule between topics (red stays scarce) */
-    /* Card outline: warm off-white at low alpha rather than a gray, so it belongs to the
-       cream ink family instead of introducing a cold neutral. */
     --card-border: rgba(245, 244, 238, 0.17);
     --topbar-h: 56px;
     --dock-bar-h: 62px;
@@ -42,35 +38,45 @@
     /* docked chat is narrower than the article: a compact centered bar */
 }
 
-/* ---------- Palette: clay (default theme) ---------- */
+/* ---------- Palette: USF green and gold ---------- */
 :root {
-    /* A warm SUNSET spread, not six stops of one red: clay, amber, wheat, sage,
-       teal and rose are distinct enough to give each section its own identity while
-       staying one muted, warm family (nothing neon, nothing cold). This is what makes
-       the default theme colorful while staying one family. Variable names are
-       historical; only the position in the ramp matters. */
-    /* Every stop clears 3:1 against --bg so it stays visible as a border/underline.
-       They are tuned for borders, icons and underlines, not for body text. */
+    /* After the University of South Florida: gold (--accent, below) is the highlight and
+       green marks what the whole site shares (the home stripe, chat sections, the About
+       cards). USF green itself (#006747) is too dark to read on charcoal, so this is the
+       same hue lifted until it clears 3:1 against --bg as a border, icon or underline. */
+    --green: #4FAA80;
+    --green-light: #A3D6BA;
+    /* lighter green, for a second mark beside the first */
+
+    /* Each section keeps its own color on its pages; cards vary it by lightness only
+       (see .wiki-card). Every stop clears 3:1 against --bg. */
     --red: #E8896B;
-    /* clay      → Academics */
+    /* clay      → Academics, and errors and refusals */
     --orange: #E0A458;
     /* amber     → Career */
     --yellow: #D6C06B;
     /* wheat     → Projects */
-    --green: #A5BC7C;
-    /* sage      → Skills */
-    --blue: #7FB3A8;
-    /* warm teal (unassigned since the Personal section was removed) */
     --purple: #C78CA6;
-    /* dusty rose→ About */
+    /* dusty rose→ About; Skills uses the green */
 
-    --link: #E8A184;
-    /* warm clay, AA on --bg (#262624) */
-    --link-visited: #BE9384;
-    /* muted, stays in the warm family */
-    --accent: #E8896B;
+    /* Gold: a soft warm light, like a 2700K lamp in a dim room. */
+    --accent: #F3D9AB;
+    --glow: #FFEBC6;
+    /* the lit bulb */
+    --link: #F0D7AA;
+    /* warm light, AA on --bg (#262624); links are also underlined */
+    --link-visited: #C9B796;
+    --danger: var(--red);
+
+    /* One color per path a question can take, shared by the "How this works" diagram
+       and the chat's step timeline, so a color always means the same outcome. */
+    --path-answer: var(--green);
+    --path-prepared: var(--green-light);
+    --path-refused: var(--red);
+    --path-unsure: var(--accent);
+    --path-offline: var(--muted);
     --rule: rgba(245, 244, 238, 0.72);
-    /* warm neutral divider, keeps accents scarce */
+    /* soft neutral divider, keeps accents scarce */
 
     /* Rule geometry. Every underline and divider tapers away at BOTH ends instead of
        stopping on a hard rectangular edge: it fades up from nothing over --rule-lead,
@@ -94,16 +100,12 @@
        article, so the short rules' 26% would leave the section color gone for most of
        a long page, and the stripe is what identifies the section. */
     --stripe-drift: 50%;
-    /* The whole ramp read as motion, used where the TOP level is represented (the home
-       left stripe and the home title underline). Not a second theme: the same six stops
-       as above, packed into the leading half so the spread arrives fast and then trails
-       away, instead of spanning evenly end to end. */
+    /* The home page's own marks, its left stripe and title underline: USF green that
+       arrives fast and trails away at the far end. */
     --ramp-h-motion: linear-gradient(90deg,
-            transparent 0, var(--red) var(--rule-kick), var(--orange) 12%, var(--yellow) 22%,
-            var(--green) 32%, var(--blue) 42%, var(--purple) 54%, transparent 100%);
+            transparent 0, var(--green) var(--rule-kick), var(--green) 60%, transparent 100%);
     --ramp-v-motion: linear-gradient(180deg,
-            transparent 0, var(--red) var(--rule-kick), var(--orange) 12%, var(--yellow) 22%,
-            var(--green) 32%, var(--blue) 42%, var(--purple) 54%, transparent 100%);
+            transparent 0, var(--green) var(--rule-kick), var(--green) 60%, transparent 100%);
 }
 
 * {
@@ -239,34 +241,18 @@ a:hover {
     transition: background 0.16s, border-color 0.16s, color 0.16s;
 }
 
+/* Each nav chip in its section's color. */
+.sec-red { --c: var(--red); }
+.sec-orange { --c: var(--orange); }
+.sec-yellow { --c: var(--yellow); }
+.sec-green { --c: var(--green); }
+.sec-purple { --c: var(--purple); }
+
 .section-nav .sec .chip-icon {
     color: var(--c, var(--muted));
     flex: 0 0 auto;
 }
 
-.sec-red {
-    --c: var(--red);
-}
-
-.sec-orange {
-    --c: var(--orange);
-}
-
-.sec-yellow {
-    --c: var(--yellow);
-}
-
-.sec-green {
-    --c: var(--green);
-}
-
-.sec-blue {
-    --c: var(--blue);
-}
-
-.sec-purple {
-    --c: var(--purple);
-}
 
 /* Hover tints the chip in its own color; active fills it. Label text stays neutral
    cream: the ramp stops are tuned for glyphs and borders, not for body-size type. */
@@ -484,6 +470,8 @@ a:hover {
    border-image-width 0 0 0 4px suppresses the image on the other three sides so they
    keep the normal 1px solid border instead of outlining the whole article. */
 .wiki-article[data-section="home"] {
+    /* green on home: the left stripe and every heading's underline */
+    --rule-c: var(--green);
     border-image: var(--ramp-v-motion) 1 / 0 0 0 4px;
 }
 
@@ -684,6 +672,11 @@ a:hover {
     border-left: 3px solid var(--border-strong);
     color: var(--ink-soft);
 }
+
+/* Wide tables scroll in their own box (project-page.js) so a phone page never widens. */
+.table-scroll { overflow-x: auto; margin: 0 0 16px; }
+.wiki-article .table-scroll table { margin: 0; }
+.table-scroll:focus-visible { outline: 2px solid var(--section-color, var(--accent)); outline-offset: 2px; }
 
 .wiki-article table {
     border-collapse: collapse;
@@ -1652,14 +1645,6 @@ html {
     gap: 8px;
 }
 
-.ai-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-}
-
 .chat-dock-close {
     border: none;
     background: none;
@@ -1771,7 +1756,7 @@ html {
 #send-btn svg {
     width: 19px;
     height: 19px;
-    fill: #2A1A14;
+    fill: var(--bg);
 }
 
 #send-btn:disabled,
@@ -1859,48 +1844,6 @@ html {
     border-radius: 5px;
 }
 
-.warm-up-message {
-    font-style: italic;
-    color: var(--muted);
-    background: none !important;
-    border: none !important;
-}
-
-.loading-dots {
-    display: inline-flex;
-    gap: 4px;
-    padding: 4px 2px;
-}
-
-.loading-dots span {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--muted);
-    animation: blink 1.2s infinite both;
-}
-
-.loading-dots span:nth-child(2) {
-    animation-delay: 0.2s;
-}
-
-.loading-dots span:nth-child(3) {
-    animation-delay: 0.4s;
-}
-
-@keyframes blink {
-
-    0%,
-    80%,
-    100% {
-        opacity: 0.25;
-    }
-
-    40% {
-        opacity: 1;
-    }
-}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 768px) {
 
@@ -1919,6 +1862,7 @@ html {
     }
 
     .wiki-main {
+        overflow-x: clip;
         padding: 16px 14px calc(var(--dock-bar-h) + 40px);
     }
 
