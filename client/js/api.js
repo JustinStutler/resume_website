@@ -1,10 +1,12 @@
 // js/api.js
-// Sends a chat question to the Flask backend and shows the outcome.
+// Sends a chat question to the Flask backend and shows the outcome, step by step.
+
+import { STREAM_TYPE, readEvents, rateUrl } from './chat/stream.js';
+import { createStepTimeline } from './chat/steps.js';
 
 // A normal answer is three model calls on the backend (five with retries, at
 // most 35 s each); past this the request is abandoned instead of spinning.
 export const REQUEST_TIMEOUT_MS = 120000;
-export const WARM_UP_NOTICE_MS = 3500;
 // Recent turns sent as context. The server keeps at most 20 as well.
 export const MAX_HISTORY_TURNS = 20;
 export const MAX_QUERY_CHARS = 1000;
@@ -73,15 +75,40 @@ export function failureMessage(result) {
     }
 }
 
+/** Pages the server says it used, ignoring anything malformed. An older server sends none. */
+export function pagesRead(data) {
+    if (!Array.isArray(data?.pages)) return [];
+    return data.pages.filter(page => typeof page?.id === 'string' && typeof page?.title === 'string');
+}
+
+/** The question offered as a button under an answer, or '' when there is none. */
+export function nextQuestion(data) {
+    return typeof data?.next_question === 'string' ? data.next_question.trim().slice(0, MAX_QUERY_CHARS) : '';
+}
+
+/** The id the server gave an answer, needed to rate it, or '' (older servers give none). */
+export function answerId(data) {
+    return typeof data?.id === 'string' && /^[0-9a-f]{32}$/.test(data.id) ? data.id : '';
+}
+
 async function readJson(response) {
     try { return await response.json(); } catch { return null; }
 }
 
+/** The outcome of a step-by-step reply, from its last event. */
+export function streamOutcome(last) {
+    if (last?.type === 'answer' && typeof last.response === 'string') return { success: true, data: last, errorStatus: null };
+    if (last?.type === 'error') return { success: false, data: last, errorStatus: Number(last.http_status) || 500 };
+    return { success: false, data: last, errorStatus: 'BAD_RESPONSE' };
+}
+
 /**
- * POST the question. Never throws: the outcome is in the result.
+ * POST the question. Never throws: the outcome is in the result. A server that sends its
+ * steps as they happen reports each to handlers.onEvent; an older one sends one JSON reply.
+ * @param {{ onConnected?: () => void, onEvent?: (event: object) => void }} [handlers]
  * @returns {Promise<{ success: boolean, data: any, errorStatus: number|string|null }>}
  */
-export async function postQuestion(url, payload, fetchImpl = fetch, timeoutMs = REQUEST_TIMEOUT_MS) {
+export async function postQuestion(url, payload, fetchImpl = fetch, timeoutMs = REQUEST_TIMEOUT_MS, handlers = {}) {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
     try {
@@ -91,6 +118,11 @@ export async function postQuestion(url, payload, fetchImpl = fetch, timeoutMs = 
             body: JSON.stringify(payload),
             signal: controller.signal,
         });
+        handlers.onConnected?.();
+        const type = response.headers?.get?.('content-type') || '';
+        if (response.ok && type.includes(STREAM_TYPE) && response.body) {
+            return streamOutcome(await readEvents(response, event => handlers.onEvent?.(event)));
+        }
         const data = await readJson(response);
         if (!response.ok) {
             console.error(`API Error from ${url}: ${response.status}`, data);
@@ -109,42 +141,54 @@ export async function postQuestion(url, payload, fetchImpl = fetch, timeoutMs = 
     }
 }
 
-function showWarmUpNote(dom, loadingElement) {
-    if (!loadingElement || loadingElement.parentNode !== dom.chatWindow) return;
-    if (dom.chatWindow.querySelector('.warm-up-message')) return;
-    const note = document.createElement('div');
-    note.classList.add('message', 'bot', 'warm-up-message');
-    note.textContent = "Thinking... (Detailed answers can take up to half a minute.)";
-    dom.chatWindow.insertBefore(note, loadingElement);
-    dom.chatWindow.scrollTop = dom.chatWindow.scrollHeight;
-}
-
 export async function callJustinAI(queryText, callback, currentButton, mainContext, shouldFocusAfterCompletion = true) {
-    const { state, ui, config, dom } = mainContext;
+    const { state, ui, config } = mainContext;
     const query = typeof queryText === 'string' ? queryText.trim() : '';
     if (!query) return;
 
     state.setBotBusy(true, false);
-    const loadingElement = ui.showLoadingIndicator();
-    const warmUpTimer = setTimeout(() => showWarmUpNote(dom, loadingElement), WARM_UP_NOTICE_MS);
-    const payload = { query: query.slice(0, MAX_QUERY_CHARS), history: historyForRequest(state.chatHistory) };
+    // every light bulb on the page "charges" while the assistant works (see .bulb in chat.css)
+    if (typeof document !== 'undefined') document.documentElement.dataset.chat = 'working';
+    const timeline = createStepTimeline(ui.addMessage('', 'bot', false, false, ['chat-steps']));
+    const payload = {
+        query: query.slice(0, MAX_QUERY_CHARS), history: historyForRequest(state.chatHistory), stream: true, session: state.sessionId,
+    };
+    let pagesShown = false;
+    const showPages = pages => {
+        if (pagesShown || !pages.length) return;
+        pagesShown = true;
+        ui.addPagesRead(pages);
+    };
+    const handlers = {
+        onConnected: () => timeline.connected(),
+        onEvent: event => {
+            timeline.handle(event);
+            if (event.type === 'delta' && typeof event.text === 'string') ui.streamDraft(event.text);
+            if (event.type === 'step' && Array.isArray(event.pages)) showPages(pagesRead(event));
+        },
+    };
 
     try {
         let result = { success: false, data: null, errorStatus: 'NETWORK_ERROR' };
+        let answeredBy = null;
         for (const url of backendCandidates(config, state.getActiveBackendUrl())) {
-            result = await postQuestion(url, payload);
-            if (result.success) { state.setActiveBackendUrl(url); break; }
+            result = await postQuestion(url, payload, fetch, REQUEST_TIMEOUT_MS, handlers);
+            if (result.success) { state.setActiveBackendUrl(url); answeredBy = url; break; }
+            // the server got the question: asking another one would run (and log) it twice
+            if (result.errorStatus !== 'NETWORK_ERROR') break;
         }
         if (!result.success && state.getActiveBackendUrl()) state.setActiveBackendUrl(null);
 
-        clearTimeout(warmUpTimer);
-        dom.chatWindow.querySelector('.warm-up-message')?.remove();
-        ui.removeLoadingIndicator(loadingElement);
-
         if (result.success) {
+            timeline.finish(result.data.stats, result.data.source);
+            showPages(pagesRead(result.data));
             callback(result.data.response.trim() || "I received an empty response. Please try again.", currentButton);
+            if (answerId(result.data)) ui.addRating(rateUrl(answeredBy), answerId(result.data));
+            ui.addNextQuestion(nextQuestion(result.data));
             if (state.hideWarmupNotice) state.hideWarmupNotice();
         } else {
+            timeline.fail();
+            ui.endDraft();
             // shown to the visitor but kept out of the history sent to the model,
             // and the unanswered question is taken back out with it
             ui.addMessage(failureMessage(result), 'bot', false, false, ['error-message']);
@@ -152,11 +196,12 @@ export async function callJustinAI(queryText, callback, currentButton, mainConte
         }
     } catch (error) {
         console.error('Chat request failed unexpectedly:', error);
+        timeline.fail();
+        ui.endDraft();
         ui.addMessage(failureMessage({ errorStatus: null, data: null }), 'bot', false, false, ['error-message']);
     } finally {
-        clearTimeout(warmUpTimer);
-        dom.chatWindow.querySelector('.warm-up-message')?.remove();
-        ui.removeLoadingIndicator(loadingElement);
+        timeline.stop();
+        if (typeof document !== 'undefined') delete document.documentElement.dataset.chat;
         state.setBotBusy(false, shouldFocusAfterCompletion);
     }
 }

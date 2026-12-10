@@ -6,9 +6,32 @@
 import * as UI from '../ui.js';
 import * as API from '../api.js';
 import * as Config from '../config.js';
+import { buildQuestions, onAsk } from './questions.js';
+import { bulbIcon } from '../wiki/icons.js';
 
-const GREETING = "Hi! I'm Justin's portfolio AI. Ask me anything about his projects, " +
-    "skills, education, or experience, or browse the wiki above.";
+const GREETING = "I'm Justin's AI assistant. Ask me about his projects, skills, education or experience.";
+const LOGGING_NOTICE = 'Chats are saved on Justin\'s PC and may be used to train future models. Please don\'t share private details.';
+
+// A random id for this visit, so the saved turns of one conversation stay together
+const newSessionId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+
+function buildWelcome() {
+    const box = document.createElement('div');
+    box.className = 'chat-welcome';
+    const line = (cls, text) => {
+        const p = document.createElement('p');
+        p.className = cls;
+        p.append(text);
+        box.append(p);
+        return p;
+    };
+    line('chat-welcome-title', 'Welcome!').insertAdjacentHTML('afterbegin', bulbIcon(16));
+    line('', GREETING);
+    line('chat-notice', LOGGING_NOTICE);
+    line('chat-try', 'Try one of these');
+    box.append(buildQuestions());
+    return box;
+}
 
 export function initDock() {
     const dock = document.getElementById('chat-dock');
@@ -32,6 +55,7 @@ export function initDock() {
             UI.setUIDisabledState(value, !value ? shouldFocus : false);
         },
         chatHistory,
+        sessionId: newSessionId(),
         addMessageToHistory: (role, text) => {
             if (typeof text === 'string' && text.trim()) {
                 chatHistory.push({ role, parts: [{ text: text.trim() }] });
@@ -52,7 +76,7 @@ export function initDock() {
     const ensureGreeting = () => {
         if (greeted) return;
         greeted = true;
-        UI.addMessage(GREETING, 'bot');
+        chatWindow.append(buildWelcome());
         chatHistory.push({ role: 'model', parts: [{ text: GREETING }] });
     };
 
@@ -61,6 +85,8 @@ export function initDock() {
         if (!q || botBusy) return;
         open();
         ensureGreeting();
+        dock.classList.add('has-asked');
+        UI.addNextQuestion('');
         UI.addMessage(q, 'user');
         state.addMessageToHistory('user', q);
         userInput.value = '';
@@ -77,4 +103,14 @@ export function initDock() {
         if (e.key === 'Enter') { e.preventDefault(); send(); }
     });
     userInput.addEventListener('focus', () => { open(); ensureGreeting(); });
+    dock.addEventListener('keydown', e => {
+        if (e.key !== 'Escape') return;
+        close();
+        toggle.focus();
+    });
+    onAsk(question => {
+        if (botBusy) { open(); return; }
+        userInput.value = question;
+        send();
+    });
 }

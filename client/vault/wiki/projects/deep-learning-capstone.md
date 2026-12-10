@@ -74,7 +74,7 @@ Seed 42 was added after the original run; these results are not claimed to be se
 ## Results
 
 - Best custom models: ResNet-18 with batch normalization (19.85% top-1) and CNN-18 with dropout (19.80% top-1, best F1 0.189)
-- CLIP linear probe: 44.45% top-1, 82.2% top-5
+- CLIP linear probe: 44.45% top-1 accuracy, 82.2% top-5 accuracy
 
 CLIP more than doubled the best custom top-1 accuracy. ResNet-18 with batch normalization had the highest custom top-1 accuracy, while CNN-18 with dropout had the highest weighted F1. Both custom models reached about 20% top-1; random chance is 5%.
 
@@ -119,4 +119,4 @@ Test-set top-1 accuracy (%) / top-5 accuracy (%) / weighted F1 for all 16 custom
 
 ## Technologies Used
 
-PyTorch | Computer Vision | Deep Learning | CNNs | ResNets | CLIP | Image Classification | Ablation Studies | Kaggle | CUDA | Adam Optimizer | Early Stopping
+Python | PyTorch | Hugging Face Transformers | scikit-learn | NumPy | Matplotlib | Seaborn | Computer Vision | Deep Learning | CNNs | ResNets | CLIP | Image Classification | Ablation Studies | Kaggle | CUDA | Adam Optimizer | Early Stopping

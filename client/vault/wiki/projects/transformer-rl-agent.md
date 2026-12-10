@@ -46,20 +46,20 @@ I compared vanilla, prioritized replay, reward shaping and history stacking vari
 
 ## Results
 
-My final tournament ranked the agents as follows:
+My final tournament ranked the agents as follows. The winner was the Transformer DQN trained with prioritized experience replay (PER).
 
 | Agent | Elo |
 | --- | --- |
-| transformer_per | 1282.2 (1st) |
-| mlp_vanilla | 1169.3 |
-| mlp_per | 1108.2 |
-| transformer_vanilla | 1081.2 |
-| mlp_hist | 1069.0 |
-| transformer_rs | 954.7 |
-| dt_vanilla | 914.4 |
-| transformer_hist | 882.4 |
-| mlp_rs | 837.6 |
-| random | 701.1 |
+| Transformer DQN, prioritized replay (`transformer_per`) | 1282.2 (1st) |
+| MLP DQN, plain (`mlp_vanilla`) | 1169.3 |
+| MLP DQN, prioritized replay (`mlp_per`) | 1108.2 |
+| Transformer DQN, plain (`transformer_vanilla`) | 1081.2 |
+| MLP DQN, history stacking (`mlp_hist`) | 1069.0 |
+| Transformer DQN, reward shaping (`transformer_rs`) | 954.7 |
+| Decision Transformer (`dt_vanilla`) | 914.4 |
+| Transformer DQN, history stacking (`transformer_hist`) | 882.4 |
+| MLP DQN, reward shaping (`mlp_rs`) | 837.6 |
+| Random player (`random`) | 701.1 |
 
 ## Key Findings
 

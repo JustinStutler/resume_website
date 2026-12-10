@@ -1,11 +1,13 @@
 // Stable IDs and per-module versions keep future updates independently selectable.
 export const updates = [
-    { id: 'home-overview', version: '1.2.1', title: 'Portrait home page', description: 'Round portrait header with colored contact links (the email button copies the address), a dated background timeline with school logos, bio, selected projects, and interests, with the section toolbar visible from first load.', requires: [] },
-    { id: 'editorial-pages', version: '1.3.0', title: 'Editorial section pages', description: 'Career, Skills and About in the home page style: contents column, picture tiles only where a section has a picture (Career), fact grids and numbered steps drawn as a vertical timeline; highlights match each page icon color.', requires: [] },
-    { id: 'projects-overview', version: '1.3.3', title: 'Organized projects overview', description: 'Illustrated project rows in the editorial page style: question lead lines, Description, Results and Skills fact rows, a picture for every project, and distinct detail, PDF and presentation video actions.', requires: [] },
-    { id: 'academics-timeline', version: '1.2.2', title: 'Vertical academics timeline', description: 'Five stops, most recent first, with a left contents column and active-section highlighting.', requires: [] },
+    { id: 'home-overview', version: '2.0.0', title: 'Portrait home page', description: 'Portrait header with role, location and color-coded links, an Ask AI about me box with example questions, three featured projects, and the background timeline drawn with joined dots.', requires: [] },
+    { id: 'editorial-pages', version: '1.5.0', title: 'Editorial section pages', description: 'Career, Skills and About beside a contents column drawn as a timeline. Career opens with the role I am looking for, then each job on its own card.', requires: [] },
+    { id: 'projects-overview', version: '2.1.0', title: 'Organized projects overview', description: 'Project rows with pictures from the projects themselves, each headline result set large, skill chips that open the Skills page, and detail, code, PDF and video actions. Project pages open the same way, beside a contents column.', requires: [] },
+    { id: 'academics-timeline', version: '1.3.0', title: 'Vertical academics timeline', description: 'Five stops, most recent first, with a left contents column drawn as a timeline of joined dots.', requires: [] },
     { id: 'school-photos', version: '2.0.0', title: 'School logos', description: 'Each school logo sits to the right of the school name, matching the home timeline, with source and license credits at every stop.', requires: ['academics-timeline'] },
-    { id: 'academic-facts', version: '1.2.1', title: 'Organized academic details', description: 'Complete academic details, verified GPA labels, coursework and projects inside each card.', requires: ['academics-timeline'] }
+    { id: 'academic-facts', version: '1.2.1', title: 'Organized academic details', description: 'Complete academic details, verified GPA labels, coursework and projects inside each card.', requires: ['academics-timeline'] },
+    { id: 'skills-explorer', version: '1.1.0', title: 'Skills search', description: 'Search the skills, pick a project from its picture tile to see what went into it, or pick a skill to see where it was used.', requires: ['editorial-pages'] },
+    { id: 'question-walkthrough', version: '2.0.0', title: 'Animated question walkthrough', description: 'How This Website Works loops through four real situations in a color-coded diagram with pop-up explanations, then the ideas behind it and what it runs on.', requires: ['editorial-pages'] }
 ];
 export const STORAGE_KEY = 'portfolio-update-selection-v1';
 export function normalizeSelection(input = {}) {
@@ -16,5 +18,5 @@ export function effectiveSelection(input) {
     return Object.fromEntries(updates.map(u => [u.id, selected[u.id] && u.requires.every(id => selected[id])]));
 }
 export function releaseConfig(selected) {
-    return { schemaVersion: 1, release: 'pages-1.4.3', versions: Object.fromEntries(updates.map(u => [u.id, u.version])), selected: normalizeSelection(selected) };
+    return { schemaVersion: 1, release: 'pages-1.6.0', versions: Object.fromEntries(updates.map(u => [u.id, u.version])), selected: normalizeSelection(selected) };
 }

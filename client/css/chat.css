@@ -1,0 +1,175 @@
+/* The chat, styled like a coding assistant in a terminal: a welcome box, a prompt mark in
+   front of each question, a dot in front of each reply, and the pages it read underneath. */
+.chat-dock { --mono: ui-monospace, "Cascadia Mono", SFMono-Regular, Consolas, monospace; --chat-w: 780px; }
+.chat-dock-panel { background: var(--bg); border-color: var(--border-strong); border-radius: 12px 12px 0 0; max-height: min(70vh, 640px); }
+.chat-dock-header { padding: 8px 10px 8px 16px; background: var(--surface); }
+.chat-dock-title { font: 500 .85rem/1.4 var(--mono); color: var(--ink-soft); }
+.chat-dock-title svg { width: 16px; height: 16px; color: var(--accent); }
+.chat-dock-close { min-width: 36px; min-height: 36px; }
+.chat-window { padding: 16px 18px 20px; }
+
+/* Welcome */
+.chat-welcome { border: 1px solid var(--accent); border-radius: 8px; padding: 14px 16px; margin-bottom: 18px; }
+.chat-welcome p { margin: 0; line-height: 1.55; color: var(--ink-soft); font-size: .94rem; }
+.chat-welcome .chat-welcome-title { font: 500 .95rem/1.5 var(--mono); color: var(--ink); margin-bottom: 4px; }
+.chat-welcome-title svg { width: 16px; height: 16px; color: var(--accent); vertical-align: -2px; margin-right: 8px; }
+.chat-welcome .chat-try { margin: 12px 0 6px; font: .8rem/1.5 var(--mono); color: var(--muted); }
+.chat-dock.has-asked .chat-try, .chat-dock.has-asked .chat-welcome .ask-list { display: none; }
+.chat-welcome .ask-list { list-style: none; margin: 0; padding: 0; }
+.chat-welcome .ask-question {
+    display: flex; gap: .7ch; width: 100%; padding: 5px 8px; margin-left: -8px; text-align: left; cursor: pointer;
+    font: .88rem/1.5 var(--mono); color: var(--ink); background: none; border: 0; border-radius: 5px;
+}
+.chat-welcome .ask-question::before { content: '>'; color: var(--accent); }
+.chat-welcome .ask-question:hover { background: var(--surface-2); }
+
+/* Messages */
+.chat-window .message { position: relative; max-width: none; margin: 0 0 14px; border: 0; border-radius: 0; background: none; padding: 0 0 0 24px; font-size: .96rem; line-height: 1.62; }
+.chat-window .message::before { position: absolute; left: 4px; top: 0; font: inherit; font-family: var(--mono); }
+.chat-window .message.user { margin: 20px 0 14px; padding: 7px 12px 7px 32px; font: .9rem/1.6 var(--mono); color: var(--ink); background: var(--surface-2); border-radius: 5px; }
+.chat-window .message.user::before { content: '>'; left: 12px; top: 7px; color: var(--muted); }
+.chat-window .message.bot::before { content: ''; top: .56em; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }
+.chat-window .message.bot.chat-read::before { background: var(--green); }
+.chat-window .message.error-message::before { background: var(--danger); }
+.message.bot p { margin: 0 0 .75em; }
+.message.bot > :last-child { margin-bottom: 0; }
+.message.bot strong { font-weight: 600; color: var(--ink); }
+.message.bot ul, .message.bot ol { margin: .2em 0 .75em; padding-left: 1.2em; }
+.message.bot li { margin: 0 0 .35em; }
+.message.bot li::marker { color: var(--muted); }
+/* The direct answer leads; each titled part sits in its own box below it. */
+.chat-window .message.bot > p:first-child { font-size: 1.02rem; color: var(--ink); }
+.chat-window .reply-section { margin: 0 0 10px; padding: 11px 15px 12px; background: var(--surface); border-radius: 8px; border-left: 3px solid var(--part); }
+.reply-section { --part: var(--accent); }
+.reply-section:nth-of-type(3n + 2) { --part: var(--green); }
+.reply-section:nth-of-type(3n) { --part: var(--green-light); }
+.message.bot .reply-section :is(h1, h2, h3, h4) { margin: 0 0 6px; font: 600 .86rem/1.5 var(--mono); color: var(--part); }
+.message.bot .reply-section ul { margin: 0; }
+.message.bot .reply-section > :last-child, .message.bot .reply-section li:last-child { margin-bottom: 0; }
+.message.bot .reply-section li::marker { color: var(--part); }
+/* A lone point needs no bullet. */
+.message.bot .reply-section ul:has(> li:only-child) { list-style: none; padding-left: 0; }
+
+/* Ask the next question */
+.chat-next {
+    display: flex; align-items: center; gap: 1.2ch; max-width: calc(100% - 24px); min-height: 44px; margin: 4px 0 6px 24px; padding: 8px 15px; text-align: left; cursor: pointer;
+    font: .9rem/1.45 var(--mono); color: var(--ink); background: none; border: 1px solid var(--accent); border-radius: 8px; transition: background-color .15s;
+}
+.chat-next::after { content: '→'; color: var(--accent); }
+.chat-next:hover { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.message.bot hr { border: 0; border-top: 1px solid var(--border-strong); margin: .9em 0; }
+.message.bot code { font-family: var(--mono); font-size: .88em; }
+
+/* Pages the answer came from */
+.chat-window .message.chat-read { font: .85rem/1.6 var(--mono); color: var(--ink-soft); margin-bottom: 10px; }
+.chat-window .message.chat-read::before { top: .42em; }
+.chat-read summary { width: fit-content; cursor: pointer; }
+.chat-read summary:hover { color: var(--ink); }
+.message.bot.chat-read ul { list-style: none; margin: 0; padding: 0 0 0 2.4ch; position: relative; display: flex; flex-wrap: wrap; gap: 0 1.4ch; }
+.chat-read ul::before { content: '⎿'; position: absolute; left: 0; color: var(--muted); }
+.message.bot.chat-read li { margin: 0; }
+
+/* What the assistant is doing: a timeline filled in live, folded into one line when done. */
+.chat-window .message.chat-steps { padding-left: 4px; margin-bottom: 12px; font: .84rem/1.55 var(--mono); color: var(--ink-soft); }
+.chat-window .message.chat-steps::before { display: none; }
+.step-summary { display: flex; gap: 1ch; align-items: baseline; width: fit-content; cursor: pointer; list-style: none; }
+.step-summary::-webkit-details-marker { display: none; }
+.step-summary::before { content: '▸'; display: inline-block; width: 14px; color: var(--accent); transition: transform .15s; }
+.step-report[open] > .step-summary::before { transform: rotate(90deg); }
+.step-summary:hover { color: var(--ink); }
+.step-elapsed { color: var(--muted); font-variant-numeric: tabular-nums; }
+.step-list { list-style: none; margin: 8px 0 2px; padding: 0; }
+.step-report { --path: var(--accent); }
+.step-report[data-outcome="answer"] { --path: var(--path-answer); }
+.step-report[data-outcome="prepared"] { --path: var(--path-prepared); }
+.step-report[data-outcome="refused"] { --path: var(--path-refused); }
+.step-report[data-outcome="failed"] { --path: var(--path-offline); }
+.step { --step-color: var(--path); position: relative; display: grid; grid-template-columns: 14px minmax(0, 1fr) auto 7ch; gap: 0 10px; align-items: start; padding: 3px 0; }
+.step-dot { width: 10px; height: 10px; margin: .4em 0 0 2px; border-radius: 50%; border: 2px solid var(--step-color); box-sizing: border-box; }
+.step:not(:last-child)::after { content: ''; position: absolute; left: 6.5px; top: calc(.4em + 15px); bottom: calc(-.4em + 2px); width: 1px; background: var(--border-strong); }
+.step-label { color: var(--ink); }
+.step-detail { color: var(--muted); }
+.step-detail:not(:empty)::before { content: ' · '; }
+.step-tokens, .step-time { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.step-time { text-align: right; }
+.step[data-status="pending"] .step-dot { border-color: var(--border-strong); }
+.step[data-status="pending"] .step-label { color: var(--muted); }
+.step[data-status="active"] .step-dot { background: var(--step-color); animation: step-pulse 1.2s ease-in-out infinite; }
+.step[data-status="active"] .step-time { color: var(--step-color); }
+.step[data-status="done"] .step-dot { background: var(--step-color); }
+.step[data-status="stopped"] .step-detail { color: var(--path-refused); }
+.step[data-status="failed"] .step-dot { border-color: var(--danger); }
+.step[data-status="failed"] .step-detail { color: var(--danger); }
+.step[data-status="skipped"] { opacity: .5; }
+@keyframes step-pulse { 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--step-color) 30%, transparent); } }
+.step-split-caption { margin: 10px 0 5px 24px; font-size: .76rem; color: var(--muted); }
+.step-split { display: flex; gap: 2px; height: 6px; margin: 0 0 4px 24px; border-radius: 3px; overflow: hidden; }
+.step-split-piece { min-width: 3px; background: var(--path); }
+/* the answer while it streams in */
+.chat-window .message.chat-draft::before { animation: step-pulse 1.2s ease-in-out infinite; --step-color: var(--accent); background: var(--accent); }
+
+/* Rate an answer */
+.chat-rate { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: -4px 0 12px 24px; font: .8rem/1.4 var(--mono); color: var(--muted); }
+.chat-rate-buttons { display: flex; gap: 4px; }
+.chat-rate button { min-width: 34px; min-height: 34px; padding: 0; font: inherit; color: var(--ink-soft); background: none; border: 1px solid var(--border-strong); border-radius: 6px; cursor: pointer; transition: border-color .15s, background-color .15s; }
+.chat-rate button:hover { border-color: var(--accent); color: var(--ink); }
+.chat-rate button[aria-pressed="true"] { color: var(--ink); border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+.chat-rate-buttons[aria-disabled="true"] button { cursor: wait; }
+.chat-welcome .chat-notice { margin-top: 8px; font-size: .8rem; color: var(--muted); }
+
+/* Prompt */
+.chat-dock-bar { background: var(--bg); border-color: var(--border-strong); border-radius: 12px 12px 0 0; flex-wrap: wrap; gap: 4px 10px; padding: 10px 14px 8px; }
+.chat-dock.open .chat-dock-bar { border-top: 1px solid var(--border); }
+.chat-dock-toggle { display: grid; place-items: center; padding: 0; background: none; }
+.chat-input-area {
+    position: relative; padding: 0 4px 0 0; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 8px; transition: border-color .15s;
+}
+.chat-input-area::before { content: '>'; padding-left: 13px; font: .95rem/1 var(--mono); color: var(--accent); }
+.chat-input-area:focus-within { border-color: var(--accent); }
+#user-input, #user-input:focus { min-width: 0; padding: 11px 4px; font-family: var(--mono); font-size: .9rem; background: none; border: 0; border-radius: 0; }
+#user-input::placeholder { color: var(--muted); opacity: 1; }
+#send-btn { width: 34px; height: 34px; border-radius: 6px; }
+#send-btn:hover { transform: none; }
+#send-btn svg { width: 17px; height: 17px; }
+.chat-hint { display: none; flex-basis: 100%; margin: 0; padding-left: 46px; font: .74rem/1.5 var(--mono); color: var(--muted); }
+.chat-dock.open .chat-hint { display: block; }
+.chat-dock :focus-visible:not(#user-input) { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+    .step[data-status="active"] .step-dot, .chat-window .message.chat-draft::before { animation: none; }
+    .step-summary::before { transition: none; }
+}
+
+@media (max-width: 768px) {
+    .chat-dock-panel { max-height: 72vh; }
+    .step { grid-template-columns: 14px minmax(0, 1fr) 7ch; }
+    .step-tokens { grid-column: 2; grid-row: 2; font-size: .76rem; }
+    .chat-window { padding: 14px 12px 16px; }
+    /* 16px stops iPhones zooming in on the box. */
+    #user-input, #user-input:focus { font-size: 16px; }
+    .chat-dock.open .chat-hint { display: none; }
+}
+@media print { .chat-dock { display: none; } }
+
+/* The light bulb, the site's mark: lit by default. While the assistant works it dims and
+   "charges": the glass fills and the rays come on one by one, then it is lit again. */
+.bulb { color: var(--accent); overflow: visible; }
+.bulb .bulb-glass { fill: var(--glow); fill-opacity: .28; }
+.bulb .bulb-base { stroke: var(--muted); }
+.bulb .bulb-ray { stroke: var(--glow); }
+.chip-icon .bulb-glass { fill: none; }
+[data-chat="working"] .bulb .bulb-glass { animation: bulb-charge 1.6s ease-in-out infinite; }
+[data-chat="working"] .bulb .bulb-filament { animation: bulb-flicker 1.6s ease-in-out infinite; }
+[data-chat="working"] .bulb .bulb-ray { animation: bulb-ray 1.6s linear infinite; opacity: 0; }
+[data-chat="working"] .bulb .bulb-ray:nth-of-type(2) { animation-delay: .2s; }
+[data-chat="working"] .bulb .bulb-ray:nth-of-type(3) { animation-delay: .4s; }
+[data-chat="working"] .bulb .bulb-ray:nth-of-type(4) { animation-delay: .6s; }
+@keyframes bulb-charge { 0% { fill-opacity: .04; } 70%, 100% { fill-opacity: .55; } }
+@keyframes bulb-flicker { 0%, 100% { opacity: .45; } 60% { opacity: 1; } }
+@keyframes bulb-ray { 0%, 30% { opacity: 0; } 55%, 85% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    [data-chat="working"] .bulb .bulb-glass,
+    [data-chat="working"] .bulb .bulb-filament,
+    [data-chat="working"] .bulb .bulb-ray { animation: none; opacity: 1; }
+    [data-chat="working"] .bulb .bulb-glass { fill-opacity: .1; }
+}

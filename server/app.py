@@ -1,15 +1,15 @@
 # server/app.py
 import ipaddress
+import json
+import re
 
-from flask import Flask, request, jsonify, make_response
+from flask import Flask, Response, request, jsonify, make_response, stream_with_context
 from flask_limiter import Limiter
 from flask_limiter.util import get_remote_address
 from werkzeug.middleware.proxy_fix import ProxyFix
-import ai_service
-import scope_guard
-from ai_service import client, MODEL_NAME
+import pipeline
+from chat_log import ChatLog, MAX_RATING, MIN_RATING
 from config import Config
-from model_errors import ProviderUnavailable, UNAVAILABLE_MESSAGE
 
 # Largest request accepted; a full 20-turn history is well under this
 MAX_BODY_BYTES = 256 * 1024
@@ -90,6 +90,24 @@ def _clean_history(raw_history):
     return cleaned[-MAX_HISTORY_TURNS:]
 
 
+# a random id the chat makes per page load, to group one conversation's turns in the log
+SESSION_PATTERN = re.compile(r"[A-Za-z0-9-]{8,64}")
+
+chat_log = ChatLog(Config.CHAT_LOG_DIR, Config.CHAT_LOG_ENABLED)
+
+
+def _session_id(value) -> str:
+    return value if isinstance(value, str) and SESSION_PATTERN.fullmatch(value) else ""
+
+
+def _preflight():
+    response = _with_cors(make_response())
+    if "Access-Control-Allow-Origin" in response.headers:
+        response.headers["Access-Control-Allow-Headers"] = "Content-Type, Authorization"
+        response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
+    return response
+
+
 def _bad_request(message):
     return _with_cors(jsonify({"error": message})), 400
 
@@ -122,17 +140,9 @@ def rate_limit_exceeded(e):
     methods=LIMITED_METHODS,
 )
 def ask_justin_ai():
-    # --- 1. CORS Preflight Handling ---
     if request.method == "OPTIONS":
-        response = _with_cors(make_response())
-        if "Access-Control-Allow-Origin" in response.headers:
-            response.headers["Access-Control-Allow-Headers"] = (
-                "Content-Type, Authorization"
-            )
-            response.headers["Access-Control-Allow-Methods"] = "POST, OPTIONS"
-        return response
+        return _preflight()
 
-    # --- 2. Validate the request ---
     data = request.get_json(silent=True)
     if not isinstance(data, dict) or not isinstance(data.get("query"), str):
         return _bad_request("Invalid request: 'query' must be a string.")
@@ -145,36 +155,55 @@ def ask_justin_ai():
             f"Your question is too long. Please keep it under {MAX_QUERY_CHARS} characters."
         )
 
-    valid_history = _clean_history(data.get("history", []))
+    events = pipeline.answer_events(
+        user_query, _clean_history(data.get("history", [])), _session_id(data.get("session")), chat_log
+    )
+    if data.get("stream") is True:
+        return _streamed(events)
+    return _collected(events)
 
-    # --- 3. Answer ---
+
+def _streamed(events):
+    """Each step is sent the moment it happens, one JSON object per line."""
+    lines = (json.dumps(event, ensure_ascii=False) + "\n" for event in events)
+    response = Response(stream_with_context(lines), mimetype="application/x-ndjson")
+    response.headers["Cache-Control"] = "no-cache"
+    return _with_cors(response)
+
+
+def _collected(events):
+    """The whole answer as one JSON reply, for a chat that did not ask for steps."""
+    *_, last = events
+    if last["type"] == "error":
+        body = {k: v for k, v in last.items() if k not in ("type", "http_status")}
+        return _with_cors(jsonify(body)), last["http_status"]
+    body = {k: v for k, v in last.items() if k != "type"}
+    return _with_cors(jsonify(body)), 200
+
+
+@app.route("/rate", methods=["POST", "OPTIONS"])
+@limiter.limit(Config.RATE_LIMIT_RATINGS_PER_MINUTE, methods=LIMITED_METHODS)
+@limiter.limit(Config.RATE_LIMIT_RATINGS_PER_DAY, methods=LIMITED_METHODS)
+@limiter.limit(Config.RATE_LIMIT_RATINGS_GLOBAL_PER_DAY, key_func=lambda: "global", methods=LIMITED_METHODS)
+def rate_answer():
+    """Save a visitor's 1-5 rating of an answer this server gave."""
+    if request.method == "OPTIONS":
+        return _preflight()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return _bad_request("Invalid request.")
+    rating = data.get("rating")
+    if isinstance(rating, bool) or not isinstance(rating, int) or not MIN_RATING <= rating <= MAX_RATING:
+        return _bad_request(f"A rating is a whole number from {MIN_RATING} to {MAX_RATING}.")
+    answer_id = data.get("id")
+    if not chat_log.can_rate(answer_id):
+        return _with_cors(jsonify({"error": "That answer can no longer be rated."})), 404
     try:
-        # A. Scope Guard (Stage 0): reject off-topic queries
-        if not scope_guard.check_scope(user_query, client, MODEL_NAME):
-            print(f"DEBUG: Query: '{user_query}' -> OUT OF SCOPE (rejected)")
-            return _with_cors(jsonify({"response": scope_guard.HARD_REFUSAL})), 200
-
-        # B. Select Context (The "Router")
-        selected_keys = ai_service.select_context(user_query, valid_history[-4:])
-        print(f"DEBUG: Query: '{user_query}' -> Selected Context: {selected_keys}")
-
-        # C. Generate Answer (The "Generator")
-        bot_response = ai_service.generate_answer(
-            user_query, valid_history, selected_keys
-        )
-        return _with_cors(jsonify({"response": bot_response})), 200
-
-    except ProviderUnavailable as e:
-        # Ollama stopped or the model is missing: say so plainly
-        print(f"MODEL PROVIDER UNAVAILABLE: {e}")
-        # the status (404 model missing, 503 Ollama unreachable) is included so an outage can be diagnosed without server logs
-        response = jsonify(
-            {"error": "provider_unavailable", "status": e.status, "response": UNAVAILABLE_MESSAGE}
-        )
-        return _with_cors(response), 503
+        chat_log.record_rating(answer_id, rating)
     except Exception as e:
-        print(f"SERVER ERROR: {type(e).__name__}: {e}")
-        return _with_cors(jsonify({"error": "An internal server error occurred."})), 500
+        print(f"RATING WRITE FAILED: {type(e).__name__}: {e}")
+        return _with_cors(jsonify({"error": "The rating could not be saved."})), 500
+    return _with_cors(jsonify({"saved": chat_log.enabled})), 200
 
 
 if __name__ == "__main__":

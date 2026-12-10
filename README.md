@@ -24,9 +24,10 @@ The site is a wiki of pages about my education, projects, and work. The chat at 
 
 When you ask a question:
 
-1. It checks that the question is about me. If not, it declines.
-2. It reads a map of the wiki and picks the pages that fit the question.
-3. It answers using only those pages.
+1. Common questions get a prepared, hand-checked answer right away.
+2. A model call checks that the question is about Justin. If not, it declines.
+3. Hybrid search (BM25 keywords plus nomic-embed-text embeddings) finds the page sections that fit the question.
+4. The model answers using only those sections, streamed into the chat as it writes.
 
 ## Hosting
 

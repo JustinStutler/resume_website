@@ -2,68 +2,85 @@
    Reuses wiki.css tokens; normal document scrolling only. */
 .wiki-article:has(.home-overview) { --section-color: var(--accent); }
 .wiki-main:has(.home-overview) { max-width: var(--page-maxw); }
+/* three quarters of an inch of space on both sides of everything on home; phones skip it, since the card already has its own margin */
+.home-overview { padding-inline: min(0.75in, 6vw); }
 
 /* ---------- Portrait header ---------- */
-.home-hero {
-    display: flex; align-items: center; justify-content: center; gap: 36px;
-    padding: 1.5rem 0 2.25rem; margin-bottom: 1rem;
-    border-bottom: 1px solid var(--border-strong);
-}
+.home-hero { display: flex; align-items: center; gap: 40px; padding: 1.25rem 0 2rem; }
 .wiki-article .home-portrait {
-    width: 180px; height: 180px; flex: none; border-radius: 50%; object-fit: cover;
+    width: 190px; height: 190px; flex: none; border-radius: 50%; object-fit: cover;
     border: 1px solid var(--card-border); box-shadow: 0 0 0 6px var(--surface-2);
 }
 .home-intro { min-width: 0; }
 #wiki-article[data-section="home"] .article-body h1.home-name { background-image: none; }
 /* The site's h1 is a sticky, ruled page title; the home name is a plain header instead. */
 .wiki-article .home-name {
-    position: static; margin: 0 0 .4rem; padding: 0; background: none;
-    font: 400 2.3rem/1.15 Georgia, "Times New Roman", serif; color: var(--ink);
+    position: static; margin: 0 0 .3rem; padding: 0; background: none;
+    font: 400 2.9rem/1.1 Georgia, "Times New Roman", serif; color: var(--ink);
 }
-.wiki-article .home-tagline { margin: 0 0 1.1rem; max-width: 34ch; font-style: italic; color: var(--ink-soft); }
-.wiki-article .home-links { display: flex; flex-wrap: wrap; gap: .55rem; list-style: none; padding: 0; margin: 0; }
+.wiki-article .home-role { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1rem .9rem; margin: 0 0 .5rem; font-size: 1.2rem; color: var(--accent); }
+.home-role span { font: .85rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); }
+.wiki-article .home-tagline { margin: 0 0 1.2rem; font-size: 1.05rem; color: var(--ink-soft); }
+.wiki-article .home-links { display: flex; flex-wrap: wrap; gap: .6rem; list-style: none; padding: 0; margin: 0; }
 .wiki-article .home-links li { margin: 0; }
-.wiki-article .home-links a {
-    display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px;
-    border: 1px solid var(--border-strong); border-radius: 50%; color: var(--ink-soft); background: var(--bg);
+.wiki-article .home-links a[data-copied] { border-color: var(--green); color: var(--green); }
+/* Read out when the address is copied; the button says so on screen. */
+.home-copy-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+
+/* ---------- Ask the assistant ---------- */
+.home-ask { padding: 1.4rem 1.6rem 1.5rem; background: var(--bg); border: 1px solid var(--accent); border-radius: 12px; box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 12%, transparent); }
+.wiki-article .home-ask-title { display: flex; align-items: center; gap: .6rem; margin: 0 0 .9rem; padding: 0; background: none; font: 400 1.6rem/1.2 Georgia, "Times New Roman", serif; color: var(--ink); }
+.wiki-article .home-ask-title::after { display: none; }
+.home-ask-title svg { width: 24px; height: 24px; color: var(--accent); }
+.home-ask-form { display: flex; gap: .4rem; padding: 5px; background: var(--surface); border: 1px solid var(--border-strong); border-radius: 10px; transition: border-color .15s; }
+.home-ask-form:focus-within { border-color: var(--accent); }
+.home-ask-form input { flex: 1; min-width: 0; padding: .55rem .8rem; font: inherit; font-size: 1rem; color: var(--ink); background: none; border: 0; }
+.home-overview .home-ask-form input:focus-visible { outline: none; }
+.home-ask-form input::placeholder { color: var(--muted); opacity: 1; }
+.home-ask-form button { min-height: 42px; padding: 0 1.3rem; font: inherit; font-weight: 600; color: var(--accent); background: none; border: 1px solid var(--accent); border-radius: 7px; cursor: pointer; transition: background-color .15s; }
+.home-ask-form button:hover { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+.wiki-article .home-ask-or { margin: 1rem 0 .55rem; font-size: .9rem; color: var(--ink-soft); }
+.wiki-article .ask-list { display: flex; flex-wrap: wrap; gap: .55rem; list-style: none; margin: 0; padding: 0; }
+.wiki-article .ask-list li { margin: 0; }
+.home-ask .ask-question {
+    min-height: 40px; padding: .4rem .9rem; text-align: left; cursor: pointer; color: var(--ink); background: var(--surface);
+    font: .86rem/1.4 ui-monospace, "Cascadia Mono", SFMono-Regular, Consolas, monospace; border: 1px solid var(--border-strong); border-radius: 7px; transition: background-color .15s, border-color .15s;
 }
-/* Each link wears its own brand-like color; hover fills the circle with a tint of it. */
-.wiki-article .home-links a {
-    color: var(--link-color); border-color: color-mix(in srgb, var(--link-color) 45%, var(--border-strong));
-    transition: background-color .15s ease, border-color .15s ease, transform .15s ease;
-}
-.wiki-article .home-links a.home-link-github { --link-color: #a371f7; }
-.wiki-article .home-links a.home-link-linkedin { --link-color: #4ea1f3; }
-.wiki-article .home-links a.home-link-email { --link-color: #f26b5e; }
-.wiki-article .home-links a.home-link-resume { --link-color: #3fb970; }
-.wiki-article .home-links a:hover,
-.wiki-article .home-links a[data-copied] {
-    color: var(--link-color); border-color: var(--link-color);
-    background: color-mix(in srgb, var(--link-color) 16%, var(--bg));
-}
-.wiki-article .home-links a:active { transform: scale(.94); }
-.wiki-article .home-copy-status { min-height: 1.4em; margin: .45rem 0 0; font-size: .85rem; color: var(--ink-soft); }
-@media (prefers-reduced-motion: reduce) { .wiki-article .home-links a { transition: none; } .wiki-article .home-links a:active { transform: none; } }
+.home-ask .ask-question::before { content: '> '; color: var(--accent); }
+.home-ask .ask-question:hover { border-color: var(--accent); background: var(--surface-2); }
+
+/* ---------- Featured projects ---------- */
+.wiki-article .home-featured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; list-style: none; padding: 0; margin: 0; }
+.wiki-article .home-featured li { margin: 0; }
+.wiki-article .home-featured a { display: block; height: 100%; box-sizing: border-box; overflow: hidden; color: var(--ink); text-decoration: none; background: var(--bg); border: 1px solid var(--border-strong); border-radius: 10px; transition: border-color .15s; }
+.wiki-article .home-featured a:hover { border-color: var(--accent); }
+.home-featured .project-visual { margin: 0; }
+.wiki-article .home-featured .project-visual img { margin: 0; border: 0; border-bottom: 1px solid var(--border-strong); border-radius: 0; }
+#wiki-article[data-section="home"] .article-body .home-featured h3 { margin: .95rem 1.1rem 0; padding: 0; background: none; font-size: 1rem; font-weight: 500; line-height: 1.35; font-family: inherit; color: var(--ink); }
+.wiki-article .home-featured h3::after { display: none; }
+.wiki-article .home-featured .project-result { margin: .35rem 1.1rem 1.15rem; }
+.home-featured .project-result strong { font-size: 1.6rem; }
+.home-featured .project-result span { font-size: .9rem; }
 
 /* ---------- Background timeline ---------- */
 .home-overview .home-section-title { font-size: 1.35rem; margin: 2.25rem 0 1.25rem; }
 .wiki-article .home-timeline { position: relative; list-style: none; padding: 0; margin: 0; }
-/* Rail between the year column and the thumbnails. */
-.home-timeline::before {
-    content: ''; position: absolute; left: 107px; top: 8px; bottom: 8px; width: 1px;
-    background: var(--border-strong);
-}
+/* The same joined dots as the contents lists. */
+/* Each dot sits level with the middle of its picture: --dot-top is half the picture's
+   height less half the dot, and the line runs from one dot to the next. */
 .wiki-article .home-stop {
-    position: relative; display: grid; grid-template-columns: 96px 24px 64px minmax(0, 1fr);
-    column-gap: 0; align-items: start; margin: 0; padding: 0 0 1.6rem;
+    --dot-top: 25.5px;
+    position: relative; display: grid; grid-template-columns: 96px 40px 64px minmax(0, 1fr);
+    align-items: start; margin: 0; padding: 0 0 1.7rem;
 }
-.home-stop::after {
-    content: ''; position: absolute; left: 104px; top: 6px; width: 7px; height: 7px; border-radius: 50%;
-    background: var(--muted); box-shadow: 0 0 0 3px var(--surface);
-}
-.home-stop:first-child::after { background: var(--accent); }
+.wiki-article .home-stop:last-child { padding-bottom: 0; }
+.home-stop::before { content: ''; position: absolute; z-index: 1; left: 106px; top: var(--dot-top); width: 13px; height: 13px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--muted); background: var(--surface); }
+.home-stop:not(:last-child)::after { content: ''; position: absolute; left: 111.5px; top: calc(var(--dot-top) + 13px); bottom: calc(-1 * var(--dot-top)); width: 2px; background: var(--border-strong); }
+/* every stop is done: filled USF green, and the most recent (listed first) is gold */
+.home-stop::before { border-color: var(--green); background: var(--green); }
+.home-stop:first-child::before { border-color: var(--accent); background: var(--accent); }
 .home-years {
-    grid-column: 1; text-align: right; padding-right: 8px; white-space: nowrap;
+    grid-column: 1; text-align: right; padding: 22px 8px 0 0; white-space: nowrap;
     font: .8rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted);
 }
 .home-thumb {
@@ -75,34 +92,36 @@
 .home-thumb-logo img { object-fit: contain; padding: 7px; box-sizing: border-box; }
 .home-thumb-work { display: flex; align-items: center; justify-content: center; color: var(--orange); }
 .home-thumb-work svg { width: 26px; height: 26px; }
-.wiki-article .home-stop-text { grid-column: 4; margin: 0 0 0 18px; line-height: 1.65; }
+/* centered on the picture, like the dot and the years; longer text starts level with its top */
+.wiki-article .home-stop-text { grid-column: 4; align-self: center; margin: 0 0 0 18px; line-height: 1.65; }
 
 /* ---------- Short blocks ---------- */
-.wiki-article .home-bio { margin: 0; line-height: 1.7; max-width: 72ch; }
-.wiki-article .home-projects {
-    list-style: none; padding: 0; margin: 0;
-    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .9rem 2rem;
-}
-.wiki-article .home-projects li { margin: 0; display: flex; flex-direction: column; gap: .15rem; }
-.wiki-article .home-project-context { font-size: .85rem; color: var(--ink-soft); }
+.wiki-article .home-bio { margin: 0; line-height: 1.75; }
 .wiki-article .home-more { margin: 1.1rem 0 0; font-size: .95rem; }
 .wiki-article .home-interests {
-    display: flex; flex-wrap: wrap; gap: .4rem .9rem; list-style: none; padding: 0; margin: 0; color: var(--ink-soft);
+    display: flex; flex-wrap: wrap; gap: .5rem; list-style: none; padding: 0; margin: 0; color: var(--ink-soft);
 }
-.wiki-article .home-interests li { margin: 0; }
-.home-interests li:not(:last-child)::after { content: '·'; margin-left: .9rem; }
+/* small pills, so a wrapped line never starts or ends with a stray separator */
+.wiki-article .home-interests li {
+    margin: 0; padding: .2rem .8rem; border: 1px solid var(--border-strong); border-radius: 1rem;
+    font-size: .92rem; line-height: 1.5;
+}
 .home-overview :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
 /* ---------- Narrow screens ---------- */
 @media (max-width: 700px) {
+    .home-overview { padding-inline: 0; }
     .home-hero { flex-direction: column; text-align: center; gap: 20px; }
+    .wiki-article .home-name { font-size: 2.3rem; }
+    .wiki-article .home-role { justify-content: center; }
+    .wiki-article .home-featured { grid-template-columns: minmax(0, 1fr); }
+    .wiki-article .ask-list li, .home-ask .ask-question { width: 100%; }
     .wiki-article .home-portrait { width: 140px; height: 140px; }
-    .wiki-article .home-tagline { margin-inline: auto; }
     .wiki-article .home-links { justify-content: center; }
-    .home-timeline::before, .home-stop::after { display: none; }
-    .wiki-article .home-stop { grid-template-columns: 52px minmax(0, 1fr); row-gap: .35rem; }
+    .wiki-article .home-stop { --dot-top: 19.5px; grid-template-columns: 52px minmax(0, 1fr); row-gap: .35rem; padding-left: 26px; }
+    .home-stop::before { left: 0; }
+    .home-stop:not(:last-child)::after { left: 5.5px; }
     .home-thumb { grid-column: 1; grid-row: 1 / span 2; width: 52px; height: 52px; }
     .home-years { grid-column: 2; text-align: left; padding: 0 0 0 14px; }
-    .wiki-article .home-stop-text { grid-column: 2; margin-left: 14px; }
-    .wiki-article .home-projects { grid-template-columns: minmax(0, 1fr); }
+    .wiki-article .home-stop-text { grid-column: 2; align-self: start; margin-left: 14px; }
 }

@@ -8,10 +8,11 @@ test('overview preserves every public project and resolves its media and detail 
     const ids = Object.values(index.pages).filter(p => p.parent === 'projects').map(p => p.id).sort();
     assert.deepEqual(projects.map(p => p.id).sort(), ids);
     for (const project of projects) {
-        assert.ok(project.description && project.results && project.skills.length);
+        assert.ok(project.description && project.skills.length);
         await access(new URL('../client/' + index.pages[project.id].path, import.meta.url));
         assert.ok(project.image && project.alt, project.id + ' has a picture with alt text');
         await access(new URL('../client/assets/projects/' + project.image, import.meta.url));
+        if (project.result) assert.ok(project.result.value.length <= 16 && project.result.label, project.id + ' needs a short headline result with a label');
         if (project.pdf) await access(new URL('../client/pdfs/' + project.pdf, import.meta.url));
     }
 });

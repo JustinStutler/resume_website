@@ -7,15 +7,20 @@ const LOGOS = Object.fromEntries(Object.entries(logos).map(([key, value]) => [ke
 
 export const profile = {
     name: 'Justin Stutler',
-    tagline: 'Data intelligence and AI graduate from the University of South Florida.',
+    role: 'AI and Information Specialist',
+    tagline: 'Interested in making your information accessible and useful',
+    place: 'Tampa, FL or remote',
     portrait: { src: 'assets/home/portrait.jpg', alt: 'Justin Stutler smiling on a balcony above the New York City skyline at dusk' },
     links: [
-        { kind: 'github', label: 'GitHub', href: 'https://github.com/JustinStutler' },
-        { kind: 'linkedin', label: 'LinkedIn', href: 'https://www.linkedin.com/in/justinstutler' },
-        { kind: 'email', label: 'Copy email address', href: 'mailto:StutlerJustin@gmail.com', copy: 'StutlerJustin@gmail.com' },
-        { kind: 'resume', label: 'Resume (PDF)', href: 'pdfs/Justin-Stutler-Resume.pdf' }
+        { kind: 'resume', text: 'Resume', label: 'Resume (PDF)', href: 'pdfs/Justin-Stutler-Resume.pdf' },
+        { kind: 'github', text: 'GitHub', label: 'GitHub', href: 'https://github.com/JustinStutler' },
+        { kind: 'linkedin', text: 'LinkedIn', label: 'LinkedIn', href: 'https://www.linkedin.com/in/justinstutler' },
+        { kind: 'email', text: 'Email', label: 'Copy email address', href: 'mailto:StutlerJustin@gmail.com', copy: 'StutlerJustin@gmail.com' }
     ]
 };
+
+// Shown as cards on the home page, in this order.
+export const featured = ['transformer-rl-agent', 'deep-learning-capstone', 'house-prices'];
 
 // Newest first by start year. `kind` picks the thumbnail: school photo or a career glyph tile.
 export const background = [
@@ -35,4 +40,4 @@ export const background = [
       text: 'I completed the Computer Science and Game Design & Animation pathways at [Milton High School](#/wiki/education-milton-high-school), graduating with honors and 23 hours of AP credit.' }
 ];
 
-export const bio = 'Justin Stutler holds an M.S. in Data Intelligence and a Graduate Certificate in Artificial Intelligence from the University of South Florida in Tampa, where he also earned his Bachelor of Information Science. His work spans computer vision, statistical modeling, search and agents, and full-stack web development, grounded in professional software development experience at MagMutual Insurance.';
+export const bio = 'I hold an M.S. in Data Intelligence and a Graduate Certificate in Artificial Intelligence from the University of South Florida in Tampa, where I also earned my Bachelor of Information Science. My work covers computer vision, statistical modeling, search and agents, and full-stack web development, and I have professional software experience from MagMutual Insurance.';

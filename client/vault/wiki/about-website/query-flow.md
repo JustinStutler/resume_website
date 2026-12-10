@@ -1,33 +1,37 @@
 ---
 id: query-flow
-title: Query Flow
+title: When You Ask a Question
 type: wiki
 parent: about-this-website
-related: [site-pages, tech-stack]
-summary: How a question to the assistant becomes an answer, a scope check, page selection from a map of the knowledge base, related-page expansion, and a grounded answer, plus what happens when something fails.
-tags: [query-flow, pipeline, scope-guard, retrieval, generation, failure-cases, rate-limits]
+related: [design-choices, site-pages, tech-stack]
+summary: How a question to the assistant becomes an answer, prepared answers for common questions, a scope check, hybrid keyword and embedding search over page sections, and a grounded answer streamed into the chat, what the chat shows while it works, how chats and 1-5 ratings are saved, and what happens when something fails.
+tags: [query-flow, pipeline, prepared-answers, scope-guard, retrieval, hybrid-search, bm25, embeddings, streaming, generation, failure-cases, rate-limits, ratings, chat-logs, token-usage]
 sources: [sop]
-last_updated: 2026-12-02
+last_updated: 2026-12-10
 ---
-# Query Flow
+# When You Ask a Question
 
-## Asking a question
+## In short
 
-1. You type into the chat bar. Your browser sends the question, along with the conversation so far, to a Flask server running on my own PC.
-2. Scope check: a model call decides whether the question is about me or this site. If it isn't, the server sends back a fixed reply and stops there.
-3. Picking pages: the model gets a tree map of the knowledge base, with each page's id, summary and tags, and picks the one to three most specific pages. Simple greetings skip this step.
-4. The server keeps only picks that are real pages, then adds the pages they link to as related, up to six pages in total.
-5. The model writes the answer from those pages only, following set rules: talk about me in the third person, plain conversational prose, links included, and a follow-up question at the end.
+1. Ready answer: the server checks the question against a short list of common questions I answered and checked myself, matching the wording or, when it is very close, the meaning. A match is sent back right away, with no model call.
+2. Scope check: a model call decides whether the question is about me or this site. If it isn't, the server sends a set reply and stops.
+3. Search: every page is split into sections. The server ranks them two ways, by matching words (BM25) and by meaning (embeddings from a small model, nomic-embed-text), and combines the two rankings. The best sections, up to eight, are kept. A follow-up question is searched together with the question before it, so it stays on the same subject. This takes a few hundredths of a second.
+4. Write the answer: the model gets those sections, the conversation so far and a short list of key facts, and is told to answer only from them. The answer appears in the chat as it is written. Longer answers are split into short titled sections. The chat also lists the site pages the sections came from, and offers one likely next question as a button that asks it.
 
-The knowledge base is the public wiki you are reading plus a private folder of source documents (resume, statement of purpose, course notes) that is never sent to the browser.
+Simple greetings and thanks get a set reply without using the model.
 
-## When something goes wrong
+## Watching it work
 
-- Off-topic questions: The assistant replies "I'm only able to answer questions about Justin Stutler: his background, education, skills, projects, and experience. Is there something about Justin I can help you with?"
-- Nothing in the pages: The assistant is told to say it doesn't have that information and to share my email, StutlerJustin@gmail.com.
-- Scope check errors: The question is let through rather than blocked.
-- Empty model replies: The server retries up to three times, then asks you to try again in a moment.
-- My PC is off or the model is stopped: The chat says the assistant is temporarily unavailable, right away instead of after retries.
-- Too slow: The chat gives up after two minutes and suggests trying again.
+The server sends each step to the chat as it happens, so a small timeline shows which step is running and how long each one took, and the light bulb at the top of the chat charges while it works. When the answer arrives, the timeline takes the color of the path the question took (the same colors as the diagram on How This Website Works), then folds into one line with the total time, tokens and model calls. It opens to show each step's time and tokens.
+
+## Ratings and saved chats
+
+Every question and answer is saved on my PC, along with its step times and token counts. No IP address is stored. Visitors can rate each answer from 1 to 5. A small script turns the saved chats and ratings into a training file, so the best-rated answers can be used to improve future models. The chat tells visitors that chats are saved.
+
+## Limits
+
+- No answer in the pages: The assistant is told to say so and share my email, StutlerJustin@gmail.com.
+- My PC is off: The chat says it's unavailable right away. The rest of the site still works.
+- Slow answers: Most answers start appearing within a few seconds and finish in about ten. The chat gives up after two minutes.
 - Too many questions: Each visitor gets 20 per minute and 100 per day, and the whole site 50 per minute and 500 per day.
-- Long answers: Detailed answers can take up to half a minute, and the chat shows a note while it waits.
+- Errors: If the scope check fails, the question is let through. If the model returns nothing, the server tries up to three times.

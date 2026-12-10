@@ -14,10 +14,9 @@ from vault_loader import (  # noqa: E402
     VAULT,
     VAULT_PATHS,
     parse_frontmatter,
-    build_index_summary,
-    expand_related,
-    MAX_CONTEXT_PAGES,
 )
+from prepared import load as load_prepared  # noqa: E402
+from search import page_chunks  # noqa: E402
 
 ROOT_ID = "justin-stutler"
 
@@ -98,32 +97,14 @@ def run():
                 errors, src in VAULT, f"Page '{pid}' source id '{src}' does not resolve"
             )
 
-    # 7. Index/tree builds and includes the root.
-    index = build_index_summary(VAULT)
-    check(errors, ROOT_ID in index, "Index summary missing root id")
-    check(
-        errors,
-        index.count("\n") + 1 >= len(VAULT) - 2,
-        "Index tree seems to be missing pages (orphans not rooted?)",
-    )
+    # 7. Every page can be searched: it gives at least one section.
+    for pid, page in VAULT.items():
+        check(errors, len(page_chunks(page)) > 0, f"Page '{pid}' gives no searchable sections")
 
-    # 8. expand_related respects the cap and returns only valid ids.
-    expanded = expand_related(VAULT, [ROOT_ID])
-    check(
-        errors,
-        len(expanded) <= MAX_CONTEXT_PAGES,
-        f"expand_related exceeded cap: {len(expanded)}",
-    )
-    check(
-        errors,
-        all(pid in VAULT for pid in expanded),
-        "expand_related returned an unknown id",
-    )
-    check(errors, expanded[0] == ROOT_ID, "expand_related dropped the seed page")
-
-    # 9. expand_related on a leaf pulls in neighbours (link-following works).
-    leaf = expand_related(VAULT, ["education-kennesaw-state-university"])
-    check(errors, len(leaf) > 1, "expand_related did not follow any related links")
+    # 8. Prepared answers only list pages that exist.
+    for answer in load_prepared().answers:
+        for pid in answer.pages:
+            check(errors, pid in VAULT, f"Prepared answer '{answer.question}' lists unknown page '{pid}'")
 
     return errors
 

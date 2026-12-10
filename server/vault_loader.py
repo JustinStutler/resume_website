@@ -15,9 +15,6 @@ VAULT_PATHS = [WIKI_PATH, SOURCES_PATH]
 # back-compat alias used by tooling; points at the public wiki root
 VAULT_PATH = WIKI_PATH
 
-# Cap on how many pages a single query may pull after link expansion.
-MAX_CONTEXT_PAGES = 6
-
 
 def _strip_quotes(value):
     """Remove a single pair of surrounding quotes from a scalar frontmatter value."""
@@ -144,69 +141,5 @@ def load_vault_roots(paths):
     return vault
 
 
-def build_index_summary(vault):
-    """Build a hierarchical tree map of the vault for the context-selection prompt.
-
-    Renders the parent/child hierarchy so the model can navigate the wiki like a
-    table of contents. Each node shows its id, summary (or title), and tags.
-    Any page whose parent is missing/unknown is treated as a top-level root.
-    """
-    # children[parent_id] -> list of page ids
-    children = {}
-    roots = []
-    for page in vault.values():
-        parent = page.get("parent", "")
-        if parent and parent in vault:
-            children.setdefault(parent, []).append(page["id"])
-        else:
-            roots.append(page["id"])
-
-    def sort_key(pid):
-        # hubs (own children) first, then alphabetical for stable output
-        return (0 if pid in children else 1, pid)
-
-    lines = []
-
-    def render(pid, depth):
-        page = vault[pid]
-        indent = "  " * depth
-        desc = page.get("summary") or page.get("title")
-        tags = ", ".join(page["tags"]) if page["tags"] else "none"
-        marker = " (source)" if page.get("type") == "source" else ""
-        lines.append(f'{indent}- "{pid}"{marker}: {desc} [tags: {tags}]')
-        for child in sorted(children.get(pid, []), key=sort_key):
-            render(child, depth + 1)
-
-    for root in sorted(roots, key=sort_key):
-        render(root, 0)
-
-    return "\n".join(lines)
-
-
-def expand_related(vault, selected_ids, max_pages=MAX_CONTEXT_PAGES):
-    """Bounded 1-hop link expansion.
-
-    Keeps the model's selected pages (validated against the vault), then pulls in
-    their `related` neighbours until `max_pages` is reached. Preserves order and
-    de-duplicates. Pure function, safe to unit test without the API.
-    """
-    result = []
-    for pid in selected_ids:
-        if pid in vault and pid not in result:
-            result.append(pid)
-
-    for pid in list(result):
-        if len(result) >= max_pages:
-            break
-        for rel in vault[pid].get("related", []):
-            if len(result) >= max_pages:
-                break
-            if rel in vault and rel not in result:
-                result.append(rel)
-
-    return result[:max_pages]
-
-
 # Load at import time (same pattern as the old context_loader.py)
 VAULT = load_vault_roots(VAULT_PATHS)
-INDEX_SUMMARY = build_index_summary(VAULT)

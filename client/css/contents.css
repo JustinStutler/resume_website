@@ -1,0 +1,28 @@
+/* Contents lists, on every page: a small timeline with a dot per entry, joined by a line. */
+:is(.journey-nav, .ed-nav) { display: flex; flex-direction: column; min-width: 0; }
+.wiki-article :is(.journey-nav, .ed-nav) > p { margin: 0 0 .75rem; color: var(--ink-soft); font-size: .875rem; }
+:is(.journey-nav, .ed-nav) button {
+    --dot: 11px; position: relative; display: flex; flex-direction: column; gap: .15rem; width: 100%; box-sizing: border-box;
+    padding: 0 0 1.35rem 1.6rem; text-align: left; font: inherit; font-size: .9rem; line-height: 1.45;
+    color: var(--ink-soft); background: none; border: 0; cursor: pointer; transition: color .15s;
+}
+:is(.journey-nav, .ed-nav) button[hidden] { display: none; }
+:is(.journey-nav, .ed-nav) button::before {
+    content: ''; position: absolute; z-index: 1; left: 0; top: .32rem; width: var(--dot); height: var(--dot); box-sizing: border-box;
+    border-radius: 50%; border: 2px solid var(--muted); background: var(--surface);
+    transition: background-color .15s, border-color .15s, box-shadow .15s;
+}
+/* The line runs down to the next entry that is showing. */
+:is(.journey-nav, .ed-nav) button:has(~ button:not([hidden]))::after {
+    content: ''; position: absolute; left: calc(var(--dot) / 2 - 1px); top: calc(.32rem + var(--dot)); bottom: -.32rem; width: 2px; background: var(--border-strong);
+}
+.contents-note { color: var(--muted); }
+:is(.journey-nav, .ed-nav) button:hover { color: var(--ink); }
+:is(.journey-nav, .ed-nav) button:hover::before { border-color: var(--ink); }
+:is(.journey-nav, .ed-nav) button[aria-current],
+:is(.journey-nav, .ed-nav) button[aria-current] .contents-note { color: var(--section-color, var(--accent)); }
+:is(.journey-nav, .ed-nav) button[aria-current]::before {
+    border-color: var(--section-color, var(--accent)); background: var(--section-color, var(--accent));
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--section-color, var(--accent)) 22%, transparent);
+}
+@media (prefers-reduced-motion: reduce) { :is(.journey-nav, .ed-nav) button, :is(.journey-nav, .ed-nav) button::before { transition: none; } }

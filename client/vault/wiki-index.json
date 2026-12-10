@@ -1,7 +1,7 @@
 {
   "home": "justin-stutler",
   "generated_from": "client/vault/wiki",
-  "count": 29,
+  "count": 31,
   "pages": {
     "justin-stutler": {
       "id": "justin-stutler",
@@ -44,7 +44,32 @@
       ],
       "parent": "justin-stutler",
       "related": [
+        "query-flow",
+        "design-choices",
         "site-pages",
+        "tech-stack"
+      ]
+    },
+    "design-choices": {
+      "id": "design-choices",
+      "path": "vault/wiki/about-website/design-choices.md",
+      "title": "Why It Works This Way",
+      "short_title": "",
+      "summary": "Why the assistant searches page sections by keywords and meaning instead of letting the model pick pages, why common questions get prepared answers, what went wrong in early versions, and why it is self-hosted.",
+      "hook": "",
+      "tags": [
+        "design",
+        "rag",
+        "retrieval",
+        "hybrid-search",
+        "prepared-answers",
+        "streaming",
+        "llm-wiki",
+        "context-rot",
+        "self-hosted"
+      ],
+      "parent": "about-this-website",
+      "related": [
         "query-flow",
         "tech-stack"
       ]
@@ -52,21 +77,30 @@
     "query-flow": {
       "id": "query-flow",
       "path": "vault/wiki/about-website/query-flow.md",
-      "title": "Query Flow",
+      "title": "When You Ask a Question",
       "short_title": "",
-      "summary": "How a question to the assistant becomes an answer, a scope check, page selection from a map of the knowledge base, related-page expansion, and a grounded answer, plus what happens when something fails.",
+      "summary": "How a question to the assistant becomes an answer, prepared answers for common questions, a scope check, hybrid keyword and embedding search over page sections, and a grounded answer streamed into the chat, what the chat shows while it works, how chats and 1-5 ratings are saved, and what happens when something fails.",
       "hook": "",
       "tags": [
         "query-flow",
         "pipeline",
+        "prepared-answers",
         "scope-guard",
         "retrieval",
+        "hybrid-search",
+        "bm25",
+        "embeddings",
+        "streaming",
         "generation",
         "failure-cases",
-        "rate-limits"
+        "rate-limits",
+        "ratings",
+        "chat-logs",
+        "token-usage"
       ],
       "parent": "about-this-website",
       "related": [
+        "design-choices",
         "site-pages",
         "tech-stack"
       ]
@@ -90,6 +124,7 @@
       "parent": "about-this-website",
       "related": [
         "query-flow",
+        "design-choices",
         "tech-stack"
       ]
     },
@@ -98,13 +133,15 @@
       "path": "vault/wiki/about-website/tech-stack.md",
       "title": "Tech Stack",
       "short_title": "",
-      "summary": "What this site runs on, a vanilla JavaScript frontend on Netlify, a Flask backend and an open-weight model served from my own PC, and a markdown knowledge base.",
+      "summary": "What this site runs on, a vanilla JavaScript frontend on Netlify, a Flask backend with hybrid search and open-weight models served from my own PC, and a markdown knowledge base.",
       "hook": "",
       "tags": [
         "tech-stack",
         "flask",
         "waitress",
         "ollama",
+        "nomic-embed-text",
+        "bm25",
         "self-hosted",
         "tailscale",
         "markdown",
@@ -115,7 +152,8 @@
       "parent": "about-this-website",
       "related": [
         "site-pages",
-        "query-flow"
+        "query-flow",
+        "design-choices"
       ]
     },
     "academics": {
@@ -638,6 +676,32 @@
         "house-prices"
       ]
     },
+    "skills-llm-applications": {
+      "id": "skills-llm-applications",
+      "path": "vault/wiki/skills/skills-llm-applications.md",
+      "title": "LLM Application Skills",
+      "short_title": "",
+      "summary": "My LLM application skills, shown by this website's AI assistant: retrieval (RAG) with hybrid keyword and embedding search, prepared answers, prompt design, grounded and streamed answers, and self-hosting models with Ollama.",
+      "hook": "",
+      "tags": [
+        "llm",
+        "rag",
+        "retrieval",
+        "hybrid-search",
+        "embeddings",
+        "bm25",
+        "ollama",
+        "prompt-design",
+        "streaming",
+        "self-hosted"
+      ],
+      "parent": "skills",
+      "related": [
+        "about-this-website",
+        "query-flow",
+        "design-choices"
+      ]
+    },
     "skills-software-engineering": {
       "id": "skills-software-engineering",
       "path": "vault/wiki/skills/skills-software-engineering.md",
@@ -696,6 +760,9 @@
       "hook": "",
       "tags": [
         "skills",
+        "llm",
+        "rag",
+        "ollama",
         "python",
         "pytorch",
         "tensorflow",
@@ -707,6 +774,7 @@
       ],
       "parent": "justin-stutler",
       "related": [
+        "skills-llm-applications",
         "skills-ai-machine-learning",
         "skills-data-science-mathematics",
         "skills-software-engineering",
