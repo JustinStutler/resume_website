@@ -6,7 +6,7 @@ import { projects } from './projects-data.js';
 import { buildFigure, buildResult } from './project-parts.js';
 import { bulbIcon, sectionIcon } from './icons.js';
 import { buildLinkButton } from './link-button.js';
-import { askAssistant, buildQuestions, exampleQuestions } from '../chat/questions.js';
+import { askAssistant, buildQuestions, exampleQuestions, openAssistant } from '../chat/questions.js';
 
 const node = (tag, cls, text) => {
     const element = document.createElement(tag);
@@ -115,13 +115,39 @@ function buildBlock(titleText, content) {
     return section;
 }
 
-// A question box and one-click examples. Both open the chat and ask.
-function buildAsk() {
-    const section = node('section', 'home-ask');
+// Which Ask AI section the home page shows:
+//   'button' - a short card whose Try it out button opens the chat at the bottom
+//   'inline' - the earlier built-in question box with example questions (kept to revert to)
+const ASK_STYLE = 'button';
+
+function buildAskTitle() {
     const title = node('h2', 'home-ask-title');
     title.id = 'home-ask-title';
     title.innerHTML = bulbIcon(24);
     title.append('Ask AI about me');
+    return title;
+}
+
+// A short pitch and one button that opens the bottom chat, ready to type.
+function buildAskButton() {
+    const section = node('section', 'home-ask home-ask-cta');
+    const title = buildAskTitle();
+    section.setAttribute('aria-labelledby', title.id);
+    const text = node('div', 'home-ask-cta-text');
+    text.append(title, node('p', 'home-ask-pitch', 'An AI assistant that has read this site answers questions about my projects, skills and experience.'));
+    const button = node('button', 'home-ask-try');
+    button.type = 'button';
+    button.innerHTML = bulbIcon(18);
+    button.append('Try it out');
+    button.addEventListener('click', openAssistant);
+    section.append(text, button);
+    return section;
+}
+
+// The earlier version: a question box and one-click examples. Both open the chat and ask.
+function buildAskInline() {
+    const section = node('section', 'home-ask');
+    const title = buildAskTitle();
     section.setAttribute('aria-labelledby', title.id);
     const form = node('form', 'home-ask-form');
     const input = node('input');
@@ -170,7 +196,7 @@ function buildFeatured() {
 export function buildHome({ interests }) {
     const root = node('div', 'home-overview');
     const { header, name } = buildHeader();
-    root.append(header, buildAsk(), buildBlock('Featured projects', buildFeatured()), buildBlock('Background', buildTimeline()), buildBlock('Bio', node('p', 'home-bio', bio)));
+    root.append(header, ASK_STYLE === 'inline' ? buildAskInline() : buildAskButton(), buildBlock('Featured projects', buildFeatured()), buildBlock('Background', buildTimeline()), buildBlock('Bio', node('p', 'home-bio', bio)));
     if (interests.length) {
         const list = node('ul', 'home-interests');
         interests.forEach(text => list.append(node('li', null, text)));

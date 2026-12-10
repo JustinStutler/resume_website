@@ -151,3 +151,19 @@ test('a rating is sent as id and number, and a failure is reported not thrown', 
     assert.equal(await sendRating('r', 'abc', 4, async () => ({ ok: false })), false);
     assert.equal(await sendRating('r', 'abc', 4, async () => { throw new TypeError('offline'); }), false);
 });
+
+test('openAssistant opens the chat without asking a question', async () => {
+    const saved = globalThis.document;
+    globalThis.document = new EventTarget();
+    try {
+        const { openAssistant, onOpen, onAsk } = await import('../client/js/chat/questions.js');
+        let opened = 0, asked = 0;
+        onOpen(() => { opened++; });
+        onAsk(() => { asked++; });
+        openAssistant();
+        assert.equal(opened, 1);
+        assert.equal(asked, 0);
+    } finally {
+        globalThis.document = saved;
+    }
+});

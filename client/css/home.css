@@ -49,6 +49,23 @@
 .home-ask .ask-question::before { content: '> '; color: var(--accent); }
 .home-ask .ask-question:hover { border-color: var(--accent); background: var(--surface-2); }
 
+/* Button version: pitch on the left, Try it out on the right (stacks on phones). */
+.home-ask-cta { display: flex; align-items: center; justify-content: space-between; gap: 1.2rem; flex-wrap: wrap; }
+.home-ask-cta-text { flex: 1 1 22rem; min-width: 0; }
+.home-ask-cta .home-ask-title { margin-bottom: .4rem; }
+.wiki-article .home-ask-pitch { margin: 0; color: var(--ink-soft); }
+.home-ask-try {
+    display: inline-flex; align-items: center; gap: .5rem; min-height: 46px; padding: 0 1.5rem; cursor: pointer;
+    font: inherit; font-weight: 600; color: var(--bg); background: var(--accent); border: 1px solid var(--accent); border-radius: 8px;
+    transition: filter .15s, transform .15s;
+}
+.home-ask-try:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.home-ask-try:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.home-ask-try .bulb { width: 18px; height: 18px; color: var(--bg); }
+.home-ask-try .bulb .bulb-ray, .home-ask-try .bulb .bulb-base { stroke: var(--bg); }
+.home-ask-try .bulb .bulb-glass { fill: none; }
+@media (max-width: 600px) { .home-ask-try { width: 100%; justify-content: center; } }
+
 /* ---------- Featured projects ---------- */
 .wiki-article .home-featured { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; list-style: none; padding: 0; margin: 0; }
 .wiki-article .home-featured li { margin: 0; }
