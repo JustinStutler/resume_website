@@ -1,6 +1,14 @@
-# Netlify response headers. Asks AI crawlers not to train on or summarize this site.
+# Netlify response headers. Asks AI crawlers not to train on or summarize this site, and sets the
+# usual browser protections. connect-src lists the chat backend (the PC, through Tailscale Funnel)
+# and the local one used in development; scripts come only from this site and one pinned library.
 /*
   X-Robots-Tag: noai, noimageai
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; script-src 'self' https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; font-src 'self'; connect-src 'self' https://desktop-lgt16dr.tail9a5c32.ts.net http://localhost:5001; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 
 /videos/*
   Cache-Control: public, max-age=604800

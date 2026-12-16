@@ -50,4 +50,4 @@ Python · Flask · Ollama · JavaScript · HTML · CSS · Netlify · Tailscale
 
 ---
 
-<sub>Designed by me, built by AI. I planned and designed everything here, and used Claude, Codex and Gemini to help build it.</sub>
+<sub>Designed by me, built by AI.</sub>
