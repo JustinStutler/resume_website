@@ -5,7 +5,7 @@
    colored stripe and ends on its right edge. Phones keep wiki.css's two-row bar. */
 @media (min-width: 641px) {
     .topbar-inner {
-        --bar-w: var(--maxw);
+        --bar-w: var(--page-maxw);
         --seg-line: var(--border-strong);
         --seg-group: color-mix(in srgb, var(--ink) 45%, transparent);
         max-width: var(--bar-w);
@@ -16,9 +16,6 @@
         align-items: stretch;
         column-gap: 0;
     }
-    /* the same widths .wiki-main uses on these pages (home.css, clear-diagrams.css) */
-    body:has(.home-overview, .academics-journey, .ed-page, .projects-layout, .project-opening) .topbar-inner { --bar-w: var(--page-maxw); }
-    body:has(.walk) .topbar-inner { --bar-w: 1400px; }
 
     /* ---------- sections ---------- */
     .topbar-controls { display: flex; align-items: stretch; gap: 0; }

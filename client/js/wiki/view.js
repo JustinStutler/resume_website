@@ -9,7 +9,7 @@ import { parseFrontmatter } from './frontmatter.js';
 import { getPageMeta, getHomeId, allPages, sectionOf } from './wikiIndex.js';
 import { rewriteLinks } from './links.js';
 import { sectionIcon, pageIcon } from './icons.js';
-import { mountDeck, unmountDeck, focusCard, activeCard, DECK_CHANGE } from './deck.js';
+import { mountDeck, unmountDeck, activeCard, DECK_CHANGE } from './deck.js';
 import { mountCollapse, unmountCollapse } from './collapse.js';
 import { buildAcademics, unmountAcademics } from './academics.js';
 import { buildProjects, unmountProjects } from './projects.js';
@@ -204,99 +204,6 @@ function mountTitleTracker(h1, cards) {
     paint(activeCard());
 }
 
-function slugify(s) {
-    return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-}
-
-// Build a sticky contents nav from a page's top-level section headers (the page's own
-// ## headings, each embedded hub's title, and any direct leaf card). Stamps a unique
-// id on each header and returns the <nav>, or null when there are too few to bother.
-// Links scroll in-page only (preventDefault keeps them off the hash router).
-function buildToc(bodyRoot) {
-    const sel = ':scope > h2, :scope > .embedded-content > .wiki-embed > .embed-title, '
-        + ':scope > .embedded-content > .wiki-card > .card-head > .card-title';
-    const heads = Array.from(bodyRoot.querySelectorAll(sel));
-    if (heads.length < 2) return null;
-
-    const nav = el('nav', 'wiki-toc');
-    nav.setAttribute('aria-label', 'Contents');
-    nav.appendChild(el('div', 'toc-title', 'Contents'));
-    const ul = el('ul');
-    const seen = new Set();
-    const entries = [];
-
-    for (const h of heads) {
-        // The label span, when there is one: a card title also holds a glyph and a
-        // pipe divider, neither of which belongs in the contents entry.
-        const labelEl = h.querySelector('.chip-label');
-        const full = (labelEl || h).textContent.trim();
-        if (!full) continue;
-        // Contents entries are chips in a narrow gutter, so a page may declare a terse
-        // `short_title` for them; the full title still heads the card itself.
-        const owner = h.closest('[data-page-id]');
-        const pid = owner && owner.dataset.pageId;
-        const ownMeta = pid ? getPageMeta(pid) : null;
-        const isPageTitle = labelEl && ownMeta && ownMeta.title.trim() === full;
-        const text = (isPageTitle && ownMeta.short_title) ? ownMeta.short_title : full;
-        let hid = 'sec-' + (slugify(text) || 'section');
-        for (let n = 2; seen.has(hid); n++) hid = 'sec-' + (slugify(text) || 'section') + '-' + n;
-        seen.add(hid);
-        h.id = hid;
-
-        // Entries that correspond to a wiki page carry that page's own glyph and
-        // section color, so the contents list reads in the same language as the page.
-        const li = el('li');
-        if (h.classList.contains('card-title')) li.className = 'toc-sub';
-        const icon = pid ? pageIcon(pid, sectionColorOf(pid), 15) : '';
-        const a = el('a', null, icon + '<span class="chip-label">' + escapeHtml(text) + '</span>');
-        if (pid) a.dataset.sectionColor = sectionColorOf(pid) || '';
-        a.href = '#';
-        a.addEventListener('click', e => {
-            e.preventDefault();
-            const target = document.getElementById(hid);
-            if (!target) return;
-            // Route through the carousel so the card it lands on is also the focused one.
-            const card = target.closest('.wiki-card');
-            if (card && focusCard(card)) return;
-            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        });
-        li.appendChild(a);
-        ul.appendChild(li);
-        const card = h.closest('.wiki-card');
-        if (card) entries.push({ a, card });
-    }
-    nav.appendChild(ul);
-    markActive(nav, entries, activeCard());
-
-    // The nav is rebuilt per page, so the listener retires itself once its own nav is
-    // off the document rather than accumulating one dead handler per navigation.
-    const onDeck = e => {
-        if (!nav.isConnected) {
-            document.removeEventListener(DECK_CHANGE, onDeck);
-            return;
-        }
-        markActive(nav, entries, e.detail.card);
-    };
-    document.addEventListener(DECK_CHANGE, onDeck);
-    return nav;
-}
-
-// Underline the contents entry whose card the carousel is currently focused on.
-function markActive(nav, entries, card) {
-    for (const entry of entries) entry.a.classList.toggle('toc-active', entry.card === card);
-}
-
-// Make `titleEl` a click-to-collapse control for `bodyEl`.
-function makeCollapsible(titleEl, bodyEl) {
-    titleEl.classList.add('collapse-toggle');
-    bodyEl.classList.add('collapsible-body');
-    titleEl.addEventListener('click', () => {
-        titleEl.classList.toggle('collapsed');
-        bodyEl.classList.toggle('collapsed');
-    });
-}
-
-// Turn each top-level <h2> inside `container` into a collapsible sub-section.
 function makeBodyHeadersCollapsible(container) {
     if (!container) return;
     for (const h of Array.from(container.querySelectorAll(':scope > h2'))) {
@@ -688,8 +595,10 @@ export async function renderPage(id) {
         const presentation = buildPresentation(id);
         if (presentation) article.insertBefore(presentation, article.querySelector(':scope > h2, :scope > h3'));
         // Make the page's own ## sections collapsible (before appending any embeds).
+        // Project pages, and plain pages with three or more sections, get the same Contents
+        // column as the section pages; shorter pages keep their collapsible sections.
         if (isProjectPage) addContents(article);
-        else makeBodyHeadersCollapsible(article);
+        else if (embedRoots.length > 0 || !addContents(article, { min: 3 })) makeBodyHeadersCollapsible(article);
         // Full descendant tree. Its cards become a vertical carousel: each one snaps
         // under the toolbar as it comes up. The document ends with the last card, so
         // there is nothing below it to scroll into.
@@ -719,10 +628,6 @@ export async function renderPage(id) {
         mountCollapse(deckCards);
         mountDeck(deckCards, TOPBAR_OFFSET);
         mountTitleTracker(h1, deckCards);
-    }
-    if (!isHome && !isTimeline && !isProjects && !isEditorial && !isSkills && !isProjectPage) {
-        const toc = buildToc(article);
-        if (toc) articleEl.appendChild(toc);
     }
 
     document.title = isHome ? HOME_TITLE : meta.title + ' · ' + SITE_NAME;

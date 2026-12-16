@@ -421,7 +421,8 @@ a:hover {
 
 /* ---------- Layout (single centered column) ---------- */
 .wiki-main {
-    max-width: var(--maxw);
+    /* one width for every page, so switching pages never moves the card or the bar */
+    max-width: var(--page-maxw);
     margin: 0 auto;
     padding: 22px 22px calc(var(--dock-bar-h) + 40px);
     min-width: 0;

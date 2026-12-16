@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { themes, esc, font } from './diagram-style.mjs';
+import { themes, esc, font, serif } from './diagram-style.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const wiki = join(here, '..', 'client', 'js', 'wiki');
@@ -18,7 +18,7 @@ const icons = Object.fromEntries([...iconSrc.matchAll(/^\s{4}(\w+): '(.+)',?$/gm
 const tint = ['prepared', 'answer', 'unsure', 'offline'];
 
 const cardW = 250, gapX = 64, pad = 28, top = 20, textW = 34, chipH = 26, chipGap = 8;
-const chipW = label => 26 + label.length * 6.7;
+const chipW = label => 34 + label.length * 6.2;   // room for the dot
 
 function wrap(text, max) {
     const lines = [''];
@@ -65,8 +65,10 @@ function card({ part, lines, chips }, i, t) {
         let cx = x + 18;
         for (const label of row) {
             const w = chipW(label), cy = firstRow + r * (chipH + chipGap);
+            // outlined pill with a dot in the card's color, like the site's skill chips
             out += `<rect x="${cx}" y="${cy}" width="${w}" height="${chipH}" rx="13" fill="none" stroke="${color}88"/>`
-                + `<text x="${cx + w / 2}" y="${cy + 17}" fill="${t.soft}" font-size="12" text-anchor="middle" ${font}>${esc(label)}</text>`;
+                + `<circle cx="${cx + 14}" cy="${cy + chipH / 2}" r="3.5" fill="${color}"/>`
+                + `<text x="${cx + 24}" y="${cy + 17}" fill="${t.soft}" font-size="12" ${font}>${esc(label)}</text>`;
             cx += w + chipGap;
         }
     });
@@ -79,12 +81,17 @@ function arrow(i, t) {
         + `<path d="M${x2} ${y}L${x2 - 8} ${y - 5}L${x2 - 8} ${y + 5}Z" fill="${t.main}"/>`;
 }
 
+// one big frame with a serif title, like the site's about page
+const OP = 18, headH = 64, W = width + OP * 2, H = OP + headH + height + OP - top;
 function render(t) {
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
+        + `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20" fill="none" stroke="${t.line}"/>`
+        + `<text x="${OP + pad}" y="${OP + 34}" fill="${t.ink}" font-size="24" ${serif}>What it runs on</text>`
+        + `<g transform="translate(${OP} ${OP + headH - top})">`
         + layouts.map((l, i) => card(l, i, t)).join('')
         + parts.slice(1).map((_, i) => arrow(i, t)).join('')
-        + '</svg>\n';
+        + '</g></svg>\n';
 }
 
 for (const [name, theme] of Object.entries(themes)) writeFileSync(join(here, `runs-on-${name}.svg`), render(theme));
-console.log('wrote', Object.keys(themes).map(n => `runs-on-${n}.svg`).join(', '), `${width}x${height}`);
+console.log('wrote', Object.keys(themes).map(n => `runs-on-${n}.svg`).join(', '), `${W}x${H}`);

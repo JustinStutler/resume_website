@@ -3,7 +3,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { themes, esc, font } from './diagram-style.mjs';
+import { themes, esc, font, serif } from './diagram-style.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const wiki = join(here, '..', 'client', 'js', 'wiki');
@@ -36,8 +36,13 @@ areas.forEach((row, r) => row.forEach((id, c) => {
 }));
 
 const width = colX(5) + colW + padX;
-const legendY = rowY(1) + boxH + 62;
-const height = legendY + 34;
+// like the site's about page: everything sits in one big frame, a serif title and a labeled key
+// box above the diagram, and a labeled outcomes box below it
+const frameBottom = rowY(1) + boxH + 18;
+const outY = frameBottom + 24, boxPad = 14, labelH = 22, pillH = 28, labeledH = boxPad + labelH + pillH + boxPad;
+const innerH = outY + labeledH;
+const OP = 18, headH = labeledH + 6;
+const W = width + OP * 2, H = OP + headH + innerH + OP;
 
 // which outcome each end box belongs to; neutral boxes are the steps along the way
 const outcome = { reply: 'answer', ready: 'prepared', refuse: 'refused', unsure: 'unsure', offline: 'offline' };
@@ -95,43 +100,52 @@ function boxSvg(n, t) {
 }
 
 // legend entries are outlined pills, like the status chips in eureka
-function pill(x, label, mark, color, t) {
+function pill(x, y, label, mark, color, t) {
     const w = 42 + label.length * 7;
-    return [w, `<rect x="${x}" y="${legendY - 14}" width="${w}" height="28" rx="14" fill="none" stroke="${color}88"/>`
-        + mark(x + 17) + `<text x="${x + 32}" y="${legendY + 4.5}" fill="${t.soft}" font-size="12.5" ${font}>${label}</text>`];
+    return [w, `<rect x="${x}" y="${y - 14}" width="${w}" height="28" rx="14" fill="none" stroke="${color}88"/>`
+        + mark(x + 17) + `<text x="${x + 32}" y="${y + 4.5}" fill="${t.soft}" font-size="12.5" ${font}>${label}</text>`];
 }
 
-function legendSvg(t) {
-    const items = [['answer', 'reply', 'Answered'], ['prepared', 'ready', 'Preset answer'], ['refused', 'refuse', 'Off topic'], ['unsure', 'unsure', 'Not on my pages'], ['offline', 'offline', 'PC is off']];
-    let x = padX, out = '';
-    for (const [key, icon, label] of items) {
-        const mark = cx => `<g transform="translate(${cx - 7} ${legendY - 7}) scale(${14 / 24})" fill="none" stroke="${t[key]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</g>`;
-        const [w, svg] = pill(x, label, mark, t[key], t);
-        out += svg; x += w + 10;
+// a hairline box with a small spaced-capital label on top, holding a row of pills
+function labeledBox(x, y, label, pills, t) {
+    let px = x + boxPad, inner = '';
+    const cy = y + boxPad + labelH + pillH / 2;
+    for (const [text, mark, color] of pills) {
+        const [w, svg] = pill(px, cy, text, mark(cy), color, t);
+        inner += svg; px += w + 8;
     }
-    x += 18;
-    const lines = [['', 'Main route', t.main], ['4 3', 'Ends early', t.soft], ['2 3', 'Reads from', t.soft]];
-    for (const [dash, label, color] of lines) {
-        const mark = cx => `<path d="M${cx - 6} ${legendY}h14" stroke="${color}" stroke-width="2"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`;
-        const [w, svg] = pill(x, label, mark, t.line.slice(0, 7), t);
-        out += svg; x += w + 10;
-    }
-    return out;
+    const w = px - 8 + boxPad - x;
+    return [w, `<rect x="${x}" y="${y}" width="${w}" height="${labeledH}" rx="14" fill="none" stroke="${t.line}"/>`
+        + `<text x="${x + boxPad + 2}" y="${y + boxPad + 9}" fill="${t.soft}" font-size="11" font-weight="700" letter-spacing="1.5" ${font}>${label}</text>` + inner];
 }
+
+const outcomePills = t => [['answer', 'reply', 'Answered'], ['prepared', 'ready', 'Preset answer'], ['refused', 'refuse', 'Off topic'], ['unsure', 'unsure', 'Not on my pages'], ['offline', 'offline', 'PC is off']]
+    .map(([key, icon, label]) => [label, cy => cx => `<g transform="translate(${cx - 7} ${cy - 7}) scale(${14 / 24})" fill="none" stroke="${t[key]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</g>`, t[key]]);
+
+// the same three line kinds and words as the site's key
+const keyPills = t => [['', 'Normal route', t.main], ['4 3', 'Ends another way', t.soft], ['2 3', 'Reading', t.soft]]
+    .map(([dash, label, color]) => [label, cy => cx => `<path d="M${cx - 6} ${cy}h14" stroke="${color}" stroke-width="2"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`, t.line.slice(0, 7)]);
 
 function render(t) {
     // the "runs on my pc" frame wraps the middle four columns, like the site's walk-home box;
     // a solid hairline with gaps cut where lines cross, so they read as passing over it
-    const hx = colX(1) - 18, hy = top - 44, hw = colX(4) + colW + 18 - hx, hh = rowY(1) + boxH + 18 - hy;
-    return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">`
-        + `<mask id="frame-gap" maskUnits="userSpaceOnUse"><rect width="${width}" height="${height}" fill="#fff"/>`
+    const hx = colX(1) - 18, hy = top - 44, hw = colX(4) + colW + 18 - hx, hh = frameBottom - hy;
+    const [keyW] = labeledBox(0, 0, 'KEY', keyPills(t), t);
+    const [, key] = labeledBox(W - OP - padX - keyW, OP, 'KEY', keyPills(t), t);
+    const [, outcomes] = labeledBox(padX, outY, 'OUTCOMES', outcomePills(t), t);
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`
+        + `<rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="20" fill="none" stroke="${t.line}"/>`
+        + `<text x="${OP + padX}" y="${OP + headH / 2 + 8}" fill="${t.ink}" font-size="24" ${serif}>How a question is answered</text>`
+        + key
+        + `<g transform="translate(${OP} ${OP + headH})">`
+        + `<mask id="frame-gap" maskUnits="userSpaceOnUse"><rect width="${width}" height="${innerH}" fill="#fff"/>`
         + edges.map(e => `<path d="${pathD(e)}" fill="none" stroke="#000" stroke-width="12"/>`).join('') + '</mask>'
         + `<rect x="${hx}" y="${hy}" width="${hw}" height="${hh}" rx="20" fill="none" stroke="${t.line}" stroke-opacity=".6" mask="url(#frame-gap)"/>`
         + `<text x="${hx + 18}" y="${hy + 25}" fill="${t.soft}" font-size="11.5" font-weight="700" letter-spacing="1.6" ${font}>RUNS ON MY PC</text>`
         + edges.map(e => edgeSvg(e, t)).join('')
         + nodes.map(n => boxSvg(n, t)).join('')
-        + legendSvg(t)
-        + '</svg>\n';
+        + outcomes
+        + '</g></svg>\n';
 }
 
 for (const [name, theme] of Object.entries(themes)) {

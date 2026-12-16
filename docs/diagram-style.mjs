@@ -16,3 +16,4 @@ export const themes = {
 
 export const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 export const font = `font-family="-apple-system,'Segoe UI',Helvetica,Arial,sans-serif"`;
+export const serif = `font-family="Georgia,'Times New Roman',serif"`;

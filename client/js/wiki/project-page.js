@@ -74,16 +74,22 @@ function box(label, content, kind) {
 let cleanup = () => {};
 export function unmountProjectPage() { cleanup(); cleanup = () => {}; }
 
-/** Moves the summary card and the write-up beside the same Contents column the other pages use,
- *  so the contents list starts at the top of the page. */
-export function addContents(article) {
+/**
+ * Moves a page's write-up beside the same Contents column the section pages use, so the contents
+ * list starts at the top. Project pages bring their summary card along; plain pages start after
+ * the title.
+ * @param {HTMLElement} article
+ * @param {{ min?: number }} [options] fewest sections worth a contents list
+ * @returns {boolean} whether the page got one
+ */
+export function addContents(article, { min = 2 } = {}) {
     unmountProjectPage();
     const headings = [...article.querySelectorAll(':scope > h2, :scope > .project-presentation')];
-    if (headings.length < 2) return;
+    const first = article.querySelector(':scope > .project-opening') || article.querySelector(':scope > h1')?.nextSibling;
+    if (headings.length < min || !first) return false;
     const body = node('div', 'ed-list project-writeup');
-    const opening = article.querySelector(':scope > .project-opening');
     const parts = [];
-    for (let part = opening; part; part = part.nextSibling) parts.push(part);
+    for (let part = first; part; part = part.nextSibling) parts.push(part);
     body.append(...parts);
     const entries = headings.map((target, i) => {
         target.id = 'part-' + i;
@@ -94,6 +100,7 @@ export function addContents(article) {
     const layout = node('div', 'ed-layout');
     layout.append(contents.nav, body);
     article.append(layout);
+    return true;
 }
 
 /** Wide tables scroll inside their own box instead of stretching the page on a phone. */

@@ -129,3 +129,6 @@
 /* phones: the long contents list still gives way on a project page */
 @media (max-width: 700px) { .ed-layout:has(.project-opening) > .ed-nav { display: none; } }
 .project-opening > * { width: 100%; max-width: none; box-sizing: border-box; align-self: stretch; }
+
+/* plain pages share the standard width; their text keeps a readable line length inside it */
+.wiki-article .article-body > :is(p, ul, ol, blockquote) { max-width: 80ch; }

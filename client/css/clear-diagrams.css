@@ -15,7 +15,6 @@
 /* with the icon beside the title the boxes need more room than the column next to the contents
    list allows, so on wide screens this page drops that short list and runs a little wider */
 @media (min-width: 901px) {
-    .wiki-main:has(.walk) { max-width: 1400px; }
     .ed-layout:has(.walk) { grid-template-columns: minmax(0, 1fr); }
     .ed-layout:has(.walk) > .ed-nav { display: none; }
 }
