@@ -43,8 +43,8 @@ const SECTION_NAV_LABEL = {
 // still flow together. The full multi-color spread lives only at the top level (section
 // nav + home index). `pageColorName` here also drives the colored page-title underline.
 const SECTION_COLOR = {
-    academics: 'red', career: 'orange', projects: 'yellow',
-    skills: 'green', 'about-this-website': 'purple'
+    academics: 'yellow', career: 'blue', projects: 'red',
+    skills: 'orange', 'about-this-website': 'purple'
 };
 
 // Per-card offset around the page's dominant color, cycled by card position. The CSS

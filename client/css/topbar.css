@@ -1,0 +1,76 @@
+/* Top bar as one segmented strip, like a row of bookmarks. Every control (home, each
+   section, the search) is its own full-height section with a line between neighbours that
+   stays visible whatever is highlighted. A stronger line splits the three groups. Hover and the
+   current page light up from the bottom edge. The strip starts just inside the article's
+   colored stripe and ends on its right edge. Phones keep wiki.css's two-row bar. */
+@media (min-width: 641px) {
+    .topbar-inner {
+        --bar-w: var(--maxw);
+        --seg-line: var(--border-strong);
+        --seg-group: color-mix(in srgb, var(--ink) 45%, transparent);
+        max-width: var(--bar-w);
+        /* .wiki-main's 22px side padding; the left adds the article's 4px stripe */
+        padding: 0 22px 0 26px;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        align-items: stretch;
+        column-gap: 0;
+    }
+    /* the same widths .wiki-main uses on these pages (home.css, clear-diagrams.css) */
+    body:has(.home-overview) .topbar-inner { --bar-w: var(--page-maxw); }
+    body:has(.walk) .topbar-inner { --bar-w: 1400px; }
+
+    /* ---------- sections ---------- */
+    .topbar-controls { display: flex; align-items: stretch; gap: 0; }
+    .tb-btn, .section-nav .sec {
+        --c: var(--accent);
+        height: auto; border: 0; border-radius: 0; background: transparent;
+        transition: background .16s, box-shadow .16s, color .16s;
+    }
+    /* home: its own section in usf green, labeled like the sections */
+    .tb-btn.tb-home { --c: var(--green); gap: 8px; padding: 0 18px 0 12px; font-weight: 500; font-size: .92rem; }
+    .tb-home svg { color: var(--green); }
+
+    .section-nav {
+        display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0;
+        width: 100%; flex: none; align-items: stretch; overflow: visible;
+        /* the group lines: tools | sections | search */
+        border-left: 2px solid var(--seg-group); border-right: 2px solid var(--seg-group);
+    }
+    .section-nav .sec { justify-content: center; padding: 0 10px; }
+    .section-nav .sec + .sec { border-left: 1px solid var(--seg-line); }
+    .section-nav .sec .chip-icon { color: var(--c, var(--muted)); }
+    .section-nav .sec-red { --c: var(--red); }
+    .section-nav .sec-orange { --c: var(--orange); }
+    .section-nav .sec-yellow { --c: var(--yellow); }
+    .section-nav .sec-green { --c: var(--green); }
+    .section-nav .sec-blue { --c: var(--blue); }
+    .section-nav .sec-purple { --c: var(--purple); }
+
+    /* search: a plain field filling its own section, no pill */
+    .search-wrap { display: flex; align-items: stretch; margin-left: 0; transition: background .16s, box-shadow .16s; }
+    #wiki-search {
+        width: 210px; height: auto; padding: 0 16px; border: 0; border-radius: 0; background: transparent;
+    }
+    #wiki-search:focus { background: transparent; }
+
+    /* ---------- highlight: a soft glow rising from the bottom edge ----------
+       painted inside the cell's own divider (padding-box), and a thin line along the bottom,
+       so the dividers and the bar's bottom edge always show through it */
+    .tb-btn, .section-nav .sec, .search-wrap { background-clip: padding-box; }
+    .tb-btn:hover, .section-nav .sec:hover, .search-wrap:hover,
+    .section-nav .sec.active, body:has(.home-overview) .tb-home, .search-wrap:focus-within {
+        color: var(--ink); border-color: var(--seg-line);
+        background: linear-gradient(to top, color-mix(in srgb, var(--c, var(--accent)) 16%, transparent), transparent 85%);
+        box-shadow: inset 0 -1px 0 color-mix(in srgb, var(--c, var(--accent)) 45%, var(--seg-line));
+    }
+    /* the current page is the same glow, a touch stronger, so hover stays the lighter of the two */
+    .section-nav .sec.active, body:has(.home-overview) .tb-home, .search-wrap:focus-within {
+        background: linear-gradient(to top, color-mix(in srgb, var(--c, var(--accent)) 22%, transparent), transparent 90%);
+    }
+    /* the neighbour lines never give way to a highlight */
+    .section-nav .sec + .sec:is(:hover, .active) { border-left-color: var(--seg-line); }
+}
+@media (min-width: 641px) and (max-width: 900px) {
+    #wiki-search { width: 150px; }
+}

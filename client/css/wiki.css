@@ -51,13 +51,15 @@
     /* Each section keeps its own color on its pages; cards vary it by lightness only
        (see .wiki-card). Every stop clears 3:1 against --bg. */
     --red: #E8896B;
-    /* clay      → Academics, and errors and refusals */
+    /* clay      → Projects, and errors and refusals */
     --orange: #E0A458;
-    /* amber     → Career */
+    /* amber     → Skills */
     --yellow: #D6C06B;
-    /* wheat     → Projects */
+    /* usf gold  → Academics */
+    --blue: #7FAED8;
+    /* steel blue→ Career */
     --purple: #C78CA6;
-    /* dusty rose→ About; Skills uses the green */
+    /* dusty rose→ About; green belongs to Home */
 
     /* Gold: a soft warm light, like a 2700K lamp in a dim room. */
     --accent: #F3D9AB;
@@ -246,6 +248,7 @@ a:hover {
 .sec-orange { --c: var(--orange); }
 .sec-yellow { --c: var(--yellow); }
 .sec-green { --c: var(--green); }
+.sec-blue { --c: var(--blue); }
 .sec-purple { --c: var(--purple); }
 
 .section-nav .sec .chip-icon {
@@ -446,19 +449,19 @@ a:hover {
 }
 
 .wiki-article[data-section="academics"] {
-    --section-color: var(--red);
-}
-
-.wiki-article[data-section="career"] {
-    --section-color: var(--orange);
-}
-
-.wiki-article[data-section="projects"] {
     --section-color: var(--yellow);
 }
 
+.wiki-article[data-section="career"] {
+    --section-color: var(--blue);
+}
+
+.wiki-article[data-section="projects"] {
+    --section-color: var(--red);
+}
+
 .wiki-article[data-section="skills"] {
-    --section-color: var(--green);
+    --section-color: var(--orange);
 }
 
 .wiki-article[data-section="about-this-website"] {
@@ -477,19 +480,19 @@ a:hover {
 
 /* Section color token, resolved from a node's top-level section (home index, hubs). */
 [data-section-color="academics"] {
-    --sc: var(--red);
-}
-
-[data-section-color="career"] {
-    --sc: var(--orange);
-}
-
-[data-section-color="projects"] {
     --sc: var(--yellow);
 }
 
+[data-section-color="career"] {
+    --sc: var(--blue);
+}
+
+[data-section-color="projects"] {
+    --sc: var(--red);
+}
+
 [data-section-color="skills"] {
-    --sc: var(--green);
+    --sc: var(--orange);
 }
 
 [data-section-color="about-this-website"] {

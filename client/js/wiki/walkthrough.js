@@ -181,13 +181,16 @@ export function buildWalkthrough() {
     next.addEventListener('click', () => { playing = false; go(nextPosition(position)); });
     play.addEventListener('click', () => { playing = !playing; cancelAnimationFrame(frame); paintControls(); placeToken(); arrive(); });
 
-    // the line key gets its own small labeled box above the diagram, on the right; the
-    // situation chips and the playback buttons share the row under it
-    const key = node('div', 'walk-key');
-    key.append(node('p', 'walk-key-label', 'Key'), buildLegend());
+    // each group of chips sits in its own small labeled box: the key above the diagram on the
+    // right, the scenarios and the playback controls in the row under it
+    const box = (label, content, kind) => {
+        const group = node('div', 'walk-box walk-box-' + kind);
+        group.append(node('p', 'walk-box-label', label), content);
+        return group;
+    };
     const bar = node('div', 'walk-bar');
-    bar.append(tabs, controls);
-    root.append(key, diagram, bar, panel);
+    bar.append(box('Scenarios', tabs, 'scenarios'), box('Controls', controls, 'controls'));
+    root.append(box('Key', buildLegend(), 'key'), diagram, bar, panel);
 
     const resized = new ResizeObserver(() => { layout(); cancelAnimationFrame(frame); placeToken(); arrive(); });
     resized.observe(diagram);

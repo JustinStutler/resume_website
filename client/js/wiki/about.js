@@ -41,7 +41,7 @@ function buildParts() {
 /** @returns {{ meta: { id: string, title: string }, body: HTMLElement }[]} */
 export function buildAbout() {
     return [
-        { meta: { id: 'follow', title: 'How a Question Is Answered' }, contents: { note: 'See it work' }, body: buildWalkthrough() },
+        { meta: { id: 'follow', title: 'Interactive Visual Diagram' }, contents: { note: 'See it work' }, body: buildWalkthrough() },
         { meta: { id: 'ideas', title: 'The Ideas Behind It' }, contents: { note: 'Why' }, body: buildIdeas() },
         { meta: { id: 'parts', title: 'What It Runs On' }, contents: { note: 'Tools' }, body: buildParts() }
     ];
