@@ -5,12 +5,12 @@
 
 // Boxes are plain; only the outcome boxes have a color. Each situation (a path through the
 // boxes) has ONE color, used for its dot, its lines and its tab, and the chat's step timeline
-// uses the same colors: green answered, light green ready answer, red off topic, gold not sure,
+// uses the same colors: green answered, gold preset answer, red off topic, orange not sure,
 // gray offline. `what` and `why` are the pop-up.
 export const nodes = [
     { id: 'question', color: 'ink-soft', title: 'Your question', note: 'In your browser',
       what: 'You type a question in the chat. It goes to a small server on my PC.', why: 'The website and the AI are separate, so the site keeps working even when the AI is off.' },
-    { id: 'prepared', color: 'ink-soft', title: 'Ready answer?', note: 'Asked often',
+    { id: 'prepared', color: 'ink-soft', title: 'Preset query?', note: 'Asked often',
       what: 'The server checks the question against a short list of common questions I answered myself.', why: 'Common questions get a checked answer right away, with no AI needed.' },
     { id: 'scope', color: 'ink-soft', title: 'Is it on topic?', note: 'Yes or no',
       what: 'The AI decides if the question is about me or this site.', why: 'Stopping early keeps the assistant on topic and saves time.' },
@@ -22,7 +22,7 @@ export const nodes = [
       what: 'The answer shows up in the chat, with the pages it came from and the time each step took.', why: 'You can open those pages and check it yourself.' },
     { id: 'offline', color: 'path-offline', title: 'Offline note', note: 'Try again later',
       what: 'If my PC is off, the chat says so and gives you my email.', why: 'A clear message is better than a spinner that never ends.' },
-    { id: 'ready', color: 'path-prepared', title: 'Ready answer', note: 'Written by me',
+    { id: 'ready', color: 'path-prepared', title: 'Preset answer', note: 'Written by me',
       what: 'The answer I wrote for that question, sent straight back.', why: 'Instant, and I know every word of it is right.' },
     { id: 'refuse', color: 'path-refused', title: 'Polite no', note: 'Stops here',
       what: 'Off-topic questions get the same short reply every time.', why: 'The server sends it, not the AI, so nobody can talk it into saying something else.' },
@@ -56,8 +56,8 @@ export const scenarios = [
         steps: [
             { at: 'question', title: 'You ask a question', text: 'Your browser sends it to a server running on my own PC.',
               shows: { quote: 'Tell me about the house prices project' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a ready answer?', text: 'Not for this one, so the AI is needed.',
-              shows: { quote: 'Ready answer: none for this question' } },
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'Not for this one, so the AI is needed.',
+              shows: { quote: 'Preset answer: none for this question' } },
             { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'The AI answers only yes or no. This one is about my project, so it goes on.',
               shows: { quote: 'On topic: yes' } },
             { at: 'search', via: 'scope-search', uses: ['wiki-search'], title: 'Search my pages', text: 'The server finds the 8 best-matching sections by words and by meaning. These are the pages they came from.',
@@ -73,8 +73,8 @@ export const scenarios = [
         steps: [
             { at: 'question', title: 'You ask something people often ask', text: 'It starts the same way as any other question.',
               shows: { quote: 'Which Connect 4 agent won?' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a ready answer?', text: 'Yes. It matches one of the questions I answered myself.',
-              shows: { quote: 'Ready answer: found one' } },
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'Yes. It matches one of the questions I answered myself.',
+              shows: { quote: 'Preset answer: found one' } },
             { at: 'ready', via: 'prepared-ready', title: 'It comes back right away', text: 'No AI step at all, so it arrives almost instantly.',
               shows: { quote: 'The Transformer DQN with prioritized experience replay won Justin’s Connect 4 tournament at 1282.2 Elo, 201 Elo above the plain Transformer DQN.' } }
         ]
@@ -84,8 +84,8 @@ export const scenarios = [
         steps: [
             { at: 'question', title: 'Someone asks about something else', text: 'It takes the same first steps as any other question.',
               shows: { quote: 'What is the capital of France?' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a ready answer?', text: 'No, so it goes to the AI.',
-              shows: { quote: 'Ready answer: none for this question' } },
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'No, so it goes to the AI.',
+              shows: { quote: 'Preset answer: none for this question' } },
             { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'It isn’t, so it never reaches my pages or the answer step.',
               shows: { quote: 'On topic: no' } },
             { at: 'refuse', via: 'scope-refuse', title: 'A set reply goes back', text: 'The server sends the same words every time. The AI doesn’t write it, so it can’t be talked out of it.',
@@ -97,8 +97,8 @@ export const scenarios = [
         steps: [
             { at: 'question', title: 'A fair question I never wrote about', text: 'It’s about me, but no page covers it.',
               shows: { quote: 'What is Justin’s favorite movie?' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a ready answer?', text: 'No, so it goes to the AI.',
-              shows: { quote: 'Ready answer: none for this question' } },
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'No, so it goes to the AI.',
+              shows: { quote: 'Preset answer: none for this question' } },
             { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'Yes, so it goes on.',
               shows: { quote: 'On topic: yes' } },
             { at: 'search', via: 'scope-search', uses: ['wiki-search'], title: 'Search my pages', text: 'The search always returns its closest sections, but none of them mention movies.',

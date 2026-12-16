@@ -1,0 +1,48 @@
+/* Home: the original look (serif titles with the green rule, gold Ask AI card), plus two things
+   kept from the clear-card trial: each section sits in its own card, and the interests are
+   outlined chips with a colored dot. */
+.home-overview .home-block {
+    margin-top: 28px; padding: 6px 42px 30px;
+    border: 1px solid var(--card-border); border-radius: 14px;
+}
+/* the title's own top gap is the card's padding now. titles are centered, so the green rule
+   under them fades out evenly on both sides instead of trailing off to the right */
+#wiki-article .home-overview .home-block .home-section-title {
+    margin-top: 1.1rem; text-align: center;
+    background-image: linear-gradient(90deg, transparent 0, var(--rule-c, var(--border)) 22%, var(--rule-c, var(--border)) 78%, transparent 100%);
+}
+/* body text sits a little inside its title */
+#wiki-article .home-overview .home-bio { padding-inline: 14px; }
+/* the chips center under their centered title */
+#wiki-article .home-overview .home-interests { justify-content: center; }
+
+#wiki-article .home-overview .home-interests li {
+    --c: var(--muted); display: inline-flex; align-items: center; gap: .5rem;
+    padding: .38rem .85rem .38rem .7rem; font-size: .88rem; line-height: 1;
+    border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+}
+/* a dot per chip, cycling through the usf green and gold and the section colors */
+#wiki-article .home-overview .home-interests li::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+#wiki-article .home-overview .home-interests li:nth-child(5n+1) { --c: var(--green); }
+#wiki-article .home-overview .home-interests li:nth-child(5n+2) { --c: var(--accent); }
+#wiki-article .home-overview .home-interests li:nth-child(5n+3) { --c: var(--red); }
+#wiki-article .home-overview .home-interests li:nth-child(5n+4) { --c: var(--orange); }
+#wiki-article .home-overview .home-interests li:nth-child(5n) { --c: var(--purple); }
+
+/* timeline: the years sit stacked in a narrow column, centered on the picture, so the
+   text gets the room; the dot and line move left with the narrower column */
+@media (min-width: 701px) {
+    .wiki-article .home-overview .home-stop { grid-template-columns: 44px 34px 64px minmax(0, 1fr); }
+    .home-overview .home-years {
+        display: flex; flex-direction: column; justify-content: center; align-items: flex-end; gap: 2px;
+        height: 64px; padding: 0 10px 0 0; font-size: .74rem; line-height: 1.2;
+    }
+    .home-overview .home-stop::before { left: 55px; }
+    .home-overview .home-stop:not(:last-child)::after { left: 60.5px; }
+}
+
+@media (max-width: 700px) {
+    .home-overview .home-block { padding: 4px 16px 18px; }
+    /* phones keep the years on one line */
+    .home-overview .home-years span + span::before { content: ' - '; }
+}

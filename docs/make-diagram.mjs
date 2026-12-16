@@ -12,10 +12,7 @@ const wiki = join(here, '..', 'client', 'js', 'wiki');
 const dataSrc = readFileSync(join(wiki, 'walkthrough-data.js'), 'utf8');
 const data = await import('data:text/javascript,' + encodeURIComponent(dataSrc));
 
-// readme wording only; the live site keeps its own labels
-const renamed = { prepared: 'Preset query?', ready: 'Preset answer' };
-const nodes = data.nodes.map(n => renamed[n.id] ? { ...n, title: renamed[n.id] } : n);
-const { edges } = data;
+const { nodes, edges } = data;
 
 // icons are private to walk-diagram.js, so lift them out of the source text
 const iconSrc = readFileSync(join(wiki, 'walk-diagram.js'), 'utf8');

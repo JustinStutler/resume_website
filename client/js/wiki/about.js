@@ -1,5 +1,5 @@
 // How This Website Works: the moving diagram, the ideas behind it, and what it runs on.
-import { ideas, parts, more } from './about-data.js';
+import { ideas, parts } from './about-data.js';
 import { buildWalkthrough } from './walkthrough.js';
 import { walkIcon } from './walk-diagram.js';
 import { node } from './project-parts.js';
@@ -28,25 +28,20 @@ function buildParts() {
     for (const part of parts) {
         const item = colored('li', '', part.color);
         item.innerHTML = walkIcon(part.icon);
-        item.append(node('strong', '', part.title), node('span', '', part.text), node('span', 'about-tools', part.tools));
+        // each tool is its own chip, like the readme diagram
+        const tools = node('span', 'about-tools');
+        tools.append(...part.tools.split(', ').map(tool => node('span', 'about-tool', tool)));
+        item.append(node('strong', '', part.title), node('span', '', part.text), tools);
         list.append(item);
     }
-    const notes = node('p', 'about-more', 'Want more detail? Read about ');
-    more.forEach(({ id, label }, i) => {
-        const link = node('a', '', label);
-        link.href = '#/wiki/' + id;
-        if (i > 0) notes.append(i === more.length - 1 ? ' or ' : ', ');
-        notes.append(link);
-    });
-    notes.append('.');
-    root.append(list, notes);
+    root.append(list);
     return root;
 }
 
 /** @returns {{ meta: { id: string, title: string }, body: HTMLElement }[]} */
 export function buildAbout() {
     return [
-        { meta: { id: 'follow', title: 'Follow a Question' }, contents: { note: 'See it work' }, body: buildWalkthrough() },
+        { meta: { id: 'follow', title: 'How a Question Is Answered' }, contents: { note: 'See it work' }, body: buildWalkthrough() },
         { meta: { id: 'ideas', title: 'The Ideas Behind It' }, contents: { note: 'Why' }, body: buildIdeas() },
         { meta: { id: 'parts', title: 'What It Runs On' }, contents: { note: 'Tools' }, body: buildParts() }
     ];

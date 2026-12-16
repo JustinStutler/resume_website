@@ -1,6 +1,6 @@
 // The parts of How This Website Works below the moving diagram. The full notes are the wiki pages in `more`.
 export const ideas = [
-    { color: 'accent', title: 'Ready answers first', text: 'Questions people ask often get an answer I wrote and checked myself, right away.',
+    { color: 'accent', title: 'Preset answers first', text: 'Questions people ask often get an answer I wrote and checked myself, right away.',
       how: 'The question is matched by its wording, or by its meaning when it is very close. Anything else goes on to the AI, since a near miss would answer the wrong question.' },
     { color: 'green', title: 'Look it up, don’t guess', text: 'The server finds the sections of my pages that fit, and the AI answers from them, like an open-book test.',
       how: 'This is retrieval-augmented generation (RAG). Sections are ranked by matching words (BM25) and by meaning (embeddings), and the two rankings are combined. It takes a few hundredths of a second.' },
@@ -18,9 +18,3 @@ export const parts = [
     { color: 'green', icon: 'wiki', title: 'Pages', text: 'What the AI can read about me, in plain text files.', tools: 'Markdown' }
 ];
 
-export const more = [
-    { id: 'query-flow', label: 'the steps' },
-    { id: 'design-choices', label: 'why I built it this way' },
-    { id: 'site-pages', label: 'how the pages load' },
-    { id: 'tech-stack', label: 'the full tech stack' }
-];

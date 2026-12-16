@@ -669,7 +669,8 @@ export async function renderPage(id) {
         while (h1.nextSibling) intro.appendChild(h1.nextSibling);
         const custom = id === 'career' ? buildCareer()
             : id === 'about-this-website' && features['question-walkthrough'] ? buildAbout() : null;
-        article.appendChild(buildEditorial({ h1, sectionId: sectionColorOf(id), introHtml: intro.innerHTML,
+        // the about page's diagrams explain it on their own, so its wiki intro is left off here
+        article.appendChild(buildEditorial({ h1, sectionId: sectionColorOf(id), introHtml: custom && id === 'about-this-website' ? '' : intro.innerHTML,
             children: custom || embedRoots.map(m => ({ meta: m, html: stripLeadingH1(mdToHtml(bodyCache.get(m.path) || '')) })) }));
     } else if (isProjects) {
         h1.textContent = 'Projects';

@@ -103,7 +103,10 @@ function buildTimeline() {
     for (const entry of background) {
         const item = node('li', 'home-stop');
         item.dataset.kind = entry.kind;
-        item.append(node('span', 'home-years', entry.years), buildThumb(entry), richText('p', 'home-stop-text', entry.text));
+        // a range stacks its two years, so the column stays narrow
+        const years = node('span', 'home-years');
+        years.append(...entry.years.split(' - ').map(year => node('span', null, year)));
+        item.append(years, buildThumb(entry), richText('p', 'home-stop-text', entry.text));
         list.append(item);
     }
     return list;
@@ -196,7 +199,7 @@ function buildFeatured() {
 export function buildHome({ interests }) {
     const root = node('div', 'home-overview');
     const { header, name } = buildHeader();
-    root.append(header, ASK_STYLE === 'inline' ? buildAskInline() : buildAskButton(), buildBlock('Featured projects', buildFeatured()), buildBlock('Background', buildTimeline()), buildBlock('Bio', node('p', 'home-bio', bio)));
+    root.append(header, ASK_STYLE === 'inline' ? buildAskInline() : buildAskButton(), buildBlock('Projects', buildFeatured()), buildBlock('Background', buildTimeline()), buildBlock('Bio', node('p', 'home-bio', bio)));
     if (interests.length) {
         const list = node('ul', 'home-interests');
         interests.forEach(text => list.append(node('li', null, text)));

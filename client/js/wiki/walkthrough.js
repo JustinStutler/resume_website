@@ -1,7 +1,7 @@
 // The moving diagram on How This Website Works: a question travels through the chat's steps,
 // one situation after another, in a loop.
 import { nodes, scenarios } from './walkthrough-data.js';
-import { buildDiagram, pathColor } from './walk-diagram.js';
+import { buildDiagram, pathColor, walkIcon } from './walk-diagram.js';
 import { node } from './project-parts.js';
 
 const TRAVEL_MS = 420;
@@ -70,7 +70,7 @@ export function buildWalkthrough() {
     const reduced = matchMedia('(prefers-reduced-motion: reduce)');
     const root = node('div', 'walk');
     root.setAttribute('role', 'group');
-    root.setAttribute('aria-label', 'Follow a question through the chat');
+    root.setAttribute('aria-label', 'How a question is answered');
 
     let position = { scenario: 0, step: 0 };
     let playing = !reduced.matches;
@@ -86,7 +86,10 @@ export function buildWalkthrough() {
     tabs.setAttribute('role', 'group');
     tabs.setAttribute('aria-label', 'Situations');
     const tabButtons = scenarios.map((scenario, i) => {
-        const button = node('button', 'walk-tab', scenario.label);
+        // the tab doubles as the color key: it carries the icon of the box its situation ends in
+        const button = node('button', 'walk-tab');
+        button.innerHTML = walkIcon(scenario.steps.at(-1).at);
+        button.append(scenario.label);
         button.type = 'button';
         button.style.setProperty('--node', pathColor(scenario));
         button.addEventListener('click', () => go({ scenario: i, step: 0 }, true));
@@ -178,9 +181,13 @@ export function buildWalkthrough() {
     next.addEventListener('click', () => { playing = false; go(nextPosition(position)); });
     play.addEventListener('click', () => { playing = !playing; cancelAnimationFrame(frame); paintControls(); placeToken(); arrive(); });
 
+    // the line key gets its own small labeled box above the diagram, on the right; the
+    // situation chips and the playback buttons share the row under it
+    const key = node('div', 'walk-key');
+    key.append(node('p', 'walk-key-label', 'Key'), buildLegend());
     const bar = node('div', 'walk-bar');
     bar.append(tabs, controls);
-    root.append(bar, diagram, buildLegend(), panel);
+    root.append(key, diagram, bar, panel);
 
     const resized = new ResizeObserver(() => { layout(); cancelAnimationFrame(frame); placeToken(); arrive(); });
     resized.observe(diagram);

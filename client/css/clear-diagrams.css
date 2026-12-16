@@ -1,0 +1,128 @@
+/* Clear-card diagrams: the About page walkthrough and parts, drawn like the readme pictures
+   (docs/make-diagram.mjs). Transparent cards, hairline borders, color only on borders, icons
+   and lines, icon tiles beside the titles, pill chips, small spaced-capital labels.
+   Loaded after interactive.css, which keeps the layout; this file only restyles. */
+:root {
+    --cd-sans: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif;
+    --cd-hair: color-mix(in srgb, var(--muted) 60%, transparent);
+    --cd-tile: 15%;
+    --cd-chip: 55%;
+    /* usf colors for the outcomes, matching the readme: preset answers are gold, not sure is orange */
+    --path-prepared: var(--accent);
+    --path-unsure: var(--orange);
+}
+
+/* with the icon beside the title the boxes need more room than the column next to the contents
+   list allows, so on wide screens this page drops that short list and runs a little wider */
+@media (min-width: 901px) {
+    .wiki-main:has(.walk) { max-width: 1400px; }
+    .ed-layout:has(.walk) { grid-template-columns: minmax(0, 1fr); }
+    .ed-layout:has(.walk) > .ed-nav { display: none; }
+}
+
+/* ---------- Tabs, buttons and legend: outlined pills ---------- */
+.walk-tab, .walk-button {
+    min-height: 34px; padding: .3rem .95rem; border-radius: 999px; background: transparent;
+    font: 500 .84rem/1 var(--cd-sans); color: var(--ink-soft); border: 1px solid var(--cd-hair);
+}
+.walk-tab { border-color: color-mix(in srgb, var(--node) var(--cd-chip), transparent); }
+.walk-tab::before { display: none; }
+.walk-tab svg { width: 14px; height: 14px; flex: none; color: var(--node); }
+/* the key: a small framed box at the top right, labeled like "RUNS ON MY PC" */
+.walk-key {
+    width: fit-content; margin: 0 0 .9rem auto; padding: 10px 12px 12px;
+    border: 1px solid var(--cd-hair); border-radius: 14px;
+}
+.wiki-article .walk-key-label { margin: 0 0 8px 2px; font: 700 .7rem/1 var(--cd-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.wiki-article .walk-key .walk-legend { margin: 0; }
+/* situation chips on the left and back, play, next on the right, under the diagram */
+.walk-bar { align-items: center; margin-top: 1.1rem; }
+@media (max-width: 900px) {
+    .walk-key { order: 1; margin: 1rem 0 0; }
+    .walk-bar { margin-top: 0; }
+}
+
+/* the page title already says what this is, so the first section's own heading is only for screen readers */
+#ed-follow .ed-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.walk-tab:hover, .walk-button:hover { background: color-mix(in srgb, var(--node, var(--muted)) 10%, transparent); color: var(--ink); }
+.walk-tab[aria-pressed="true"] { color: var(--ink); border-color: var(--node); background: color-mix(in srgb, var(--node) 12%, transparent); }
+
+.wiki-article .walk-legend { gap: .5rem; margin-top: .5rem; }
+.wiki-article .walk-legend li {
+    padding: .35rem .8rem; gap: .5rem; border: 1px solid var(--cd-hair); border-radius: 999px;
+    font: 400 .8rem/1 var(--cd-sans); color: var(--ink-soft);
+}
+.walk-swatch { width: 8px; height: 8px; border-radius: 50%; }
+.walk-dash { width: 16px; }
+
+/* ---------- Frame: "RUNS ON MY PC" ---------- */
+.walk-diagram { column-gap: 34px; }
+/* the frame wraps the middle four columns; same sum as interactive.css, for the 34px gap */
+.walk-home { inset: 0 calc((100% - 170px) / 6 + 17px); background: transparent; border: 1px solid var(--cd-hair); border-radius: 20px; }
+.walk-home span { top: 12px; left: 18px; font: 700 .7rem/1 var(--cd-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+
+/* ---------- Boxes: icon tile on the left, title and note beside it ---------- */
+.walk-node {
+    display: grid; grid-template-columns: 32px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 10px; row-gap: 2px;
+    align-content: center; align-items: center; justify-items: start; text-align: left;
+    min-height: 72px; padding: .6rem .75rem; background: transparent;
+    border: 1.5px solid var(--cd-hair); border-radius: 14px;
+}
+/* outcome boxes keep their color on the border only */
+.walk-node:is(.walk-node-reply, .walk-node-ready, .walk-node-refuse, .walk-node-unsure, .walk-node-offline) {
+    border-color: color-mix(in srgb, var(--node) 85%, transparent);
+}
+.walk-node svg {
+    grid-row: 1 / span 2; box-sizing: content-box; width: 20px; height: 20px; padding: 6px; margin: 0;
+    border-radius: 9px; background: color-mix(in srgb, var(--node) var(--cd-tile), transparent);
+}
+.walk-node strong { font: 600 .9rem/1.25 var(--cd-sans); color: var(--ink); align-self: end; }
+.walk-node > span { font: 400 .76rem/1.3 var(--cd-sans); color: var(--ink-soft); align-self: start; }
+.walk-node:hover { border-color: var(--node); }
+/* the step being shown: colored border, tinted tile and a thin ring instead of a filled glow */
+.walk-node.is-done { border-color: var(--path); }
+.walk-node.is-here, .walk-node.is-read { background: transparent; border-color: var(--path); }
+.walk-node.is-here { box-shadow: 0 0 0 3px color-mix(in srgb, var(--path) 22%, transparent); }
+.walk-node:is(.is-here, .is-done, .is-read) svg { color: var(--path); background: color-mix(in srgb, var(--path) 20%, transparent); }
+
+.walk-edge-label { font: 400 .76rem/1.2 var(--cd-sans); }
+.walk-token { stroke: var(--surface); }
+
+/* ---------- Step panel and pop-ups ---------- */
+.walk-panel { background: transparent; border: 1px solid var(--cd-hair); border-radius: 14px; }
+.wiki-article .walk-count { font: 700 .7rem/1.6 var(--cd-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.wiki-article .walk-title { font: 600 1.15rem/1.3 var(--cd-sans); }
+.wiki-article .walk-pages li { border-radius: 999px; border-color: var(--cd-hair); font: 400 .82rem/1.4 var(--cd-sans); padding: .3rem .85rem; }
+.walk-tip { background: var(--surface); border-radius: 12px; }
+
+/* ---------- The ideas behind it ---------- */
+.about-idea { background: transparent; border: 1.5px solid var(--cd-hair); border-top: 1.5px solid var(--cd-hair); border-radius: 14px; }
+.wiki-article .about-idea h3 { font: 600 1rem/1.3 var(--cd-sans); }
+.about-idea summary { font: 500 .85rem/1.4 var(--cd-sans); }
+
+/* ---------- What it runs on: same cards, tools as chips ---------- */
+.wiki-article .about-parts li {
+    display: grid; grid-row: auto; grid-template-rows: none; grid-template-columns: 32px minmax(0, 1fr);
+    column-gap: 10px; align-content: start; padding: 1rem 1.05rem 1.1rem;
+    background: transparent; border: 1.5px solid var(--cd-hair); border-radius: 14px;
+}
+.about-parts svg {
+    box-sizing: content-box; width: 20px; height: 20px; padding: 6px; margin: 0; border-radius: 9px;
+    background: color-mix(in srgb, var(--node) var(--cd-tile), transparent);
+}
+.about-parts strong { align-self: center; font: 600 .95rem/1.3 var(--cd-sans); color: var(--ink); }
+.about-parts li > span:not(.about-tools) { grid-column: 1 / -1; margin-top: .7rem; font: 400 .86rem/1.5 var(--cd-sans); }
+.about-parts li:not(:last-child)::after { content: ''; right: -26px; width: 14px; height: 2px; background: var(--green); }
+.about-parts .about-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: .8rem; font: inherit; }
+.about-parts .about-tool {
+    display: inline-block; margin: 0; padding: .3rem .7rem; border-radius: 999px;
+    font: 400 .76rem/1 var(--cd-sans); color: var(--ink-soft);
+    border: 1px solid color-mix(in srgb, var(--node) var(--cd-chip), transparent);
+}
+.about-parts li { grid-template-rows: auto auto 1fr; }
+@media (max-width: 900px) {
+    .about-parts li:not(:last-child)::after { right: 50%; bottom: -22px; top: auto; width: 2px; height: 14px; transform: translateX(50%); }
+}
+/* with its heading hidden, the first section starts right under the page title */
+.ed-layout:has(#ed-follow) { margin-top: 1rem; }
+#ed-follow .walk { margin-top: 0; }

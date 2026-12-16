@@ -162,7 +162,6 @@
 .about-parts strong { font-weight: 500; }
 .about-parts span { margin-top: .25rem; font-size: .88rem; line-height: 1.5; color: var(--ink-soft); }
 .about-parts .about-tools { margin-top: 0; padding-top: .6rem; font: .78rem/1.6 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--ink); }
-.wiki-article .about-more { margin: 1.4rem 0 0; color: var(--ink-soft); font-size: .95rem; }
 
 @media (max-width: 900px) {
     .walk-diagram {

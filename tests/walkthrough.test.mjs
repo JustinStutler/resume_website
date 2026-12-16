@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { nodes, edges, scenarios } from '../client/js/wiki/walkthrough-data.js';
 import { nextPosition, previousPosition, readingTime } from '../client/js/wiki/walkthrough.js';
 import { edgePoints, litDashes } from '../client/js/wiki/walk-diagram.js';
-import { more } from '../client/js/wiki/about-data.js';
 import { parseFacts } from '../client/js/wiki/project-page.js';
 
 const edgeOf = id => edges.find(edge => edge.id === id);
@@ -62,12 +61,6 @@ test('lines join facing boxes straight and others with a bend', () => {
     assert.deepEqual(edgePoints(box(0, 0), box(150, 0)), [[100, 25], [150, 25]]);
     assert.deepEqual(edgePoints(box(0, 100), box(0, 0)), [[50, 100], [50, 50]]);
     assert.deepEqual(edgePoints(box(0, 0), box(150, 100)), [[88, 50], [88, 75], [200, 75], [200, 100]]);
-});
-
-test('the page still links to every full note about the site', async () => {
-    const index = JSON.parse(await read('../client/vault/wiki-index.json'));
-    const ids = Object.values(index.pages).filter(page => page.parent === 'about-this-website').map(page => page.id);
-    assert.deepEqual(more.map(link => link.id).sort(), ids.sort());
 });
 
 test('quoted set replies match what the chat really says', async () => {
