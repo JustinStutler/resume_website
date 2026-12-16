@@ -24,10 +24,16 @@ The site is a wiki of pages about my education, projects, and work. The chat at 
 
 When you ask a question:
 
-1. Common questions get a prepared, hand-checked answer right away.
-2. A model call checks that the question is about Justin. If not, it declines.
-3. Hybrid search (BM25 keywords plus nomic-embed-text embeddings) finds the page sections that fit the question.
-4. The model answers using only those sections, streamed into the chat as it writes.
+1. **Prepared answers.** Common questions get a hand-checked answer right away.
+2. **Scope guard.** A model call checks that the question is about Justin. If not, it declines.
+3. **Hybrid search.** BM25 keyword search and nomic-embed-text embeddings each rank the wiki sections, and the two rankings are merged with reciprocal rank fusion.
+4. **Grounded answer.** Qwen 2.5 14B (served locally by Ollama) answers using only those sections, streamed into the chat as it writes.
+
+## Testing
+
+- `server/evals/run_eval.py` asks the running chat 30 questions and checks each answer for facts it must and must not contain, plus speed.
+- `server/test_*.py`: pytest tests for search, the chat API and steps, answer formatting, hosting, and wiki integrity.
+- `tests/*.test.mjs`: Node tests for the front end (chat, home, projects, skills, walkthrough).
 
 ## Hosting
 
@@ -45,7 +51,7 @@ local_llm\stop.ps1
 
 ## Tech Stack
 
-Python, Flask, Ollama, JavaScript, HTML, CSS, Netlify, Tailscale, Git
+Python, Flask, Ollama (Qwen 2.5 14B, nomic-embed-text), BM25 + embedding hybrid search, JavaScript, HTML, CSS, Netlify, Tailscale, Git
 
 ## Built With
 
