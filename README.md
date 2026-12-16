@@ -1,58 +1,53 @@
-# Justin's Portfolio AI Assistant
+# Justin Stutler's Portfolio
 
-[![Generic badge](https://img.shields.io/badge/LLM-Self%20hosted%20Ollama-blue.svg)](https://ollama.com/)
-[![Generic badge](https://img.shields.io/badge/Interface-Wiki%20%2B%20AI%20Chat-green.svg)](https://shields.io/)
-[![Generic badge](https://img.shields.io/badge/Purpose-Resume/Portfolio-orange.svg)](https://shields.io/)
+A portfolio site you can read like a wiki, or just ask. The chat at the bottom answers questions about my work using the same pages you see.
 
-## About
+**Live site:** [justinstutlerai.netlify.app](https://justinstutlerai.netlify.app/)
 
-This is my twist on a portfolio website. It combines a structured, Wikipedia style interface with an integrated AI chatbot. The site started life as a typical full screen LLM chat UI, and it has since been rebuilt into a "Wiki + LLM" experience. You can browse detailed markdown articles about my background, projects, and coursework, and at the bottom of the screen a docked AI assistant answers questions by pulling from that same wiki content.
+![Home page](docs/home.png)
 
-## Purpose
+---
 
-I wanted a portfolio that was more engaging than my previous one, and I also wanted hands on practice integrating AI into a real web application. The Wiki + LLM interface lets visitors explore the information manually or just ask the assistant, so they get the best of both approaches.
+## How it works
 
-**Live Demo:** https://justinstutlerai.netlify.app/
+You type a question, and it goes through a few quick checks:
 
-## Preview
+| Step | What happens |
+|---|---|
+| Preset query? | Common questions get an answer I wrote ahead of time. |
+| On topic? | Questions that aren't about me get a polite no. |
+| Search | It finds the parts of my pages that match the question. |
+| Answer | The AI writes an answer from only those parts. If it can't find one, it says so. |
 
-![Portfolio AI Assistant](docs/preview.png)
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/how-it-works-light.svg">
+  <img alt="How a question is answered" src="docs/how-it-works-dark.svg">
+</picture>
 
-## How It Works
+> The AI runs on my own PC. If the PC is off, the site still works and the chat says it's offline.
 
-The site is a wiki of pages about my education, projects, and work. The chat at the bottom answers questions using those same pages.
+---
 
-When you ask a question:
+## What it runs on
 
-1. **Prepared answers.** Common questions get a hand-checked answer right away.
-2. **Scope guard.** A model call checks that the question is about Justin. If not, it declines.
-3. **Hybrid search.** BM25 keyword search and nomic-embed-text embeddings each rank the wiki sections, and the two rankings are merged with reciprocal rank fusion.
-4. **Grounded answer.** Qwen 2.5 14B (served locally by Ollama) answers using only those sections, streamed into the chat as it writes.
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="docs/runs-on-light.svg">
+  <img alt="What it runs on" src="docs/runs-on-dark.svg">
+</picture>
+
+---
 
 ## Testing
 
-- `server/evals/run_eval.py` asks the running chat 30 questions and checks each answer for facts it must and must not contain, plus speed.
-- `server/test_*.py`: pytest tests for search, the chat API and steps, answer formatting, hosting, and wiki integrity.
-- `tests/*.test.mjs`: Node tests for the front end (chat, home, projects, skills, walkthrough).
+- 30 sample questions with known answers, checked after every change
+- Automated tests for the server and the site
 
-## Hosting
+---
 
-- The website is hosted on Netlify.
-- The chat runs on my own PC with Ollama and Flask, shared online through Tailscale Funnel.
-- If my PC is off, the site still works and the chat says it's unavailable.
-- Only the chat is reachable from the internet, and it has rate limits.
+## Tech
 
-## Running the Chat
+Python · Flask · Ollama · JavaScript · HTML · CSS · Netlify · Tailscale
 
-```
-local_llm\start.ps1
-local_llm\stop.ps1
-```
+---
 
-## Tech Stack
-
-Python, Flask, Ollama (Qwen 2.5 14B, nomic-embed-text), BM25 + embedding hybrid search, JavaScript, HTML, CSS, Netlify, Tailscale, Git
-
-## Built With
-
-Claude, Ollama, my own brain, patience, curiosity, and iteration
+<sub>Designed by me, built by AI. I planned and designed everything here, and used Claude, Codex and Gemini to help build it.</sub>
