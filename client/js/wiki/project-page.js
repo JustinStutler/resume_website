@@ -37,39 +37,54 @@ function takeFacts(article) {
 export function openProjectPage(article, id) {
     const project = projects.find(p => p.id === id);
     if (!project) return false;
-    const rows = [
-        ...takeFacts(article).map(({ label, value }) => [label, document.createTextNode(value)]),
-        ['Skills', buildSkillChips(skillsUsedIn(id))]
-    ];
-    const facts = node('dl', 'project-facts');
-    for (const [label, value] of rows) {
-        const dd = node('dd');
-        dd.append(value);
-        facts.append(node('dt', '', label), dd);
-    }
-    const copy = node('div', 'project-copy');
-    if (project.question) copy.append(node('p', 'project-question', project.question));
+    // one card in labeled sections: the project's name and question, the picture beside its
+    // result, the course details, then the skills and links side by side
+    const head = node('div', 'project-card-head');
+    head.append(node('p', 'project-card-title', project.title), node('p', 'project-context', project.context));
+    if (project.question) head.append(node('p', 'project-question', project.question));
+    const glance = node('div', 'project-glance');
+    glance.append(buildFigure(project, { eager: true }));
     const result = buildResult(project);
-    if (result) copy.append(result);
-    copy.append(facts, buildActions(project, { onOwnPage: true }));
+    if (result) glance.append(result);
     const opening = node('section', 'project-opening');
     opening.setAttribute('aria-label', 'At a glance');
-    opening.append(buildFigure(project, { eager: true }), copy);
+    opening.append(head, glance);
+    const facts = node('dl', 'project-facts');
+    for (const { label, value } of takeFacts(article)) {
+        const fact = node('div');
+        fact.append(node('dt', '', label), node('dd', '', value));
+        facts.append(fact);
+    }
+    if (facts.children.length) opening.append(box('Details', facts, 'details'));
+    const row = node('div', 'project-box-row');
+    row.append(box('Skills', buildSkillChips(skillsUsedIn(id)), 'skills'));
+    const links = buildActions(project, { onOwnPage: true });
+    if (links.children.length) row.append(box('Links', links, 'links'));
+    opening.append(row);
     article.querySelector('h1').after(opening);
     return true;
+}
+
+function box(label, content, kind) {
+    const group = node('div', 'project-box project-box-' + kind);
+    group.append(node('p', 'project-box-label', label), content);
+    return group;
 }
 
 let cleanup = () => {};
 export function unmountProjectPage() { cleanup(); cleanup = () => {}; }
 
-/** Moves the write-up beside the same Contents column the other pages use. */
+/** Moves the summary card and the write-up beside the same Contents column the other pages use,
+ *  so the contents list starts at the top of the page. */
 export function addContents(article) {
     unmountProjectPage();
     const headings = [...article.querySelectorAll(':scope > h2, :scope > .project-presentation')];
     if (headings.length < 2) return;
     const body = node('div', 'ed-list project-writeup');
     const opening = article.querySelector(':scope > .project-opening');
-    while (opening.nextSibling) body.append(opening.nextSibling);
+    const parts = [];
+    for (let part = opening; part; part = part.nextSibling) parts.push(part);
+    body.append(...parts);
     const entries = headings.map((target, i) => {
         target.id = 'part-' + i;
         return { note: 'Part ' + (i + 1), label: target.querySelector('h2')?.textContent || target.textContent, target };

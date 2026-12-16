@@ -3,7 +3,7 @@ id: skills-llm-applications
 title: LLM Application Skills
 type: wiki
 parent: skills
-related: [about-this-website, query-flow, design-choices]
+related: [about-this-website, query-flow]
 summary: My LLM application skills, shown by this website's AI assistant: retrieval (RAG) with hybrid keyword and embedding search, prepared answers, prompt design, grounded and streamed answers, and self-hosting models with Ollama.
 tags: [llm, rag, retrieval, hybrid-search, embeddings, bm25, ollama, prompt-design, streaming, self-hosted]
 sources: [resume]

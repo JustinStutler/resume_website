@@ -17,7 +17,7 @@
         column-gap: 0;
     }
     /* the same widths .wiki-main uses on these pages (home.css, clear-diagrams.css) */
-    body:has(.home-overview) .topbar-inner { --bar-w: var(--page-maxw); }
+    body:has(.home-overview, .academics-journey, .ed-page, .projects-layout, .project-opening) .topbar-inner { --bar-w: var(--page-maxw); }
     body:has(.walk) .topbar-inner { --bar-w: 1400px; }
 
     /* ---------- sections ---------- */
@@ -48,9 +48,10 @@
     .section-nav .sec-purple { --c: var(--purple); }
 
     /* search: a plain field filling its own section, no pill */
-    .search-wrap { display: flex; align-items: stretch; margin-left: 0; transition: background .16s, box-shadow .16s; }
+    /* the search closes the strip: a group line on its right sits on the card's right edge */
+    .search-wrap { display: flex; align-items: stretch; margin-left: 0; border-right: 2px solid var(--seg-group); transition: background .16s, box-shadow .16s; }
     #wiki-search {
-        width: 210px; height: auto; padding: 0 16px; border: 0; border-radius: 0; background: transparent;
+        width: 210px; height: auto; padding: 0 16px 0 18px; border: 0; border-radius: 0; background: transparent;
     }
     #wiki-search:focus { background: transparent; }
 

@@ -3,7 +3,7 @@ id: about-this-website
 title: How This Portfolio Website Works
 type: wiki
 parent: justin-stutler
-related: [query-flow, design-choices, site-pages, tech-stack]
+related: [query-flow, site-pages, tech-stack]
 summary: How this portfolio works, a markdown wiki that the browser renders and an AI assistant answers from, plus what it runs on.
 tags: [portfolio, website, llm-wiki, markdown, ollama, architecture, rag]
 sources: [sop]

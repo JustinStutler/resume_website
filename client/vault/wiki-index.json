@@ -1,7 +1,7 @@
 {
   "home": "justin-stutler",
   "generated_from": "client/vault/wiki",
-  "count": 31,
+  "count": 30,
   "pages": {
     "justin-stutler": {
       "id": "justin-stutler",
@@ -45,32 +45,7 @@
       "parent": "justin-stutler",
       "related": [
         "query-flow",
-        "design-choices",
         "site-pages",
-        "tech-stack"
-      ]
-    },
-    "design-choices": {
-      "id": "design-choices",
-      "path": "vault/wiki/about-website/design-choices.md",
-      "title": "Why It Works This Way",
-      "short_title": "",
-      "summary": "Why the assistant searches page sections by keywords and meaning instead of letting the model pick pages, why common questions get prepared answers, what went wrong in early versions, and why it is self-hosted.",
-      "hook": "",
-      "tags": [
-        "design",
-        "rag",
-        "retrieval",
-        "hybrid-search",
-        "prepared-answers",
-        "streaming",
-        "llm-wiki",
-        "context-rot",
-        "self-hosted"
-      ],
-      "parent": "about-this-website",
-      "related": [
-        "query-flow",
         "tech-stack"
       ]
     },
@@ -100,7 +75,6 @@
       ],
       "parent": "about-this-website",
       "related": [
-        "design-choices",
         "site-pages",
         "tech-stack"
       ]
@@ -124,7 +98,6 @@
       "parent": "about-this-website",
       "related": [
         "query-flow",
-        "design-choices",
         "tech-stack"
       ]
     },
@@ -152,8 +125,7 @@
       "parent": "about-this-website",
       "related": [
         "site-pages",
-        "query-flow",
-        "design-choices"
+        "query-flow"
       ]
     },
     "academics": {
@@ -698,8 +670,7 @@
       "parent": "skills",
       "related": [
         "about-this-website",
-        "query-flow",
-        "design-choices"
+        "query-flow"
       ]
     },
     "skills-software-engineering": {

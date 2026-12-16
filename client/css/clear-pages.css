@@ -1,0 +1,131 @@
+/* My Portfolio Website Style, carried from the home and About pages onto every other page.
+   Cards are clear (no fill, a hairline border, radius 14); color only lands on borders, dots,
+   icons and rules, in the page's section color; small labels are spaced capitals; pictures and
+   logos sit in a tile left of their title; chips are outlined pills with a colored dot. */
+.wiki-article {
+    --clear-line: var(--card-border);
+    --sc-soft: color-mix(in srgb, var(--section-color, var(--accent)) 55%, transparent);
+}
+
+/* ---------- labels: contents lists, eyebrows, fact names ---------- */
+.wiki-article :is(.journey-nav-label, .ed-nav > p, .projects-layout .ed-nav > p, .skill-label),
+.wiki-article .school-stage,
+.wiki-article :is(.school-facts dt, .ed-facts dt, .project-facts dt) {
+    font: 700 .7rem/1.4 -apple-system, "Segoe UI", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+}
+.wiki-article :is(.ed-meta, .project-context) {
+    font: 600 .72rem/1.6 -apple-system, "Segoe UI", sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+}
+.wiki-article .school-stage { color: var(--section-color, var(--accent)); margin-bottom: .3rem; }
+
+/* ---------- clear cards ---------- */
+.school-card, .ed-page-career .ed-copy, .ed-page-skills .ed-section, .project-row {
+    background: transparent; border: 1px solid var(--clear-line); border-radius: 14px;
+}
+.journey-stop:hover .school-card, .ed-page-career .ed-section:hover .ed-copy { border-color: color-mix(in srgb, var(--ink) 35%, transparent); }
+.journey-stop.is-current .school-card, .ed-page-career .ed-section:first-child .ed-copy { border-color: var(--sc-soft); }
+.school-facts > div, .school-highlights { border-top-color: var(--clear-line); }
+
+/* skills: each group its own card, the gaps doing the separating instead of rules */
+.ed-page-skills .ed-section { padding: 1.1rem 1.4rem 1.2rem; margin-bottom: 14px; }
+.ed-page-skills .ed-section:first-child, .ed-page-skills .skill-controls + .ed-section { padding-top: 1.1rem; }
+.wiki-article .ed-page-skills .ed-title { margin-top: 0; }
+
+/* projects: one card per row, everything stacked down the middle and centered: title, label and
+   question, the picture, the result and description, then the skills and buttons */
+.projects-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
+.project-row, .project-row:first-child, .project-row:last-child {
+    display: flex; flex-direction: column; align-items: center; gap: 16px; padding: 26px 28px; border: 1px solid var(--clear-line);
+}
+.project-row:hover { border-color: color-mix(in srgb, var(--ink) 35%, transparent); }
+.project-row > * { width: 100%; min-width: 0; max-width: none; box-sizing: border-box; }
+.wiki-article .project-row :is(.project-heading, .project-result, .project-description) { text-align: center; }
+.wiki-article .project-heading { padding-bottom: 14px; border-bottom: 1px solid var(--clear-line); }
+.wiki-article .project-heading h2 { margin: 0 0 .3rem; font-size: 1.5rem; }
+.wiki-article .project-heading .project-question { margin: .55rem 0 0; font-size: 1rem; color: var(--ink-soft); }
+.project-body { display: flex; flex-direction: column; align-items: center; gap: 16px; }
+.project-visual { margin: 0; }
+.project-visual img, .wiki-article .ed-gallery img { border-color: var(--clear-line); border-radius: 10px; }
+.project-row .project-visual { width: min(100%, 520px); }
+.project-copy { width: min(100%, 68ch); max-width: none; display: grid; gap: 10px; }
+.wiki-article .project-row .project-result { margin: 0; }
+.wiki-article .project-description { margin: 0; line-height: 1.65; }
+.project-foot { display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 16px; border-top: 1px solid var(--clear-line); }
+.project-row :is(.skill-chips, .project-actions) { justify-content: center; gap: .5rem; }
+
+/* skills: group titles centered over a short rule in the section color, chips centered under them */
+.wiki-article .ed-page-skills .ed-title {
+    text-align: center; padding-bottom: .55rem; margin-bottom: .9rem;
+    background: linear-gradient(90deg, transparent 0, var(--sc-soft) 30%, var(--sc-soft) 70%, transparent 100%) bottom / 100% 1px no-repeat;
+}
+.wiki-article .ed-page-skills .skill-group .skill-chips { justify-content: center; }
+.wiki-article .ed-page-skills :is(.skill-group > p, .skill-also) { text-align: center; }
+
+/* ---------- logos and pictures: a tile left of the title ---------- */
+.school-heading { flex-direction: row-reverse; justify-content: flex-end; align-items: center; gap: 16px; }
+.school-logo { width: 52px; height: 52px; border-radius: 12px; border-color: var(--clear-line); }
+.school-logo img { padding: 6px; }
+.wiki-article .school-title { margin-bottom: 0; }
+.ed-tile { border-radius: 12px; border-color: var(--clear-line); }
+@media (min-width: 701px) {
+    .ed-page-career .ed-tile { grid-column: 1; justify-self: start; width: 52px; height: 52px; margin: 1.3rem 0 0 1.4rem; }
+    .wiki-article .ed-page-career .ed-section:not(.ed-section-plain) :is(.ed-title, .ed-meta, .career-job) { padding-right: 0; margin-left: 68px; }
+}
+
+/* ---------- chips: outlined pills with a dot in the section color ---------- */
+.skill-chip, .wiki-article a.skill-chip { gap: .5rem; padding: .2rem .85rem .2rem .7rem; border-color: var(--sc-soft); font-size: .88rem; }
+.skill-chip::before { content: ''; flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--section-color, var(--accent)); }
+.skill-chip:hover, .wiki-article a.skill-chip:hover { background: color-mix(in srgb, var(--section-color, var(--accent)) 12%, transparent); }
+
+/* ---------- buttons and tiles: clear, colored by their edge ---------- */
+.wiki-article a.link-button, .wiki-article .project-action { background: transparent; border-radius: 10px; }
+.wiki-article .project-action-details { background: transparent; color: var(--ink); }
+.wiki-article .project-action-details svg { color: var(--section-color, var(--accent)); }
+.wiki-article .project-action:hover { background: color-mix(in srgb, var(--section-color, var(--accent)) 10%, transparent); }
+.place-tile, .wiki-article a.place-tile { background: transparent; border-color: var(--clear-line); border-radius: 12px; }
+.skill-search { background: transparent; border-color: var(--clear-line); border-radius: 12px; }
+
+/* ---------- a project's own page: the summary in a frame, write-up headings with a colored rule ---------- */
+/* a project's own page: the summary is the first thing in the write-up column, beside the
+   contents list. one frame in sections: name and question, the picture beside its result, the
+   course details, then skills and links side by side */
+.project-opening, .project-opening:has(.project-glance) {
+    display: flex; flex-direction: column; gap: 18px; margin: 0 0 2.2rem; max-width: none;
+    padding: 24px 26px; border: 1px solid var(--clear-line); border-radius: 20px;
+}
+.project-card-head { text-align: center; padding-bottom: 16px; border-bottom: 1px solid var(--clear-line); }
+.wiki-article .project-card-title { margin: 0 0 .3rem; font: 400 1.5rem/1.25 Georgia, "Times New Roman", serif; color: var(--ink); }
+.wiki-article .project-card-head .project-context { margin: 0; }
+.wiki-article .project-card-head .project-question { margin: .6rem 0 0; font-size: 1rem; color: var(--ink-soft); }
+.project-glance { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 24px; align-items: center; }
+.wiki-article .project-glance .project-result { margin: 0; text-align: center; }
+.project-glance .project-result strong { font-size: 2.3rem; }
+
+.project-box { padding: 12px 16px 14px; border: 1px solid var(--clear-line); border-radius: 14px; }
+.wiki-article .project-box-label { margin: 0 0 10px; font: 700 .7rem/1 -apple-system, "Segoe UI", sans-serif; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
+.wiki-article .project-box-details .project-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; }
+.wiki-article .project-box-details .project-facts dt { padding-top: 0; margin-bottom: 3px; }
+.wiki-article .project-box-details .project-facts dd { margin: 0; line-height: 1.45; }
+.project-box-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; }
+.wiki-article .project-box .skill-chips, .project-box .project-actions { gap: .5rem; margin: 0; }
+/* links are pills like the chips, with their icon in the section color */
+.wiki-article .project-box-links .project-action { min-height: 32px; padding: .2rem .85rem; border-radius: 999px; border-color: var(--sc-soft); font-size: .88rem; }
+.wiki-article .project-box-links .project-action svg { color: var(--section-color, var(--accent)); }
+@media (max-width: 900px) {
+    .project-glance, .project-box-row, .wiki-article .project-box-details .project-facts { grid-template-columns: minmax(0, 1fr); }
+}
+.project-writeup h2 { --rule-c: var(--section-color, var(--accent)); }
+
+/* ---------- plain wiki pages: lists sit in one clear card, bullets in the section color ---------- */
+.wiki-article .article-body > ul { padding: 1.1rem 1.4rem 1.1rem 2.6rem; border: 1px solid var(--clear-line); border-radius: 14px; }
+.wiki-article .article-body li::marker { color: var(--section-color, var(--accent)); }
+
+@media (max-width: 700px) {
+    .ed-page-skills .ed-section { padding: 1rem; }
+}
+
+/* fact names sit on the first line of their value */
+.wiki-article :is(.ed-facts dt, .project-facts dt) { padding-top: .3rem; }
+/* phones: the long contents list still gives way on a project page */
+@media (max-width: 700px) { .ed-layout:has(.project-opening) > .ed-nav { display: none; } }
+.project-opening > * { width: 100%; max-width: none; box-sizing: border-box; align-self: stretch; }

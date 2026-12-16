@@ -3,7 +3,7 @@ id: tech-stack
 title: Tech Stack
 type: wiki
 parent: about-this-website
-related: [site-pages, query-flow, design-choices]
+related: [site-pages, query-flow]
 summary: What this site runs on, a vanilla JavaScript frontend on Netlify, a Flask backend with hybrid search and open-weight models served from my own PC, and a markdown knowledge base.
 tags: [tech-stack, flask, waitress, ollama, nomic-embed-text, bm25, self-hosted, tailscale, markdown, javascript, netlify, github]
 sources: [sop]

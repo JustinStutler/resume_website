@@ -3,7 +3,7 @@ id: query-flow
 title: When You Ask a Question
 type: wiki
 parent: about-this-website
-related: [design-choices, site-pages, tech-stack]
+related: [site-pages, tech-stack]
 summary: How a question to the assistant becomes an answer, prepared answers for common questions, a scope check, hybrid keyword and embedding search over page sections, and a grounded answer streamed into the chat, what the chat shows while it works, how chats and 1-5 ratings are saved, and what happens when something fails.
 tags: [query-flow, pipeline, prepared-answers, scope-guard, retrieval, hybrid-search, bm25, embeddings, streaming, generation, failure-cases, rate-limits, ratings, chat-logs, token-usage]
 sources: [sop]

@@ -15,24 +15,21 @@ export function buildProjects(h1) {
         const row = node('section', 'project-row'); row.dataset.projectId = project.id;
         row.setAttribute('aria-labelledby', 'project-title-' + project.id);
         row.id = 'project-' + project.id;
-        const visual = buildFigure(project, { eager: i === 0 });
-        const content = node('div', 'project-copy');
+        // a centered header, then the picture beside the result and description, then a
+        // footer line with the skills on the left and the buttons on the right
         const header = node('header', 'project-heading');
         const title = node('h2', '', project.title); title.id = 'project-title-' + project.id;
         header.append(title, node('p', 'project-context', project.context));
-        content.append(header);
-        // A leading research question reads as its own lead line, not the first sentence.
-        if (project.question) content.append(node('p', 'project-question', project.question));
-        // The outcome leads, set large; description and skills follow as label/value rows.
+        if (project.question) header.append(node('p', 'project-question', project.question));
+        const side = node('div', 'project-copy');
         const result = buildResult(project);
-        if (result) content.append(result);
-        const facts = node('dl', 'project-facts');
-        const skills = node('dd'); skills.append(buildSkillChips(project.skills));
-        facts.append(
-            node('dt', '', 'Description'), node('dd', 'project-description', project.description),
-            node('dt', '', 'Skills'), skills);
-        content.append(facts, buildActions(project));
-        row.append(visual, content); list.append(row); rows.push(row);
+        if (result) side.append(result);
+        side.append(node('p', 'project-description', project.description));
+        const body = node('div', 'project-body');
+        body.append(buildFigure(project, { eager: i === 0 }), side);
+        const foot = node('div', 'project-foot');
+        foot.append(buildSkillChips(project.skills), buildActions(project));
+        row.append(header, body, foot); list.append(row); rows.push(row);
     });
     const contents = buildContents({
         entries: projects.map(({ category, title }, i) => ({ note: category, label: title, target: rows[i] })),
