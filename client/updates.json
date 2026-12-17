@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "release": "pages-1.6.0",
+  "release": "pages-1.7.0",
   "versions": {
-    "home-overview": "2.0.0",
-    "editorial-pages": "1.5.0",
+    "home-overview": "2.0.1",
+    "editorial-pages": "1.5.1",
     "projects-overview": "2.1.0",
     "academics-timeline": "1.3.0",
     "school-photos": "2.0.0",
     "academic-facts": "1.2.1",
     "skills-explorer": "1.1.0",
-    "question-walkthrough": "2.0.0"
+    "question-walkthrough": "3.0.0"
   },
   "selected": {
     "home-overview": true,

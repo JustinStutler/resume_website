@@ -1,7 +1,7 @@
 # server/prompts.py
-"""What the assistant is told when it picks pages and writes an answer."""
+"""What the assistant is told when it writes an answer from the sections the search found."""
 
-# True for every answer, so the basics never depend on which pages were picked.
+# True for every answer, so the basics never depend on which sections the search found.
 # Keep in step with the resume and the wiki.
 KEY_FACTS = """- Justin Stutler is an AI Engineer in Tampa, Florida, looking for an AI Engineer role in Tampa or remote.
 - He finished an M.S. in Data Intelligence and a Graduate Certificate in Artificial Intelligence at the University of South Florida (USF) in 2026. He has graduated and is not a student.

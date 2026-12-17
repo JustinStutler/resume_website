@@ -8,7 +8,7 @@ const LOGOS = Object.fromEntries(Object.entries(logos).map(([key, value]) => [ke
 export const profile = {
     name: 'Justin Stutler',
     role: 'AI Engineer & Information Scientist',
-    tagline: 'Interested in making your information accessible and useful',
+    tagline: 'Interested in making Information Accessible',
     place: 'Tampa, FL or remote',
     portrait: { src: 'assets/home/portrait.jpg', alt: 'Justin Stutler smiling on a balcony above the New York City skyline at dusk' },
     links: [

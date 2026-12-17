@@ -73,11 +73,20 @@ function edgeSvg(edge, t) {
     const [x, y] = pts.at(-1), [px, py] = pts.at(-2);
     const dx = Math.sign(x - px), dy = Math.sign(y - py), size = 8, half = size * .6;
     const bx = x - dx * size, by = y - dy * size;
-    const d = 'M' + [...pts.slice(0, -1), [bx, by]].map(p => p.join(' ')).join('L');
     const color = edge.kind === 'main' ? t.main : edge.kind === 'stop' ? t[outcome[edge.to]] : t.soft;
-    const dash = edge.kind === 'stop' ? ' stroke-dasharray="6 5"' : edge.kind === 'read' ? ' stroke-dasharray="2 4"' : '';
-    let out = `<path d="${d}" fill="none" stroke="${color}" stroke-width="2"${dash}/>`;
-    out += `<path d="M${x} ${y}L${bx + dy * half} ${by + dx * half}L${bx - dy * half} ${by - dx * half}Z" fill="${color}"/>`;
+    const dash = edge.kind === 'stop' ? ' stroke-dasharray="6 5"' : edge.kind === 'read' ? ' stroke-dasharray="0.5 9"' : '';
+    let start = pts[0], back = '';
+    if (edge.both) {
+        // a two-way line: shorten its start too and put an arrowhead there, pointing back
+        const [sx, sy] = pts[0], [nx, ny] = pts[1];
+        const ex = Math.sign(sx - nx), ey = Math.sign(sy - ny);
+        const cx = sx - ex * size, cy = sy - ey * size;
+        start = [cx, cy];
+        back = `<path d="M${sx} ${sy}L${cx + ey * half} ${cy + ex * half}L${cx - ey * half} ${cy - ex * half}Z" fill="${color}"/>`;
+    }
+    const line = 'M' + [start, ...pts.slice(1, -1), [bx, by]].map(p => p.join(' ')).join('L');
+    let out = `<path d="${line}" fill="none" stroke="${color}" stroke-width="2"${dash}${edge.kind === 'read' ? ' stroke-linecap="round"' : ''}/>`;
+    out += `<path d="M${x} ${y}L${bx + dy * half} ${by + dx * half}L${bx - dy * half} ${by - dx * half}Z" fill="${color}"/>` + back;
     if (edge.label) {
         const [[x1, y1], [x2, y2]] = pts;
         const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
@@ -123,7 +132,7 @@ const outcomePills = t => [['answer', 'reply', 'Answered'], ['prepared', 'ready'
     .map(([key, icon, label]) => [label, cy => cx => `<g transform="translate(${cx - 7} ${cy - 7}) scale(${14 / 24})" fill="none" stroke="${t[key]}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${icons[icon]}</g>`, t[key]]);
 
 // the same three line kinds and words as the site's key
-const keyPills = t => [['', 'Normal route', t.main], ['4 3', 'Ends another way', t.soft], ['2 3', 'Reading', t.soft]]
+const keyPills = t => [['', 'Normal route', t.main], ['4 3', 'Ends another way', t.soft], ['2 3', 'Retrieval', t.soft]]
     .map(([dash, label, color]) => [label, cy => cx => `<path d="M${cx - 6} ${cy}h14" stroke="${color}" stroke-width="2"${dash ? ` stroke-dasharray="${dash}"` : ''}/>`, t.line.slice(0, 7)]);
 
 function render(t) {

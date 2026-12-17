@@ -31,16 +31,17 @@
       "path": "vault/wiki/about-website/about-this-website.md",
       "title": "How This Portfolio Website Works",
       "short_title": "",
-      "summary": "How this portfolio works, a markdown wiki that the browser renders and an AI assistant answers from, plus what it runs on.",
+      "summary": "How this portfolio works, markdown pages that the browser renders and that an AI assistant searches with hybrid vector and keyword search, plus what it runs on.",
       "hook": "",
       "tags": [
         "portfolio",
         "website",
-        "llm-wiki",
         "markdown",
         "ollama",
         "architecture",
-        "rag"
+        "rag",
+        "hybrid-search",
+        "vector-search"
       ],
       "parent": "justin-stutler",
       "related": [

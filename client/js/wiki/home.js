@@ -127,7 +127,7 @@ function buildAskTitle() {
     const title = node('h2', 'home-ask-title');
     title.id = 'home-ask-title';
     title.innerHTML = bulbIcon(24);
-    title.append('Ask AI about me');
+    title.append('Ask Chat');
     return title;
 }
 
@@ -137,7 +137,7 @@ function buildAskButton() {
     const title = buildAskTitle();
     section.setAttribute('aria-labelledby', title.id);
     const text = node('div', 'home-ask-cta-text');
-    text.append(title, node('p', 'home-ask-pitch', 'An AI assistant that has read this site answers questions about my projects, skills and experience.'));
+    text.append(title, node('p', 'home-ask-pitch', 'My AI assistant will respond to questions about me!'));
     const button = node('button', 'home-ask-try');
     button.type = 'button';
     button.innerHTML = bulbIcon(18);

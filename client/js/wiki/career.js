@@ -21,8 +21,7 @@ export const jobs = [
 
 const ACTIONS = [
     { kind: 'resume', text: 'Resume', href: 'pdfs/Justin-Stutler-Resume.pdf' },
-    { kind: 'linkedin', text: 'LinkedIn', href: 'https://www.linkedin.com/in/justinstutler' },
-    { text: 'See my projects', href: '#/wiki/projects' }
+    { kind: 'linkedin', text: 'LinkedIn', href: 'https://www.linkedin.com/in/justinstutler' }
 ];
 
 function buildGoal() {

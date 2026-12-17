@@ -8,7 +8,6 @@ const ARROW = 9;
 const DASH = 7;
 const GAP = 6;
 const TIP_GAP = 10;
-const TIP_LINGER_MS = 160;
 const ICONS = {
     question: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
     scope: '<path d="M4 5h16l-6.5 8v6l-3-1.8V13z"/>',
@@ -51,49 +50,57 @@ export function edgePoints(a, b) {
     return [[out, a.y + a.h], [out, middle], [into, middle], [into, b.y]];
 }
 
-/** Dash pattern that shows only the first `shown` of a line `total` long. */
+// lit lines keep their line's look: dashes for the lines that end another way, dots for reading
+const PATTERNS = { stop: [DASH, GAP], read: [1, 12] };
+
+/** Dash pattern that shows only the first `shown` of a line `total` long. `dashed` is true for
+ * the standard dash, or a [dash, gap] pair. */
 export function litDashes(shown, total, dashed) {
     if (!dashed || shown <= 0) return [Math.max(shown, 0), total + 1];
+    const [dash, gap] = dashed === true ? [DASH, GAP] : dashed;
     const pattern = [];
-    for (let at = 0; at < shown; at += DASH + GAP) pattern.push(Math.min(DASH, shown - at), GAP);
+    for (let at = 0; at < shown; at += dash + gap) pattern.push(Math.min(dash, shown - at), gap);
     return [...pattern.slice(0, -1), total + 1];
 }
 
-// Ends the line short of the box and puts an arrowhead in the space.
-function drawEdge(points, { line, lit, arrow }) {
-    const [x, y] = points.at(-1), [px, py] = points.at(-2);
+// An arrowhead with its tip at `tip`, pointing away from `from`; returns where its base is.
+function arrowHead([x, y], [px, py], path) {
     const dx = Math.sign(x - px), dy = Math.sign(y - py);
     const bx = x - dx * ARROW, by = y - dy * ARROW, half = ARROW * .6;
-    const d = 'M' + [...points.slice(0, -1), [bx, by]].map(p => p.join(' ')).join('L');
-    line.setAttribute('d', d);
-    lit.setAttribute('d', d);
-    arrow.setAttribute('d', `M${x} ${y}L${bx + dy * half} ${by + dx * half}L${bx - dy * half} ${by - dx * half}Z`);
+    path.setAttribute('d', `M${x} ${y}L${bx + dy * half} ${by + dx * half}L${bx - dy * half} ${by - dx * half}Z`);
+    return [bx, by];
 }
 
-function addTips(diagram, boxes, onHold) {
+// Ends the line short of the box and puts an arrowhead in the space; a two-way line gets one at
+// each end.
+function drawEdge(points, { line, lit, arrow, arrowBack }) {
+    const end = arrowHead(points.at(-1), points.at(-2), arrow);
+    const start = arrowBack ? arrowHead(points[0], points[1], arrowBack) : points[0];
+    const d = 'M' + [start, ...points.slice(1, -1), end].map(p => p.join(' ')).join('L');
+    line.setAttribute('d', d);
+    lit.setAttribute('d', d);
+}
+
+// A box's pop-up opens on a click, next to the box, and closes on a click anywhere else or Escape.
+// It used to open on hover, which flashed pop-ups across the diagram as the pointer moved over it.
+function addTips(diagram, boxes) {
     const tip = node('div', 'walk-tip');
     tip.id = 'walk-tip';
     tip.setAttribute('role', 'tooltip');
     tip.hidden = true;
     diagram.append(tip);
-    let leaving = 0;
     const hide = () => {
-        clearTimeout(leaving);
-        document.removeEventListener('keydown', onKey);
         tip.hidden = true;
-        onHold(false);
+        document.removeEventListener('keydown', onKey);
+        document.removeEventListener('click', onOutside, true);
     };
     const onKey = event => { if (event.key === 'Escape') hide(); };
-    // Waits a moment, so the pointer can move onto the pop-up itself.
-    const leave = () => { clearTimeout(leaving); leaving = setTimeout(hide, TIP_LINGER_MS); };
-    tip.addEventListener('mouseenter', () => clearTimeout(leaving));
-    tip.addEventListener('mouseleave', leave);
+    const onOutside = event => { if (!tip.contains(event.target) && ![...boxes.values()].some(b => b.contains(event.target))) hide(); };
     tip.addEventListener('click', hide);
     for (const { id, what, why } of nodes) {
         const box = boxes.get(id);
         box.setAttribute('aria-describedby', tip.id);
-        const show = () => {
-            clearTimeout(leaving);
+        box.addEventListener('click', () => {
             tip.replaceChildren(node('p', '', what), node('p', '', why));
             tip.style.setProperty('--node', colorOf(id));
             tip.hidden = false;
@@ -103,10 +110,8 @@ function addTips(diagram, boxes, onHold) {
             const top = Math.min(...[...boxes.values()].map(other => other.offsetTop));
             tip.style.top = (box.offsetTop === top ? top - tip.offsetHeight - TIP_GAP : box.offsetTop + box.offsetHeight + TIP_GAP) + 'px';
             document.addEventListener('keydown', onKey);
-            onHold(true);
-        };
-        for (const type of ['mouseenter', 'focus', 'click']) box.addEventListener(type, show);
-        for (const type of ['mouseleave', 'blur']) box.addEventListener(type, leave);
+            document.addEventListener('click', onOutside, true);
+        });
     }
 }
 
@@ -128,15 +133,15 @@ function buildLines() {
         return [edge.id, {
             edge,
             line: svgNode('path', { class: 'walk-edge walk-edge-' + edge.kind, style }),
-            lit: svgNode('path', { class: 'walk-lit', style, 'stroke-dasharray': '0 9999' }),
+            lit: svgNode('path', { class: 'walk-lit walk-lit-' + edge.kind, style, 'stroke-dasharray': '0 9999' }),
             arrow: svgNode('path', { class: 'walk-arrow', style }),
+            arrowBack: edge.both ? svgNode('path', { class: 'walk-arrow', style }) : null,
             label: edge.label ? node('span', 'walk-edge-label', edge.label) : null
         }];
     }));
 }
 
-/** @param {(held: boolean) => void} onHold called when a pop-up opens or closes */
-export function buildDiagram(onHold) {
+export function buildDiagram() {
     const diagram = node('div', 'walk-diagram');
     const home = node('div', 'walk-home');
     home.append(node('span', '', 'Runs on my PC'));
@@ -145,9 +150,11 @@ export function buildDiagram(onHold) {
     const lines = buildLines();
     const all = [...lines.values()];
     const token = svgNode('circle', { class: 'walk-token', r: 8 });
-    svg.append(...all.flatMap(({ line, lit, arrow }) => [line, lit, arrow]), token);
+    // the smaller dot that carries sections up from the index during a search
+    const fetchDot = svgNode('circle', { class: 'walk-fetch', r: 5 });
+    svg.append(...all.flatMap(({ line, lit, arrow, arrowBack }) => [line, lit, arrow, ...(arrowBack ? [arrowBack] : [])]), fetchDot, token);
     diagram.append(home, svg, ...boxes.values(), ...all.flatMap(({ label }) => label || []));
-    addTips(diagram, boxes, onHold);
+    addTips(diagram, boxes);
 
     const rect = id => {
         const box = boxes.get(id);
@@ -167,11 +174,15 @@ export function buildDiagram(onHold) {
     };
     /** Light up a line from its start to `share` (0 to 1) of its length; returns where that ends. */
     const light = (id, share) => {
-        const { lit, arrow, edge } = lines.get(id);
+        const { lit, arrow, arrowBack, edge } = lines.get(id);
         const total = lit.getTotalLength();
-        lit.setAttribute('stroke-dasharray', litDashes(total * share, total, edge.kind === 'stop').join(' '));
+        lit.setAttribute('stroke-dasharray', litDashes(total * share, total, PATTERNS[edge.kind]).join(' '));
+        // an unlit line is hidden outright: with round caps (the dotted line) even its empty first
+        // dash would draw a dot at its start
+        lit.classList.toggle('is-off', share <= 0);
         arrow.classList.toggle('is-done', share === 1);
+        arrowBack?.classList.toggle('is-done', share === 1);
         return lit.getPointAtLength(total * share);
     };
-    return { diagram, boxes, lines, token, layout, light };
+    return { diagram, boxes, lines, token, fetchDot, layout, light };
 }

@@ -11,13 +11,13 @@ export const nodes = [
     { id: 'question', color: 'ink-soft', title: 'Your question', note: 'In your browser',
       what: 'You type a question in the chat. It goes to a small server on my PC.', why: 'The website and the AI are separate, so the site keeps working even when the AI is off.' },
     { id: 'prepared', color: 'ink-soft', title: 'Preset query?', note: 'Asked often',
-      what: 'The server checks the question against a short list of common questions I answered myself.', why: 'Common questions get a checked answer right away, with no AI needed.' },
+      what: 'The server checks the question against a short list of common questions I answered myself, by its wording or, when it is very close, by its meaning.', why: 'Common questions get a checked answer right away, with no AI needed.' },
     { id: 'scope', color: 'ink-soft', title: 'Is it on topic?', note: 'Yes or no',
       what: 'The AI decides if the question is about me or this site.', why: 'Stopping early keeps the assistant on topic and saves time.' },
-    { id: 'search', color: 'ink-soft', title: 'Search my pages', note: 'Words and meaning',
-      what: 'The server searches every section of my pages two ways: by matching words, and by meaning, using a small embedding model. The best sections from both are kept.', why: 'It takes a few hundredths of a second, much faster than asking the AI to choose pages.' },
+    { id: 'search', color: 'ink-soft', title: 'Hybrid search', note: 'Keywords + vectors',
+      what: 'A small embedding model turns the question into a vector, which is compared with the vector of every section in the index. Keyword matching (BM25) ranks the same sections, and the two rankings are merged. The best sections, up to 8, are pulled in.', why: 'It takes a few hundredths of a second. The site used to have the AI read a map of my pages and pick which to open, which was much slower for about the same answers.' },
     { id: 'write', color: 'ink-soft', title: 'Write the answer', note: 'From those sections',
-      what: 'The AI reads the sections the search found and writes a reply. You see it as it is written.', why: 'It is told to use only those sections, so it has less room to make things up.' },
+      what: 'The AI model on my PC reads the sections the search pulled in and writes a reply. You see it as it is written.', why: 'It is told to use only those sections, so it has less room to make things up.' },
     { id: 'reply', color: 'path-answer', title: 'Answer', note: 'With its sources',
       what: 'The answer shows up in the chat, with the pages it came from and the time each step took.', why: 'You can open those pages and check it yourself.' },
     { id: 'offline', color: 'path-offline', title: 'Offline note', note: 'Try again later',
@@ -26,14 +26,15 @@ export const nodes = [
       what: 'The answer I wrote for that question, sent straight back.', why: 'Instant, and I know every word of it is right.' },
     { id: 'refuse', color: 'path-refused', title: 'Polite no', note: 'Stops here',
       what: 'Off-topic questions get the same short reply every time.', why: 'The server sends it, not the AI, so nobody can talk it into saying something else.' },
-    { id: 'wiki', color: 'ink-soft', title: 'My pages', note: 'Split into sections',
-      what: 'Short pages about my projects, school, work and skills. Most are the pages on this site, plus a few private notes.', why: 'When I fix a page, the website and the AI are both up to date.' },
+    { id: 'wiki', color: 'ink-soft', title: 'Vector index', note: 'My pages, in sections',
+      what: 'Every page on this site, plus a few private notes, cut into sections. Each section is turned into a vector once, when the server starts, and kept on disk, so a search only has to embed the question.', why: 'The index is built from the same pages you read, so when I fix a page, the website and the AI are both up to date.' },
     { id: 'unsure', color: 'path-unsure', title: 'Not sure', note: 'Says so honestly',
       what: 'If the sections don’t cover it, the assistant is told to say so and share my email.', why: 'Saying “I don’t know” is better than a confident wrong answer.' }
 ];
 
 // `main` lines are the normal route (solid), `stop` lines end it another way (dashed),
-// and `read` lines are my pages being read (dotted).
+// and `read` lines link search to the vector index (dotted, arrows both ways: the question's
+// vector goes down to the index and the matching sections come back up). `both` draws both arrows.
 export const edges = [
     { id: 'question-prepared', kind: 'main', from: 'question', to: 'prepared' },
     { id: 'question-offline', kind: 'stop', from: 'question', to: 'offline', label: 'PC off' },
@@ -41,7 +42,7 @@ export const edges = [
     { id: 'prepared-scope', kind: 'main', from: 'prepared', to: 'scope', label: 'No' },
     { id: 'scope-refuse', kind: 'stop', from: 'scope', to: 'refuse', label: 'No' },
     { id: 'scope-search', kind: 'main', from: 'scope', to: 'search', label: 'Yes' },
-    { id: 'wiki-search', kind: 'read', from: 'wiki', to: 'search' },
+    { id: 'search-wiki', kind: 'read', from: 'search', to: 'wiki', both: true },
     { id: 'search-write', kind: 'main', from: 'search', to: 'write' },
     { id: 'write-reply', kind: 'main', from: 'write', to: 'reply' },
     { id: 'write-unsure', kind: 'stop', from: 'write', to: 'unsure' }
@@ -60,7 +61,7 @@ export const scenarios = [
               shows: { quote: 'Preset answer: none for this question' } },
             { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'The AI answers only yes or no. This one is about my project, so it goes on.',
               shows: { quote: 'On topic: yes' } },
-            { at: 'search', via: 'scope-search', uses: ['wiki-search'], title: 'Search my pages', text: 'The server finds the 8 best-matching sections by words and by meaning. These are the pages they came from.',
+            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The question becomes a vector and is matched against the index by meaning, while keyword matching runs alongside. The 8 best sections are pulled in. These are the pages they came from.',
               shows: { pages: [{ name: 'House Prices', picked: true }, { name: 'Projects' }, { name: 'Robot localization' }, { name: 'Album art capstone' }] } },
             { at: 'write', via: 'search-write', title: 'Write the answer', text: 'The AI reads those sections and writes from them, not from memory. The words appear in the chat as it writes.',
               shows: { quote: 'Reading 8 sections' } },
@@ -101,7 +102,7 @@ export const scenarios = [
               shows: { quote: 'Preset answer: none for this question' } },
             { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'Yes, so it goes on.',
               shows: { quote: 'On topic: yes' } },
-            { at: 'search', via: 'scope-search', uses: ['wiki-search'], title: 'Search my pages', text: 'The search always returns its closest sections, but none of them mention movies.',
+            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The search always pulls in its closest sections, but none of them mention movies.',
               shows: { pages: [{ name: 'Facial recognition' }, { name: 'USF graduate' }] } },
             { at: 'write', via: 'search-write', title: 'Write the answer', text: 'The movie isn’t in those sections. The AI is told to say so instead of guessing.',
               shows: { quote: 'Reading 8 sections' } },

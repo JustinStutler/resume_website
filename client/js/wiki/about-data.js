@@ -1,4 +1,4 @@
-// The parts of How This Website Works below the moving diagram. The full notes are the wiki pages in `more`.
+// What the site runs on. No longer shown on the About page; docs/make-runs-on.mjs draws the readme picture from it.
 export const ideas = [
     { color: 'accent', title: 'Preset answers first', text: 'Questions people ask often get an answer I wrote and checked myself, right away.',
       how: 'The question is matched by its wording, or by its meaning when it is very close. Anything else goes on to the AI, since a near miss would answer the wrong question.' },
@@ -15,6 +15,6 @@ export const parts = [
     { color: 'accent', icon: 'question', title: 'Website', text: 'The pages you see and the chat box.', tools: 'JavaScript, HTML, CSS, Netlify' },
     { color: 'green', icon: 'server', title: 'Server', text: 'Takes each question through the steps above.', tools: 'Python, Flask, Tailscale' },
     { color: 'accent', icon: 'write', title: 'AI models', text: 'Open models, self-hosted locally on my PC: one writes, one helps search.', tools: 'Qwen 2.5 14B, nomic-embed-text, Ollama' },
-    { color: 'green', icon: 'wiki', title: 'Pages', text: 'What the AI can read about me, in plain text files.', tools: 'Markdown' }
+    { color: 'green', icon: 'wiki', title: 'Knowledge', text: 'My pages, cut into sections and kept as vectors for hybrid search.', tools: 'Markdown, BM25, vectors' }
 ];
 

@@ -27,12 +27,12 @@
 .walk-tab { border-color: color-mix(in srgb, var(--node) var(--cd-chip), transparent); }
 .walk-tab::before { display: none; }
 .walk-tab svg { width: 14px; height: 14px; flex: none; color: var(--node); }
-/* chip groups (key, scenarios, controls): small framed boxes labeled like "RUNS ON MY PC" */
+/* chip groups (key, scenarios): small framed boxes labeled like "RUNS ON MY PC" */
 .walk-box { width: fit-content; padding: 10px 12px 12px; border: 1px solid var(--cd-hair); border-radius: 14px; }
 .wiki-article .walk-box-label { margin: 0 0 8px 2px; font: 700 .7rem/1 var(--cd-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
 .wiki-article .walk-box .walk-legend { margin: 0; }
 .walk-box-key { margin: 0 0 .9rem auto; }
-/* scenarios on the left, controls on the right, under the diagram; both boxes share a height */
+/* the scenarios under the diagram */
 .walk-bar { align-items: stretch; margin-top: 1.1rem; }
 @media (max-width: 900px) {
     .walk-box-key { order: 1; margin: 1rem 0 0; }
@@ -43,7 +43,7 @@
 .walk-tab[aria-pressed="true"] { color: var(--ink); border-color: var(--node); background: color-mix(in srgb, var(--node) 12%, transparent); }
 
 .wiki-article .walk-legend { gap: .5rem; margin-top: .5rem; }
-.wiki-article .walk-legend li {
+.wiki-article .walk-legend .walk-legend-item {
     padding: .35rem .8rem; gap: .5rem; border: 1px solid var(--cd-hair); border-radius: 999px;
     font: 400 .8rem/1 var(--cd-sans); color: var(--ink-soft);
 }
@@ -63,61 +63,28 @@
     min-height: 72px; padding: .6rem .75rem; background: transparent;
     border: 1.5px solid var(--cd-hair); border-radius: 14px;
 }
-/* outcome boxes keep their color on the border only */
-.walk-node:is(.walk-node-reply, .walk-node-ready, .walk-node-refuse, .walk-node-unsure, .walk-node-offline) {
-    border-color: color-mix(in srgb, var(--node) 85%, transparent);
-}
+/* every box is plain until the dot is in it: no box keeps a color of its own, outcomes included,
+   so the only lit box is the one whose turn it is (the scenario chips carry the color key) */
 .walk-node svg {
     grid-row: 1 / span 2; box-sizing: content-box; width: 20px; height: 20px; padding: 6px; margin: 0;
-    border-radius: 9px; background: color-mix(in srgb, var(--node) var(--cd-tile), transparent);
+    border-radius: 9px; color: var(--ink-soft); background: color-mix(in srgb, var(--ink-soft) 12%, transparent);
 }
 .walk-node strong { font: 600 .9rem/1.25 var(--cd-sans); color: var(--ink); align-self: end; }
 .walk-node > span { font: 400 .76rem/1.3 var(--cd-sans); color: var(--ink-soft); align-self: start; }
-.walk-node:hover { border-color: var(--node); }
-/* the step being shown: colored border, tinted tile and a thin ring instead of a filled glow */
-.walk-node.is-done { border-color: var(--path); }
+.walk-node:hover { border-color: color-mix(in srgb, var(--ink-soft) 70%, transparent); }
+/* only the box on its turn lights: the one the dot is in, and the index while it is being searched.
+   Boxes the dot has passed go back to plain; the lit lines are the trail. */
+.walk-node.is-done { border-color: var(--cd-hair); }
 .walk-node.is-here, .walk-node.is-read { background: transparent; border-color: var(--path); }
-.walk-node.is-here { box-shadow: 0 0 0 3px color-mix(in srgb, var(--path) 22%, transparent); }
-.walk-node:is(.is-here, .is-done, .is-read) svg { color: var(--path); background: color-mix(in srgb, var(--path) 20%, transparent); }
+.walk-node.is-here, .walk-node.is-read { box-shadow: 0 0 0 3px color-mix(in srgb, var(--path) 22%, transparent); }
+.walk-node:is(.is-here, .is-read) svg { color: var(--path); background: color-mix(in srgb, var(--path) 20%, transparent); }
 
 .walk-edge-label { font: 400 .76rem/1.2 var(--cd-sans); }
 .walk-token { stroke: var(--surface); }
 
-/* ---------- Step panel and pop-ups ---------- */
-.walk-panel { background: transparent; border: 1px solid var(--cd-hair); border-radius: 14px; }
-.wiki-article .walk-count { font: 700 .7rem/1.6 var(--cd-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
-.wiki-article .walk-title { font: 600 1.15rem/1.3 var(--cd-sans); }
+/* ---------- Pages chips and pop-ups ---------- */
 .wiki-article .walk-pages li { border-radius: 999px; border-color: var(--cd-hair); font: 400 .82rem/1.4 var(--cd-sans); padding: .3rem .85rem; }
 .walk-tip { background: var(--surface); border-radius: 12px; }
-
-/* ---------- The ideas behind it ---------- */
-.about-idea { background: transparent; border: 1.5px solid var(--cd-hair); border-top: 1.5px solid var(--cd-hair); border-radius: 14px; }
-.wiki-article .about-idea h3 { font: 600 1rem/1.3 var(--cd-sans); }
-.about-idea summary { font: 500 .85rem/1.4 var(--cd-sans); }
-
-/* ---------- What it runs on: same cards, tools as chips ---------- */
-.wiki-article .about-parts li {
-    display: grid; grid-row: auto; grid-template-rows: none; grid-template-columns: 32px minmax(0, 1fr);
-    column-gap: 10px; align-content: start; padding: 1rem 1.05rem 1.1rem;
-    background: transparent; border: 1.5px solid var(--cd-hair); border-radius: 14px;
-}
-.about-parts svg {
-    box-sizing: content-box; width: 20px; height: 20px; padding: 6px; margin: 0; border-radius: 9px;
-    background: color-mix(in srgb, var(--node) var(--cd-tile), transparent);
-}
-.about-parts strong { align-self: center; font: 600 .95rem/1.3 var(--cd-sans); color: var(--ink); }
-.about-parts li > span:not(.about-tools) { grid-column: 1 / -1; margin-top: .7rem; font: 400 .86rem/1.5 var(--cd-sans); }
-.about-parts li:not(:last-child)::after { content: ''; right: -26px; width: 14px; height: 2px; background: var(--green); }
-.about-parts .about-tools { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: .8rem; font: inherit; }
-.about-parts .about-tool {
-    display: inline-block; margin: 0; padding: .3rem .7rem; border-radius: 999px;
-    font: 400 .76rem/1 var(--cd-sans); color: var(--ink-soft);
-    border: 1px solid color-mix(in srgb, var(--node) var(--cd-chip), transparent);
-}
-.about-parts li { grid-template-rows: auto auto 1fr; }
-@media (max-width: 900px) {
-    .about-parts li:not(:last-child)::after { right: 50%; bottom: -22px; top: auto; width: 2px; height: 14px; transform: translateX(50%); }
-}
 
 /* ---------- The diagram section as one card, its title level with the key ---------- */
 #ed-follow {
@@ -128,10 +95,108 @@
     /* the title takes the key box's height so the two sit centered on one row */
     #ed-follow .ed-title { display: flex; align-items: center; min-height: 72px; margin: 0 0 .9rem; }
     #ed-follow .walk-box-key { position: absolute; top: 22px; right: 18px; margin: 0; }
-    #ed-follow .ed-title { padding-left: 8px; }
+    /* the title sits on the right, just short of the key (its width is measured by walkthrough.js) */
+    #ed-follow .ed-title { justify-content: flex-end; padding-right: calc(var(--walk-key-w, 0px) + 56px); }
     /* the card's padding costs the boxes width, so the gaps and box padding give a little back */
     #ed-follow .walk-diagram { column-gap: 28px; }
     #ed-follow .walk-home { inset: 0 calc((100% - 140px) / 6 + 14px); }
     #ed-follow .walk-node { padding-inline: .6rem; }
 }
 @media (max-width: 900px) { #ed-follow { padding: 16px; } }
+
+/* ---------- One smooth run ---------- */
+/* the dot goes into each box it reaches and comes back out of it on the next line */
+.walk-token { r: 8px; transition: r .18s ease-out, opacity .18s; }
+.walk-token.is-inside { r: 0; opacity: 0; }
+.walk-lit, .walk-arrow { transition: opacity .42s; }
+.walk-node { transition: border-color .3s, box-shadow .3s, background-color .3s; }
+/* the two-way link between search and the index: still, widely spaced dots (they never move);
+   one dot travels down with the question and back up with the sections */
+.walk-edge-read, .walk-lit-read { stroke-linecap: round; stroke-width: 5; }
+.walk-lit.is-off { visibility: hidden; }
+.walk-fetch { fill: var(--path); r: 0; opacity: 0; transition: r .15s ease-out, opacity .15s; }
+.walk-fetch.is-moving { r: 7px; opacity: 1; }
+.walk-node { cursor: pointer; }
+.walk-tab.is-playing { color: var(--ink); border-color: var(--node); }
+.walk-tab[aria-pressed="true"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--node) 35%, transparent); }
+/* a kind of line clicked in the key picks those lines out */
+.wiki-article .walk-legend .walk-legend-item { cursor: pointer; transition: border-color .2s, color .2s, background-color .2s; }
+.wiki-article .walk-legend .walk-legend-item[aria-pressed="true"] { border-color: var(--ink); color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.walk-edge { transition: opacity .2s, stroke .2s; }
+.walk-diagram[data-focus] .walk-edge { opacity: .14; }
+.walk-diagram[data-focus="main"] .walk-edge-main,
+.walk-diagram[data-focus="stop"] .walk-edge-stop,
+.walk-diagram[data-focus="read"] .walk-edge-read { opacity: 1; stroke: var(--ink); }
+
+/* ---------- The steps of the situation playing ---------- */
+.walk-steps { display: block; margin-top: 1.75rem; }
+.walk-steps-card[hidden] { display: none; }
+.walk-steps-card { padding: 0; }
+.walk-steps-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; margin: 0 0 .6rem; }
+.wiki-article .walk-steps-name { display: flex; align-items: center; gap: .55rem; margin: 0; padding: 0; font: 600 1rem/1.3 var(--cd-sans); color: var(--ink); }
+.wiki-article .walk-steps-name::after { display: none; }
+.walk-steps-name svg {
+    box-sizing: content-box; width: 16px; height: 16px; padding: 5px; border-radius: 8px; flex: none;
+    color: var(--node); background: color-mix(in srgb, var(--node) var(--cd-tile), transparent);
+}
+
+/* the steps run top to bottom, one row each, and every row shares the same three columns
+   (number | title and text | example) through a subgrid, so the titles, the text and the
+   examples each line up down the list whatever their length */
+.wiki-article .walk-steps-list {
+    display: grid; grid-template-columns: 26px minmax(0, 1.15fr) minmax(0, 1fr); column-gap: 18px;
+    list-style: none; margin: 0; padding: 0;
+}
+.wiki-article .walk-step {
+    position: relative; grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; grid-template-rows: minmax(26px, auto) 1fr;
+    row-gap: 2px; margin: 0; padding: 9px 10px; border-radius: 10px; cursor: pointer; transition: background-color .25s;
+}
+.walk-step:hover { background: color-mix(in srgb, var(--ink-soft) 4%, transparent); }
+.walk-step:focus-visible { outline: 2px solid var(--node); outline-offset: -2px; }
+.walk-step-num {
+    grid-column: 1; grid-row: 1; align-self: center; display: grid; place-items: center;
+    width: 26px; height: 26px; box-sizing: border-box; border-radius: 50%;
+    font: 600 .75rem/1 var(--cd-sans); color: var(--ink-soft); background: var(--surface); border: 1px solid var(--cd-hair);
+    position: relative; z-index: 1; transition: color .3s, border-color .3s, background-color .3s;
+}
+/* the title sits centered on the number's row, so the two read as one line. Its box is centered
+   exactly, but the letters draw about 2px below the box's middle (measured), so it is lifted. */
+.wiki-article .walk-step-title { grid-column: 2; grid-row: 1; align-self: center; display: block; margin: 0; position: relative; top: -2px; font: 600 .92rem/1.35 var(--cd-sans); color: var(--ink); transition: color .3s; }
+.wiki-article .walk-step-text { grid-column: 2; grid-row: 2; margin: 0; font: 400 .85rem/1.55 var(--cd-sans); color: var(--ink-soft); }
+/* the example's first line is centered on the number too (measured: the quote's and the pages'
+   first lines need these to sit level with it) */
+.walk-step > .walk-step-quote, .walk-step > .walk-pages { grid-column: 3; grid-row: 1 / span 2; align-self: start; min-width: 0; }
+.wiki-article .walk-step > .walk-step-quote { padding-top: 4px; }
+.wiki-article .walk-step > .walk-pages { padding-top: 4px; }
+.wiki-article .walk-step-quote {
+    margin: 0; padding: 0; font: .76rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); overflow-wrap: anywhere;
+}
+.walk-step .walk-pages { display: flex; flex-wrap: wrap; gap: .1rem 1rem; margin: 0; }
+.wiki-article .walk-step .walk-pages li { font: .76rem/1.55 ui-monospace, SFMono-Regular, Consolas, monospace; color: var(--muted); padding: 0; border: 0; border-radius: 0; background: none; }
+.wiki-article .walk-step .walk-pages li.is-picked { color: var(--ink-soft); }
+.wiki-article .walk-step .walk-pages li span { margin-left: .35rem; font-size: .7rem; }
+/* a thin rail joins the numbers down the left, like the route in the diagram */
+.walk-step:not(:last-child)::before {
+    content: ''; position: absolute; left: 22.5px; top: 35px; bottom: -9px; width: 1px; background: var(--cd-hair); transition: background-color .3s;
+}
+
+/* in step with the diagram: the rail lights where the diagram's line is lit, and only the step
+   whose box is lit is filled in; a step the diagram is stopped on is also outlined */
+.walk-step.is-trail:not(:last-child)::before { background: var(--node); }
+.walk-step.is-here { background: color-mix(in srgb, var(--node) 7%, transparent); }
+.walk-step.is-here .walk-step-num { color: var(--bg); background: var(--node); border-color: var(--node); }
+.wiki-article .walk-step.is-here .walk-step-title { color: var(--node); }
+.wiki-article .walk-step.is-here .walk-step-quote { color: var(--ink-soft); }
+
+/* narrow screens: the example moves under the text, in the same column */
+@media (max-width: 700px) {
+    .wiki-article .walk-steps-list { grid-template-columns: 26px minmax(0, 1fr); column-gap: 12px; }
+    .wiki-article .walk-step { grid-template-rows: auto auto auto; padding: 10px 8px 12px; }
+    .walk-step-num { grid-row: 1; }
+    .wiki-article .walk-step > .walk-step-quote, .wiki-article .walk-step > .walk-pages { grid-column: 2; grid-row: 3; margin-top: .3rem; padding-top: 0; }
+    .walk-step:not(:last-child)::before { left: 20.5px; top: 36px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .walk-token, .walk-fetch, .walk-lit, .walk-arrow, .walk-steps-card, .walk-step-num { transition: none; }
+}
