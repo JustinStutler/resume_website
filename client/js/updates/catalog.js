@@ -7,7 +7,7 @@ export const updates = [
     { id: 'school-photos', version: '2.0.0', title: 'School logos', description: 'Each school logo sits to the right of the school name, matching the home timeline, with source and license credits at every stop.', requires: ['academics-timeline'] },
     { id: 'academic-facts', version: '1.2.1', title: 'Organized academic details', description: 'Complete academic details, verified GPA labels, coursework and projects inside each card.', requires: ['academics-timeline'] },
     { id: 'skills-explorer', version: '1.1.0', title: 'Skills search', description: 'Search the skills, pick a project from its picture tile to see what went into it, or pick a skill to see where it was used.', requires: ['editorial-pages'] },
-    { id: 'question-walkthrough', version: '3.0.0', title: 'Animated question walkthrough', description: 'How This Website Works is one diagram of the hybrid vector search pipeline. Each situation plays as a smooth run that holds on its end and retraces back to the start; clicking a situation or a box plays it, and clicking one of its numbered steps below stops the diagram on that step.', requires: ['editorial-pages'] }
+    { id: 'question-walkthrough', version: '3.1.0', title: 'Animated question walkthrough', description: 'How This Website Works is one diagram of the hybrid vector search pipeline. Each situation plays as a smooth run that holds on its end and retraces back to the start; clicking a situation or a box plays it, and clicking one of its numbered steps below stops the diagram on that step.', requires: ['editorial-pages'] }
 ];
 export const STORAGE_KEY = 'portfolio-update-selection-v1';
 export function normalizeSelection(input = {}) {
@@ -18,5 +18,5 @@ export function effectiveSelection(input) {
     return Object.fromEntries(updates.map(u => [u.id, selected[u.id] && u.requires.every(id => selected[id])]));
 }
 export function releaseConfig(selected) {
-    return { schemaVersion: 1, release: 'pages-1.7.0', versions: Object.fromEntries(updates.map(u => [u.id, u.version])), selected: normalizeSelection(selected) };
+    return { schemaVersion: 1, release: 'pages-1.8.0', versions: Object.fromEntries(updates.map(u => [u.id, u.version])), selected: normalizeSelection(selected) };
 }

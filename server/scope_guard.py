@@ -78,7 +78,7 @@ def check_scope(user_query: str, client, model_name: str, conversation: str = ""
                 {"role": "system", "content": SCOPE_CHECK_INSTRUCTION},
                 {"role": "user", "content": f'{earlier}User query: "{user_query}"'},
             ],
-            max_tokens=Config.LLM_MAX_TOKENS,
+            max_tokens=Config.SCOPE_MAX_TOKENS,
             temperature=0,
         )
         if trace is not None:

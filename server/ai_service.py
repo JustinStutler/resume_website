@@ -31,7 +31,7 @@ MODEL_NAME = Config.LLM_MODEL
 MAX_TOKENS = Config.LLM_MAX_TOKENS
 
 # The answer follows its pages closely
-ANSWER_TEMPERATURE = 0.1
+ANSWER_TEMPERATURE = 0
 GENERATION_ATTEMPTS = 3
 FIRST_PERSON = "written by Justin in first person; report it in third person"
 # how much of each earlier turn the on-topic check sees

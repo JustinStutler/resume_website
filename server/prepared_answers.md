@@ -2,8 +2,8 @@
 
 Answers to the questions visitors ask most, written from the wiki and checked
 by hand. A question that matches one of these (word for word, one of its
-`also:` wordings, or closely in meaning) gets this answer at once, without the
-model. Keep every fact in step with the wiki pages listed under `pages:`.
+`also:` wordings, or closely in meaning) gets this answer at once, without asking
+Qwen to write it. Keep every fact in step with the wiki pages listed under `pages:`.
 
 Format: each answer starts with `## ` and the question. Then optional lines
 `also:` (other wordings, separated by `|`), `next:` (the follow-up button) and
@@ -19,12 +19,12 @@ pages: skills-llm-applications, about-this-website, query-flow
 Justin built the AI assistant on this website. It answers questions about him from his own pages, and it is self-hosted locally on his PC.
 
 ### What it does
-- Checks that each question is about Justin before answering
-- Searches his pages by **keywords and meaning**, then answers only from what it finds
+- Gives a set reply to greetings and common questions
+- Checks other questions are about Justin or his site, then searches by **keywords and meaning**
 - Shows each step live, with its time and token count
 
 ### Tools
-- Python, Flask, Ollama, **Qwen 2.5 14B**
+- Python, Flask, Ollama, **Qwen 2.5 7B**
 
 ## How does the assistant on this website work?
 also: How does this website work? | How was this site built? | What powers this site? | How does this chat work?
@@ -35,21 +35,21 @@ The assistant answers from Justin's own pages, and it is self-hosted locally on 
 
 ### The steps
 - Common questions, like this one, get a **prepared answer** right away
-- Other questions are checked to make sure they are about Justin
-- It searches his pages by keywords and meaning, then the model writes the answer from the best sections
+- After greetings and prepared answers, Qwen checks whether the question is about Justin or this site
+- The server searches by keywords and meaning. Qwen writes a short answer from the best sections and a few key facts
 
 ### Tools
-- Python, Flask, Ollama, **Qwen 2.5 14B**, Tailscale Funnel, Netlify
+- Python, Flask, Ollama, **Qwen 2.5 7B**, Tailscale Funnel, Netlify
 
 ## What AI model does this website's assistant use?
 also: What model does the assistant use? | Which LLM powers this chat? | What model runs this chat? | What LLM does this site use?
 next: How does the assistant on this website work?
 pages: tech-stack, query-flow
 
-The assistant uses **Qwen 2.5 14B**, an open-weight model, self-hosted locally on Justin's PC with Ollama.
+The assistant uses **Qwen 2.5 7B**, an open-weight model, self-hosted locally on Justin's PC with Ollama.
 
 ### Two models
-- **Qwen 2.5 14B** checks that each question is on topic and writes the answers
+- **Qwen 2.5 7B** checks the topic and writes short answers when there’s no set reply
 - **nomic-embed-text**, a small embedding model, helps search his pages by meaning
 
 ## Tell me about his Connect 4 project

@@ -576,7 +576,7 @@ export async function renderPage(id) {
         while (h1.nextSibling) intro.appendChild(h1.nextSibling);
         const custom = id === 'career' ? buildCareer()
             : id === 'about-this-website' && features['question-walkthrough'] ? buildAbout() : null;
-        // the about page's diagrams explain it on their own, so its wiki intro is left off here
+        // The custom About page starts with the walkthrough and has its own copy.
         article.appendChild(buildEditorial({ h1, sectionId: sectionColorOf(id), introHtml: custom && id === 'about-this-website' ? '' : intro.innerHTML,
             children: custom || embedRoots.map(m => ({ meta: m, html: stripLeadingH1(mdToHtml(bodyCache.get(m.path) || '')) })) }));
     } else if (isProjects) {

@@ -1,7 +1,6 @@
 """Reads the model's answer: markdown with an optional "Next:" line at the end.
 
-The model writes the direct answer in a sentence or two, then up to three
-"### " sections of "- " points, then "Next: <question>". The text streams to
+The model writes a short answer and sometimes a follow-up. The text streams to
 the chat as it is written; the "Next:" line never shows in the answer, it
 becomes the next-question button instead.
 """
@@ -45,7 +44,8 @@ def _tidy_line(line: str) -> str:
 
 def read_answer(content: str, query: str) -> Answer | None:
     """The answer text and next question, or None when nothing usable came back."""
-    lines = (content or "").strip().splitlines()
+    # Qwen sometimes puts the suggestion on the same line.
+    lines = re.sub(r"(?<=[.!?]) +(?=Next:)", "\n", content or "").strip().splitlines()
     next_question = ""
     kept = []
     for line in lines:
@@ -79,14 +79,19 @@ class StreamGate:
         out = []
         for char in text:
             self.line += char
+            if char == ":" and self.line.endswith("Next:"):
+                marker = re.search(r"(?<=[.!?]) +Next:$", self.line)
+                if marker:
+                    out.append(self.line[self.line_sent:marker.start()])
+                    self.line, self.line_sent = "Next:", 0
             if char == "\n":
                 if not self._maybe_next(self.line.rstrip("\n")) or not NEXT_LINE.match(self.line.rstrip("\n")):
                     out.append(self.line[self.line_sent:])
                 self.line, self.line_sent = "", 0
-        if self.line and self.line_sent == 0 and not self._maybe_next(self.line):
-            out.append(self.line)
-            self.line_sent = len(self.line)
-        elif self.line_sent:
-            out.append(self.line[self.line_sent:])
-            self.line_sent = len(self.line)
+        if self.line_sent or not self._maybe_next(self.line):
+            # Don't flash the start of an inline "Next:" between chunks.
+            pending = re.search(r"(?<=[.!?]) +(N|Ne|Nex|Next)?$", self.line)
+            end = pending.start() if pending else len(self.line)
+            out.append(self.line[self.line_sent:end])
+            self.line_sent = end
         return "".join(out)

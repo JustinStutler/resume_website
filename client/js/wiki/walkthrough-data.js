@@ -1,35 +1,29 @@
-// The animated walkthrough on How This Website Works.
-// Questions, steps and answers are from real runs of the chat on December 10, 2026
-// (answers are trimmed to their first sentence). Update them if server/pipeline.py or
-// server/scope_guard.py changes what happens at a step.
-
-// Boxes are plain; only the outcome boxes have a color. Each situation (a path through the
-// boxes) has ONE color, used for its dot, its lines and its tab, and the chat's step timeline
-// uses the same colors: green answered, gold preset answer, red off topic, orange not sure,
-// gray offline. `what` and `why` are the pop-up.
+// Examples from the Qwen 2.5 7B chat on December 21, 2026.
+// The generated project answer is shortened to its first sentence.
+// These are examples. The chat timeline shows each visitor’s actual run.
 export const nodes = [
     { id: 'question', color: 'ink-soft', title: 'Your question', note: 'In your browser',
-      what: 'You type a question in the chat. It goes to a small server on my PC.', why: 'The website and the AI are separate, so the site keeps working even when the AI is off.' },
-    { id: 'prepared', color: 'ink-soft', title: 'Preset query?', note: 'Asked often',
-      what: 'The server checks the question against a short list of common questions I answered myself, by its wording or, when it is very close, by its meaning.', why: 'Common questions get a checked answer right away, with no AI needed.' },
-    { id: 'scope', color: 'ink-soft', title: 'Is it on topic?', note: 'Yes or no',
-      what: 'The AI decides if the question is about me or this site.', why: 'Stopping early keeps the assistant on topic and saves time.' },
-    { id: 'search', color: 'ink-soft', title: 'Hybrid search', note: 'Keywords + vectors',
-      what: 'A small embedding model turns the question into a vector, which is compared with the vector of every section in the index. Keyword matching (BM25) ranks the same sections, and the two rankings are merged. The best sections, up to 8, are pulled in.', why: 'It takes a few hundredths of a second. The site used to have the AI read a map of my pages and pick which to open, which was much slower for about the same answers.' },
-    { id: 'write', color: 'ink-soft', title: 'Write the answer', note: 'From those sections',
-      what: 'The AI model on my PC reads the sections the search pulled in and writes a reply. You see it as it is written.', why: 'It is told to use only those sections, so it has less room to make things up.' },
-    { id: 'reply', color: 'path-answer', title: 'Answer', note: 'With its sources',
-      what: 'The answer shows up in the chat, with the pages it came from and the time each step took.', why: 'You can open those pages and check it yourself.' },
+      what: 'The chat sends your question and the last few messages to a small server on my PC.', why: 'If you say hi or thanks, the server has a reply ready and skips the rest.' },
+    { id: 'prepared', color: 'ink-soft', title: 'Preset reply?', note: 'Close match',
+      what: 'I wrote answers to questions I get a lot. The server checks the wording first. If that misses, a small model called nomic-embed-text checks for a very close match in meaning.', why: 'If I’ve already answered it, there’s no reason to wait for Qwen to write it again.' },
+    { id: 'scope', color: 'ink-soft', title: 'On topic?', note: 'Qwen · Call 1',
+      what: 'The server checks if Qwen 2.5 7B is loaded, then asks it one thing. Is this about me, my work or the site?', why: '“Did he use Python?” is about me. “Write me a Python script” is asking for help with code. I check that before searching.' },
+    { id: 'search', color: 'ink-soft', title: 'Hybrid search', note: 'Text + vectors',
+      what: 'BM25 looks for the words you used. The embedding model helps find sections that mean the same thing. The server combines both rankings and takes up to eight sections.', why: 'If you ask a follow-up like “What tools did he use?” I also search it with your last question.' },
+    { id: 'write', color: 'ink-soft', title: 'Write a reply', note: 'Qwen · Call 2',
+      what: 'Qwen gets the sections, a few key facts and the recent conversation. I ask it to keep the answer short and give the actual result when there is one.', why: 'You can start reading while it’s still writing.' },
+    { id: 'reply', color: 'path-answer', title: 'Answer', note: 'In the chat',
+      what: 'The chat links to the public pages the search found. You can open the timeline to see how long each step took.', why: 'You can read the full write-up if you want more detail.' },
     { id: 'offline', color: 'path-offline', title: 'Offline note', note: 'Try again later',
-      what: 'If my PC is off, the chat says so and gives you my email.', why: 'A clear message is better than a spinner that never ends.' },
-    { id: 'ready', color: 'path-prepared', title: 'Preset answer', note: 'Written by me',
-      what: 'The answer I wrote for that question, sent straight back.', why: 'Instant, and I know every word of it is right.' },
+      what: 'If my PC is off, the chat shows my email once the connection fails or times out.', why: 'Netlify hosts the site separately, so you can still look around.' },
+    { id: 'ready', color: 'path-prepared', title: 'My answer', note: 'Written by me',
+      what: 'The server sends the answer I wrote along with links to the pages it’s about.', why: 'That skips the topic check, the page search and the wait for Qwen.' },
     { id: 'refuse', color: 'path-refused', title: 'Polite no', note: 'Stops here',
-      what: 'Off-topic questions get the same short reply every time.', why: 'The server sends it, not the AI, so nobody can talk it into saying something else.' },
-    { id: 'wiki', color: 'ink-soft', title: 'Vector index', note: 'My pages, in sections',
-      what: 'Every page on this site, plus a few private notes, cut into sections. Each section is turned into a vector once, when the server starts, and kept on disk, so a search only has to embed the question.', why: 'The index is built from the same pages you read, so when I fix a page, the website and the AI are both up to date.' },
-    { id: 'unsure', color: 'path-unsure', title: 'Not sure', note: 'Says so honestly',
-      what: 'If the sections don’t cover it, the assistant is told to say so and share my email.', why: 'Saying “I don’t know” is better than a confident wrong answer.' }
+      what: 'When Qwen says it’s off topic, the server sends a short reply I wrote.', why: 'It doesn’t have to search my pages or write an answer to a question about something else.' },
+    { id: 'wiki', color: 'ink-soft', title: 'Search index', note: 'My pages, in sections',
+      what: 'When the server starts, it breaks my pages and a few private notes into sections. It reuses saved vectors for sections that haven’t changed.', why: 'I used to have the AI pick which pages to open. Now the server finds the sections itself. Even while the vectors load, it can search by keyword.' },
+    { id: 'unsure', color: 'path-unsure', title: 'Not sure', note: 'Ask me directly',
+      what: 'I ask Qwen to say when it can’t find the answer and give you my email.', why: 'A question can be about me even if I’ve never written about it.' }
 ];
 
 // `main` lines are the normal route (solid), `stop` lines end it another way (dashed),
@@ -55,18 +49,18 @@ export const scenarios = [
     {
         id: 'answered', label: 'A normal question', color: 'path-answer',
         steps: [
-            { at: 'question', title: 'You ask a question', text: 'Your browser sends it to a server running on my own PC.',
+            { at: 'question', title: 'You ask a question', text: 'Here’s one I tried. The chat sends the question to my PC.',
               shows: { quote: 'Tell me about the house prices project' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'Not for this one, so the AI is needed.',
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'I haven’t written a reply for this one. Neither the wording nor the meaning matches closely enough.',
               shows: { quote: 'Preset answer: none for this question' } },
-            { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'The AI answers only yes or no. This one is about my project, so it goes on.',
+            { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'Qwen is already loaded. The first time I call it, I just ask if the question is about me or my site. This one’s about my project.',
               shows: { quote: 'On topic: yes' } },
-            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The question becomes a vector and is matched against the index by meaning, while keyword matching runs alongside. The 8 best sections are pulled in. These are the pages they came from.',
-              shows: { pages: [{ name: 'House Prices', picked: true }, { name: 'Projects' }, { name: 'Robot localization' }, { name: 'Album art capstone' }] } },
-            { at: 'write', via: 'search-write', title: 'Write the answer', text: 'The AI reads those sections and writes from them, not from memory. The words appear in the chat as it writes.',
+            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The server looks for “house prices” and sections about the same subject. It found eight sections on five pages. These are the public ones.',
+              shows: { pages: [{ name: 'House Prices', picked: true }, { name: 'When You Ask a Question' }, { name: 'Projects' }, { name: 'Robot localization' }] } },
+            { at: 'write', via: 'search-write', title: 'Write the answer', text: 'I call Qwen a second time with those sections, a few key facts and the recent chat. This time it writes the answer.',
               shows: { quote: 'Reading 8 sections' } },
-            { at: 'reply', via: 'write-reply', title: 'The answer is done', text: 'About 8 seconds from question to finished answer, with the pages it came from.',
-              shows: { quote: 'Justin developed an end-to-end machine learning pipeline to predict residential home sale prices in Ames, Iowa, as part of the Kaggle House Prices competition.' } }
+            { at: 'reply', via: 'write-reply', title: 'The answer is done', text: 'This one took about 2.4 seconds on my PC. You can start reading before it’s done. Here’s the first sentence.',
+              shows: { quote: 'Justin developed a comprehensive machine learning pipeline for predicting residential home sale prices in Ames, Iowa, achieving an RMSLE of 0.1031 through multiple models, extensive feature engineering, and hyperparameter tuning with Optuna.' } }
         ]
     },
     {
@@ -74,9 +68,9 @@ export const scenarios = [
         steps: [
             { at: 'question', title: 'You ask something people often ask', text: 'It starts the same way as any other question.',
               shows: { quote: 'Which Connect 4 agent won?' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'Yes. It matches one of the questions I answered myself.',
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'Yes. The wording matches a question I answered myself.',
               shows: { quote: 'Preset answer: found one' } },
-            { at: 'ready', via: 'prepared-ready', title: 'It comes back right away', text: 'No AI step at all, so it arrives almost instantly.',
+            { at: 'ready', via: 'prepared-ready', title: 'It comes back right away', text: 'The server sends my answer as I wrote it. It never has to call Qwen.',
               shows: { quote: 'The Transformer DQN with prioritized experience replay won Justin’s Connect 4 tournament at 1282.2 Elo, 201 Elo above the plain Transformer DQN.' } }
         ]
     },
@@ -85,11 +79,11 @@ export const scenarios = [
         steps: [
             { at: 'question', title: 'Someone asks about something else', text: 'It takes the same first steps as any other question.',
               shows: { quote: 'What is the capital of France?' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'No, so it goes to the AI.',
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'No match, so Qwen checks the topic.',
               shows: { quote: 'Preset answer: none for this question' } },
             { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'It isn’t, so it never reaches my pages or the answer step.',
               shows: { quote: 'On topic: no' } },
-            { at: 'refuse', via: 'scope-refuse', title: 'A set reply goes back', text: 'The server sends the same words every time. The AI doesn’t write it, so it can’t be talked out of it.',
+            { at: 'refuse', via: 'scope-refuse', title: 'A set reply goes back', text: 'Qwen only made the decision. The server sends a reply I wrote and stops there.',
               shows: { quote: 'I’m only able to answer questions about Justin Stutler: his background, education, skills, projects, and experience. Is there something about Justin I can help you with?' } }
         ]
     },
@@ -98,13 +92,13 @@ export const scenarios = [
         steps: [
             { at: 'question', title: 'A fair question I never wrote about', text: 'It’s about me, but no page covers it.',
               shows: { quote: 'What is Justin’s favorite movie?' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'No, so it goes to the AI.',
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'No match, so Qwen checks the topic.',
               shows: { quote: 'Preset answer: none for this question' } },
             { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'Yes, so it goes on.',
               shows: { quote: 'On topic: yes' } },
-            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The search always pulls in its closest sections, but none of them mention movies.',
+            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'It still found eight sections. These are the public pages that came up. Neither says what my favorite movie is.',
               shows: { pages: [{ name: 'Facial recognition' }, { name: 'USF graduate' }] } },
-            { at: 'write', via: 'search-write', title: 'Write the answer', text: 'The movie isn’t in those sections. The AI is told to say so instead of guessing.',
+            { at: 'write', via: 'search-write', title: 'Write the answer', text: 'It’s missing from the sections and the facts I give Qwen. I ask it to say so when that happens.',
               shows: { quote: 'Reading 8 sections' } },
             { at: 'unsure', via: 'write-unsure', title: 'It admits it doesn’t know', text: 'You get my email so you can ask me yourself.',
               shows: { quote: 'I don’t have specific information about that in my knowledge base. You can reach Justin directly at StutlerJustin@gmail.com.' } }
@@ -115,7 +109,7 @@ export const scenarios = [
         steps: [
             { at: 'question', title: 'You ask while my PC is off', text: 'The website is hosted separately, so it still works. The chat needs my PC.',
               shows: { quote: 'Tell me about Justin’s projects' } },
-            { at: 'offline', via: 'question-offline', title: 'The chat tells you right away', text: 'Nothing answers, so the page shows this note instead of leaving you waiting.',
+            { at: 'offline', via: 'question-offline', title: 'The chat can’t connect', text: 'Once the connection fails or times out, you can try again or email me.',
               shows: { quote: 'The AI assistant is temporarily unavailable, so I can’t answer right now. Please try again later, browse the wiki above, or reach Justin directly at StutlerJustin@gmail.com.' } }
         ]
     }

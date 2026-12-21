@@ -290,7 +290,7 @@ def test_a_spoofed_cloudflare_header_cannot_dodge_the_visitor_limit(model, http)
 def test_every_model_call_caps_the_answer_length(model, http):
     ask(http, {"query": "Tell me about Justin"})
     assert len(model.options) == 2
-    assert all(o.get("max_tokens") == appmod.Config.LLM_MAX_TOKENS for o in model.options)
+    assert [o["max_tokens"] for o in model.options] == [appmod.Config.SCOPE_MAX_TOKENS, appmod.Config.LLM_MAX_TOKENS]
 
 
 def test_ipv6_visitors_share_a_limit_across_their_slash_64(model, http):

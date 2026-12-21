@@ -22,7 +22,8 @@ class Config:
     # page vectors, kept so a restart does not have to embed every page again
     SEARCH_CACHE = os.getenv("SEARCH_CACHE") or str(REPO_ROOT / "private" / "search-cache" / "embeddings.json")
     # longest reply any pipeline stage may ask for
-    LLM_MAX_TOKENS = 1024
+    LLM_MAX_TOKENS = 240
+    SCOPE_MAX_TOKENS = 48
 
     # Every question, answer and rating is saved on this PC, one JSON line each,
     # under private/ so it never reaches the public repository

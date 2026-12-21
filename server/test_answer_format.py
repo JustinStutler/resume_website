@@ -54,3 +54,12 @@ def test_ordinary_lines_stream_before_they_end():
     gate = StreamGate()
     assert gate.feed("Justin built") == "Justin built"
     assert gate.feed(" nine agents") == " nine agents"
+
+
+@pytest.mark.parametrize("size", [1, 3, 80])
+def test_inline_suggestion_is_hidden_during_streaming_and_becomes_a_button(size):
+    text = "Justin used Python. Next: What did he build?"
+    assert stream(text, size) == "Justin used Python."
+    assert read_answer(text, "q") == ("Justin used Python.", "What did he build?")
+    ordinary = "He won. Next came the finals."
+    assert stream(ordinary, size) == ordinary
