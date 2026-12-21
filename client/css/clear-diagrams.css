@@ -90,14 +90,21 @@
 /* ---------- The diagram section as one card, its title level with the key ---------- */
 #ed-follow {
     position: relative; padding: 22px 18px 22px; margin-bottom: 2rem;
-    border: 1px solid var(--cd-hair); border-radius: 20px;
+    border: 1px solid transparent; border-radius: 20px;
+}
+/* The grid reserves the tallest set of steps. Only the outline follows the visible set. */
+#ed-follow::after {
+    content: ""; position: absolute; pointer-events: none;
+    inset: -1px -1px calc(var(--walk-unused, 0px) - 1px);
+    border: 1px solid var(--cd-hair); border-radius: inherit;
+    transition: bottom .26s ease-in-out;
 }
 @media (min-width: 901px) {
     /* the title takes the key box's height so the two sit centered on one row */
     #ed-follow .ed-title { display: flex; align-items: center; min-height: 72px; margin: 0 0 .9rem; }
     #ed-follow .walk-box-key { position: absolute; top: 22px; right: 18px; margin: 0; }
     /* the title sits on the right, just short of the key (its width is measured by walkthrough.js) */
-    #ed-follow .ed-title { justify-content: flex-end; padding-right: calc(var(--walk-key-w, 0px) + clamp(56px, 6.5vw, 84px)); }
+    #ed-follow .ed-title { justify-content: flex-end; padding-right: calc(var(--walk-key-w, 0px) + clamp(56px, 8.5vw, 108px)); }
     /* the card's padding costs the boxes width, so the gaps and box padding give a little back */
     #ed-follow .walk-diagram { column-gap: 28px; }
     #ed-follow .walk-home { inset: 0 calc((100% - 140px) / 6 + 14px); }
@@ -208,5 +215,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .walk-token, .walk-lit, .walk-arrow, .walk-steps-card, .walk-step-num { transition: none; }
+    #ed-follow::after, .walk-token, .walk-lit, .walk-arrow, .walk-steps-card, .walk-step-num { transition: none; }
 }

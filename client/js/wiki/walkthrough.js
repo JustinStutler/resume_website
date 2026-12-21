@@ -137,12 +137,19 @@ export function buildWalkthrough() {
         paintRead(phase, t);
     }
 
+    function fitOutline() {
+        const card = steps.root.children[current];
+        const unused = steps.root.offsetHeight - card.offsetHeight;
+        root.closest('.ed-section')?.style.setProperty('--walk-unused', Math.max(0, unused) + 'px');
+    }
+
     function start(i) {
         current = i;
         elapsed = 0;
         shown = -1;
         diagram.style.setProperty('--path', pathColor(scenarios[i]));
         paintTabs();
+        fitOutline();
         layout();
         phases = buildRoute(scenarios[i], lengthOf);
         // with reduced motion the route is shown at once, finished, and never goes back
@@ -229,12 +236,17 @@ export function buildWalkthrough() {
     });
     resized.observe(diagram);
     resized.observe(legend);
+    // Font and width changes can reflow a short card without resizing the tallest one.
+    const outline = new ResizeObserver(fitOutline);
+    outline.observe(steps.root);
+    for (const card of steps.root.children) outline.observe(card);
     const seen = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; run(); }, { threshold: 0.2 });
     seen.observe(diagram);
     document.addEventListener('visibilitychange', run);
     cleanup = () => {
         visible = false;
         resized.disconnect();
+        outline.disconnect();
         seen.disconnect();
         document.removeEventListener('visibilitychange', run);
         cancelAnimationFrame(frame);
