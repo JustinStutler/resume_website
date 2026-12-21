@@ -10,21 +10,25 @@ A portfolio site you can read like a wiki, or just ask. The chat at the bottom a
 
 ## How it works
 
-You type a question, and it goes through a few quick checks:
+You type a question, and your browser sends it to a locally hosted server that takes it through a few steps:
 
 | Step | What happens |
 |---|---|
-| Preset query? | Common questions get an answer I wrote ahead of time. |
-| On topic? | Questions that aren't about me get a polite no. |
-| Search | It finds the parts of my pages that match the question. |
-| Answer | The AI writes an answer from only those parts. If it can't find one, it says so. |
+| Preset query? | If it closely matches a question I've already answered, in wording or meaning, you get the answer I wrote. |
+| Is it on topic? | The AI decides if the question is about me or this site. If not, you get a short set reply and it stops there. |
+| Hybrid search | The server compares keywords and meaning to pick the best sections of my pages, up to eight. |
+| Write the answer | The AI writes a reply from those sections and a short list of key facts. You see it as it's written. If the sections don't cover it, it's told to say so and share my email. |
+
+The chat also shows each step as it runs, with how long it took and the total time. When the AI writes the answer, it shows the time to first token too.
 
 <picture>
   <source media="(prefers-color-scheme: light)" srcset="docs/how-it-works-light.svg">
   <img alt="How a question is answered" src="docs/how-it-works-dark.svg">
 </picture>
 
-> The AI runs on my own PC. If the PC is off, the site still works and the chat says it's offline.
+> The website is hosted separately from the chat server. If the server can't be reached, the chat says so and the rest of the site still works.
+
+See it move: [interactive diagram on the About page](https://justinstutlerai.netlify.app/#/wiki/about-this-website)
 
 ---
 
@@ -39,14 +43,14 @@ You type a question, and it goes through a few quick checks:
 
 ## Testing
 
-- 30 sample questions with known answers, checked after every change
+- A 30-question answer check with known answers
 - Automated tests for the server and the site
 
 ---
 
 ## Tech
 
-Python · Flask · Ollama · JavaScript · HTML · CSS · Netlify · Tailscale
+Python · Flask · Ollama · Qwen 2.5 7B · nomic-embed-text · JavaScript · HTML · CSS · Netlify · Tailscale
 
 ---
 
