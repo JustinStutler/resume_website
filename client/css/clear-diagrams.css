@@ -27,12 +27,13 @@
 .walk-tab { border-color: color-mix(in srgb, var(--node) var(--cd-chip), transparent); }
 .walk-tab::before { display: none; }
 .walk-tab svg { width: 14px; height: 14px; flex: none; color: var(--node); }
-/* chip groups (key, scenarios): small framed boxes labeled like "RUNS ON MY PC" */
+/* chip groups (key, scenarios): small framed boxes labeled like "RUNS ON A LOCALLY HOSTED SERVER" */
 .walk-box { width: fit-content; padding: 10px 12px 12px; border: 1px solid var(--cd-hair); border-radius: 14px; }
 .wiki-article .walk-box-label { margin: 0 0 8px 2px; font: 700 .7rem/1 var(--cd-sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
 .wiki-article .walk-box .walk-legend { margin: 0; }
 .walk-box-key { margin: 0 0 .9rem auto; }
 /* the scenarios under the diagram */
+.wiki-article .walk-box-scenarios .walk-box-label { margin-bottom: 14px; }
 .walk-bar { align-items: stretch; margin-top: 1.1rem; }
 @media (max-width: 900px) {
     .walk-box-key { order: 1; margin: 1rem 0 0; }
@@ -52,7 +53,7 @@
 .walk-dash-stop { border: 0; height: 2px; background: linear-gradient(to right, var(--ink-soft) 37.5%, transparent 37.5% 62.5%, var(--ink-soft) 62.5%); }
 .walk-dash-read { background-size: 8px 4px; }
 
-/* ---------- Frame: "RUNS ON MY PC" ---------- */
+/* ---------- Frame: "RUNS ON A LOCALLY HOSTED SERVER" ---------- */
 .walk-diagram { column-gap: 34px; }
 /* the frame wraps the middle four columns; same sum as interactive.css, for the 34px gap */
 .walk-home { inset: 0 calc((100% - 170px) / 6 + 17px); background: transparent; border: 1px solid var(--cd-hair); border-radius: 20px; }

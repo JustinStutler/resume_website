@@ -178,7 +178,7 @@ function buildLines() {
 export function buildDiagram() {
     const diagram = node('div', 'walk-diagram');
     const home = node('div', 'walk-home');
-    home.append(node('span', '', 'Runs on my PC'));
+    home.append(node('span', '', 'Runs on a locally hosted server'));
     const svg = svgNode('svg', { class: 'walk-lines', 'aria-hidden': 'true' });
     const boxes = buildBoxes();
     const lines = buildLines();

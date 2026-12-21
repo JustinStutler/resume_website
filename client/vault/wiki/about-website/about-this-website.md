@@ -12,5 +12,5 @@ last_updated: 2026-12-17
 # How This Portfolio Website Works
 
 This site is a small wiki about me with an AI assistant at the bottom of every page. I built both. The
-assistant runs on my own PC. It finds the sections of these pages (plus a few private notes) that fit a question
+assistant runs on a locally hosted server. It finds the sections of these pages (plus a few private notes) that fit a question
 with hybrid search, matching by meaning with vectors and by keywords, and answers from those sections.

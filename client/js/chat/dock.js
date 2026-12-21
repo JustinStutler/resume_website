@@ -10,7 +10,7 @@ import { buildQuestions, onAsk, onOpen } from './questions.js';
 import { bulbIcon } from '../wiki/icons.js';
 
 const GREETING = "I'm Justin's AI assistant. Ask me about his projects, skills, education or experience.";
-const LOGGING_NOTICE = 'Chats are saved on Justin\'s PC and may be used to train future models. Please don\'t share private details.';
+const LOGGING_NOTICE = 'Chats are saved on a locally hosted server and may be used to train future models. Please don\'t share private details.';
 
 // A random id for this visit, so the saved turns of one conversation stay together
 const newSessionId = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2, 10));

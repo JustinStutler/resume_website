@@ -22,16 +22,16 @@ Simple greetings and thanks get a set reply without using the model.
 
 ## Watching it work
 
-The server sends each step to the chat as it happens, so a small timeline shows which step is running and how long each one took, and the light bulb at the top of the chat charges while it works. When the answer arrives, the timeline takes the color of the path the question took (the same colors as the diagram on How This Website Works), then folds into one line with the total time, tokens and model calls. It opens to show each step's time and tokens.
+The server sends each step to the chat as it happens, so a small timeline shows which step is running and how long each one took, and the light bulb in the chat bar charges while it works. When the answer arrives, the timeline takes the color of the path the question took (the same colors as the diagram on How This Website Works), then folds into one line with the total time, tokens and model calls. It opens to show each step's time and tokens.
 
 ## Ratings and saved chats
 
-Every question and answer is saved on my PC, along with its step times and token counts. No IP address is stored. Visitors can rate each answer from 1 to 5. A small script turns the saved chats and ratings into a training file, so the best-rated answers can be used to improve future models. The chat tells visitors that chats are saved.
+Every question and answer is saved on the chat server, along with its step times and token counts. No IP address is stored. Visitors can rate each answer from 1 to 5. A small script turns the saved chats and ratings into a training file, so the best-rated answers can be used to improve future models. The chat tells visitors that chats are saved.
 
 ## Limits
 
 - No answer in the pages: The assistant is told to say so and share my email, StutlerJustin@gmail.com.
-- My PC is off: The chat says it's unavailable right away. The rest of the site still works.
+- Cannot contact server: The chat displays a notice with my email address. The rest of the site still works.
 - Slow answers: Most answers start appearing within a few seconds and finish in about ten. The chat gives up after two minutes.
 - Too many questions: Each visitor gets 20 per minute and 100 per day, and the whole site 50 per minute and 500 per day.
 - Errors: If the scope check fails, the question is let through. If the model returns nothing, the server tries up to three times.

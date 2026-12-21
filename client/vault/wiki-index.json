@@ -107,7 +107,7 @@
       "path": "vault/wiki/about-website/tech-stack.md",
       "title": "Tech Stack",
       "short_title": "",
-      "summary": "What this site runs on, a vanilla JavaScript frontend on Netlify, a Flask backend with hybrid search and open-weight models served from my own PC, and a markdown knowledge base.",
+      "summary": "What this site runs on, a vanilla JavaScript frontend on Netlify, a Flask backend with hybrid search and open-weight models running on a locally hosted server, and a markdown knowledge base.",
       "hook": "",
       "tags": [
         "tech-stack",

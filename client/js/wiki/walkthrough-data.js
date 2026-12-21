@@ -9,26 +9,26 @@
 // gray offline. `what` and `why` are the pop-up.
 export const nodes = [
     { id: 'question', color: 'ink-soft', title: 'Your question', note: 'In your browser',
-      what: 'You type a question in the chat. It goes to a small server on my PC.', why: 'The website and the AI are separate, so the site keeps working even when the AI is off.' },
+      what: 'Your browser sends your question to a locally hosted server.', why: 'The website is hosted separately, so you can still browse it if the chat server is unavailable.' },
     { id: 'prepared', color: 'ink-soft', title: 'Preset query?', note: 'Asked often',
-      what: 'The server checks the question against a short list of common questions I answered myself, by its wording or, when it is very close, by its meaning.', why: 'Common questions get a checked answer right away, with no AI needed.' },
+      what: 'The server checks for a close match in wording or meaning with a question I’ve already answered.', why: 'The server can return a reviewed answer without generating a new one.' },
     { id: 'scope', color: 'ink-soft', title: 'Is it on topic?', note: 'Yes or no',
       what: 'The AI decides if the question is about me or this site.', why: 'Stopping early keeps the assistant on topic and saves time.' },
     { id: 'search', color: 'ink-soft', title: 'Hybrid search', note: 'Keywords + vectors',
       what: 'A small embedding model turns the question into a vector, which is compared with the vector of every section in the index. Keyword matching (BM25) ranks the same sections, and the two rankings are merged. The best sections, up to 8, are pulled in.', why: 'It takes a few hundredths of a second. The site used to have the AI read a map of my pages and pick which to open, which was much slower for about the same answers.' },
     { id: 'write', color: 'ink-soft', title: 'Write the answer', note: 'From those sections',
-      what: 'The AI model on my PC reads the sections the search pulled in and writes a reply. You see it as it is written.', why: 'It is told to use only those sections, so it has less room to make things up.' },
+      what: 'The model uses the selected sections and a short list of key facts to write a reply. The answer appears as the model writes it.', why: 'Using the source material helps keep the answer accurate.' },
     { id: 'reply', color: 'path-answer', title: 'Answer', note: 'With its sources',
       what: 'The answer shows up in the chat, with the pages it came from and the time each step took.', why: 'You can open those pages and check it yourself.' },
-    { id: 'offline', color: 'path-offline', title: 'Offline note', note: 'Try again later',
-      what: 'If my PC is off, the chat says so and gives you my email.', why: 'A clear message is better than a spinner that never ends.' },
+    { id: 'offline', color: 'path-offline', title: 'Unavailable', note: 'Try again later',
+      what: 'If the browser can’t reach the server, the chat displays a notice and my email address.', why: 'You can still browse the site or contact me directly.' },
     { id: 'ready', color: 'path-prepared', title: 'Preset answer', note: 'Written by me',
-      what: 'The answer I wrote for that question, sent straight back.', why: 'Instant, and I know every word of it is right.' },
-    { id: 'refuse', color: 'path-refused', title: 'Polite no', note: 'Stops here',
-      what: 'Off-topic questions get the same short reply every time.', why: 'The server sends it, not the AI, so nobody can talk it into saying something else.' },
+      what: 'The server returns the answer I wrote for that question.', why: 'I can review these answers in advance.' },
+    { id: 'refuse', color: 'path-refused', title: 'Out of scope', note: 'Stops here',
+      what: 'Off-topic questions get the same short reply every time.', why: 'A preset response keeps the assistant focused on my work and this site.' },
     { id: 'wiki', color: 'ink-soft', title: 'Vector index', note: 'My pages, in sections',
       what: 'Every page on this site, plus a few private notes, cut into sections. Each section is turned into a vector once, when the server starts, and kept on disk, so a search only has to embed the question.', why: 'The index is built from the same pages you read, so when I fix a page, the website and the AI are both up to date.' },
-    { id: 'unsure', color: 'path-unsure', title: 'Not sure', note: 'Says so honestly',
+    { id: 'unsure', color: 'path-unsure', title: 'No answer', note: 'Contact by email',
       what: 'If the sections don’t cover it, the assistant is told to say so and share my email.', why: 'Saying “I don’t know” is better than a confident wrong answer.' }
 ];
 
@@ -37,7 +37,7 @@ export const nodes = [
 // vector goes down to the index and the matching sections come back up). `both` draws both arrows.
 export const edges = [
     { id: 'question-prepared', kind: 'main', from: 'question', to: 'prepared' },
-    { id: 'question-offline', kind: 'stop', from: 'question', to: 'offline', label: 'PC off' },
+    { id: 'question-offline', kind: 'stop', from: 'question', to: 'offline', label: 'Offline' },
     { id: 'prepared-ready', kind: 'stop', from: 'prepared', to: 'ready', label: 'Yes' },
     { id: 'prepared-scope', kind: 'main', from: 'prepared', to: 'scope', label: 'No' },
     { id: 'scope-refuse', kind: 'stop', from: 'scope', to: 'refuse', label: 'No' },
@@ -53,69 +53,69 @@ export const edges = [
 // a quote, or a list of pages.
 export const scenarios = [
     {
-        id: 'answered', label: 'A normal question', color: 'path-answer',
+        id: 'answered', label: 'Standard query', color: 'path-answer',
         steps: [
-            { at: 'question', title: 'You ask a question', text: 'Your browser sends it to a server running on my own PC.',
+            { at: 'question', title: 'You ask a question', text: 'Your browser sends the question to the chat server.',
               shows: { quote: 'Tell me about the house prices project' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'Not for this one, so the AI is needed.',
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'There’s no preset match, so the server checks the scope.',
               shows: { quote: 'Preset answer: none for this question' } },
-            { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'The AI answers only yes or no. This one is about my project, so it goes on.',
+            { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'The question is about one of my projects, so the server searches my pages.',
               shows: { quote: 'On topic: yes' } },
-            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The question becomes a vector and is matched against the index by meaning, while keyword matching runs alongside. The 8 best sections are pulled in. These are the pages they came from.',
+            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The server compares keywords and meaning to select up to eight sections. These are the pages it found.',
               shows: { pages: [{ name: 'House Prices', picked: true }, { name: 'Projects' }, { name: 'Robot localization' }, { name: 'Album art capstone' }] } },
-            { at: 'write', via: 'search-write', title: 'Write the answer', text: 'The AI reads those sections and writes from them, not from memory. The words appear in the chat as it writes.',
+            { at: 'write', via: 'search-write', title: 'Write the answer', text: 'The model uses those sections and key facts to write an answer. You see it as it’s written.',
               shows: { quote: 'Reading 8 sections' } },
-            { at: 'reply', via: 'write-reply', title: 'The answer is done', text: 'About 8 seconds from question to finished answer, with the pages it came from.',
+            { at: 'reply', via: 'write-reply', title: 'Answer with sources', text: 'The chat lists the source pages so you can check the answer.',
               shows: { quote: 'Justin developed an end-to-end machine learning pipeline to predict residential home sale prices in Ames, Iowa, as part of the Kaggle House Prices competition.' } }
         ]
     },
     {
-        id: 'prepared', label: 'A common question', color: 'path-prepared',
+        id: 'prepared', label: 'Preset query', color: 'path-prepared',
         steps: [
-            { at: 'question', title: 'You ask something people often ask', text: 'It starts the same way as any other question.',
+            { at: 'question', title: 'You ask a common question', text: 'Your browser sends the question to the chat server.',
               shows: { quote: 'Which Connect 4 agent won?' } },
             { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'Yes. It matches one of the questions I answered myself.',
               shows: { quote: 'Preset answer: found one' } },
-            { at: 'ready', via: 'prepared-ready', title: 'It comes back right away', text: 'No AI step at all, so it arrives almost instantly.',
+            { at: 'ready', via: 'prepared-ready', title: 'Preset answer returned', text: 'The server returns my answer without generating a new one.',
               shows: { quote: 'The Transformer DQN with prioritized experience replay won Justin’s Connect 4 tournament at 1282.2 Elo, 201 Elo above the plain Transformer DQN.' } }
         ]
     },
     {
-        id: 'off-topic', label: 'Off topic', color: 'path-refused',
+        id: 'off-topic', label: 'Not within scope', color: 'path-refused',
         steps: [
-            { at: 'question', title: 'Someone asks about something else', text: 'It takes the same first steps as any other question.',
+            { at: 'question', title: 'You ask an unrelated question', text: 'The server checks for a preset answer first.',
               shows: { quote: 'What is the capital of France?' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'No, so it goes to the AI.',
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'There’s no match, so the server checks the scope.',
               shows: { quote: 'Preset answer: none for this question' } },
-            { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'It isn’t, so it never reaches my pages or the answer step.',
+            { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'The question falls outside the scope of this site, so the search step is skipped.',
               shows: { quote: 'On topic: no' } },
-            { at: 'refuse', via: 'scope-refuse', title: 'A set reply goes back', text: 'The server sends the same words every time. The AI doesn’t write it, so it can’t be talked out of it.',
+            { at: 'refuse', via: 'scope-refuse', title: 'Scope notice', text: 'The server returns a short message explaining what the assistant can answer.',
               shows: { quote: 'I’m only able to answer questions about Justin Stutler: his background, education, skills, projects, and experience. Is there something about Justin I can help you with?' } }
         ]
     },
     {
-        id: 'unknown', label: 'Not on my pages', color: 'path-unsure',
+        id: 'unknown', label: 'No matching context', color: 'path-unsure',
         steps: [
-            { at: 'question', title: 'A fair question I never wrote about', text: 'It’s about me, but no page covers it.',
+            { at: 'question', title: 'You ask about a personal detail', text: 'The question is about me, but I haven’t covered it on the site.',
               shows: { quote: 'What is Justin’s favorite movie?' } },
-            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'No, so it goes to the AI.',
+            { at: 'prepared', via: 'question-prepared', title: 'Is there a preset answer?', text: 'There’s no match, so the server checks the scope.',
               shows: { quote: 'Preset answer: none for this question' } },
-            { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'Yes, so it goes on.',
+            { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'Yes. The server searches my pages for an answer.',
               shows: { quote: 'On topic: yes' } },
-            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The search always pulls in its closest sections, but none of them mention movies.',
+            { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The search returns the closest matches, but none identify my favorite movie.',
               shows: { pages: [{ name: 'Facial recognition' }, { name: 'USF graduate' }] } },
-            { at: 'write', via: 'search-write', title: 'Write the answer', text: 'The movie isn’t in those sections. The AI is told to say so instead of guessing.',
+            { at: 'write', via: 'search-write', title: 'Write the answer', text: 'The model checks whether the selected sections support an answer.',
               shows: { quote: 'Reading 8 sections' } },
-            { at: 'unsure', via: 'write-unsure', title: 'It admits it doesn’t know', text: 'You get my email so you can ask me yourself.',
+            { at: 'unsure', via: 'write-unsure', title: 'No matching context', text: 'The assistant explains what’s missing and shares my email so you can ask me directly.',
               shows: { quote: 'I don’t have specific information about that in my knowledge base. You can reach Justin directly at StutlerJustin@gmail.com.' } }
         ]
     },
     {
-        id: 'offline', label: 'My PC is off', color: 'path-offline',
+        id: 'offline', label: 'Cannot contact server', color: 'path-offline',
         steps: [
-            { at: 'question', title: 'You ask while my PC is off', text: 'The website is hosted separately, so it still works. The chat needs my PC.',
+            { at: 'question', title: 'The server is unreachable', text: 'Your browser can’t reach the chat server. The rest of the site is hosted separately and stays available.',
               shows: { quote: 'Tell me about Justin’s projects' } },
-            { at: 'offline', via: 'question-offline', title: 'The chat tells you right away', text: 'Nothing answers, so the page shows this note instead of leaving you waiting.',
+            { at: 'offline', via: 'question-offline', title: 'Chat unavailable', text: 'The chat suggests trying again later or contacting me by email.',
               shows: { quote: 'The AI assistant is temporarily unavailable, so I can’t answer right now. Please try again later, browse the wiki above, or reach Justin directly at StutlerJustin@gmail.com.' } }
         ]
     }
