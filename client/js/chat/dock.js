@@ -3,8 +3,8 @@
 // collapses by default and opens on send/focus. Reuses the existing api.js
 // (backend fallback + warm-up) and ui.js (rendering) modules.
 
-import * as UI from '../ui.js';
-import * as API from '../api.js';
+import * as UI from '../ui.js?v=3';
+import * as API from '../api.js?v=3';
 import * as Config from '../config.js';
 import { buildQuestions, onAsk, onOpen } from './questions.js';
 import { bulbIcon } from '../wiki/icons.js';
@@ -25,7 +25,7 @@ function buildWelcome() {
         box.append(p);
         return p;
     };
-    line('chat-welcome-title', 'Welcome!').insertAdjacentHTML('afterbegin', bulbIcon(16));
+    line('chat-welcome-title', 'Welcome!');
     line('', GREETING);
     line('chat-notice', LOGGING_NOTICE);
     line('chat-try', 'Try one of these');
@@ -42,6 +42,7 @@ export function initDock() {
     const closeBtn = document.getElementById('chat-dock-close');
     if (!dock || !chatWindow || !userInput || !sendBtn) return;
 
+    dock.querySelector('.chat-dock-title').insertAdjacentHTML('afterbegin', bulbIcon(23));
     UI.initUIElements({ chatWindow, userInput, sendBtn, suggestionBtns: null });
 
     let botBusy = false;

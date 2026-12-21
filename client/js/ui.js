@@ -116,27 +116,6 @@ export function addMessage(text, sender, isHtml = false, isLargeContentMsg = fal
     return messageDiv;
 }
 
-/** The wiki pages an answer was written from, as links. */
-export function addPagesRead(pages) {
-    if (!pages.length) return;
-    const message = addMessage('', 'bot', false, false, ['chat-read']);
-    if (!message) return;
-    const details = document.createElement('details');
-    const summary = document.createElement('summary');
-    summary.textContent = 'Read ' + pages.length + (pages.length === 1 ? ' page' : ' pages');
-    const list = document.createElement('ul');
-    for (const { id, title } of pages) {
-        const item = document.createElement('li');
-        const link = document.createElement('a');
-        link.href = '#/wiki/' + encodeURIComponent(id);
-        link.textContent = title;
-        item.append(link);
-        list.append(item);
-    }
-    details.append(summary, list);
-    message.append(details);
-}
-
 // The answer while it is being written: shown as it streams in, then replaced in place by the final text.
 let draft = null;
 let draftText = '';
@@ -151,7 +130,7 @@ function markdownHtml(markdownText) {
 }
 
 /** Add streamed answer text, redrawing at most once per frame. */
-export function streamDraft(text) {
+export function streamDraft(text, onTextRendered) {
     draftText += text;
     if (!draft) draft = addMessage('', 'bot', true, false, ['chat-draft']);
     if (!draft || draftFrame) return;
@@ -160,6 +139,7 @@ export function streamDraft(text) {
         if (!draft) return;
         draft.innerHTML = markdownHtml(draftText);
         boxSections(draft);
+        if (draft.textContent.trim()) onTextRendered?.();
     });
 }
 

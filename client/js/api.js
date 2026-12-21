@@ -2,7 +2,7 @@
 // Sends a chat question to the Flask backend and shows the outcome, step by step.
 
 import { STREAM_TYPE, readEvents, rateUrl } from './chat/stream.js';
-import { createStepTimeline } from './chat/steps.js';
+import { createStepTimeline } from './chat/steps.js?v=3';
 
 // A normal answer is three model calls on the backend (five with retries, at
 // most 35 s each); past this the request is abandoned instead of spinning.
@@ -153,18 +153,11 @@ export async function callJustinAI(queryText, callback, currentButton, mainConte
     const payload = {
         query: query.slice(0, MAX_QUERY_CHARS), history: historyForRequest(state.chatHistory), stream: true, session: state.sessionId,
     };
-    let pagesShown = false;
-    const showPages = pages => {
-        if (pagesShown || !pages.length) return;
-        pagesShown = true;
-        ui.addPagesRead(pages);
-    };
     const handlers = {
         onConnected: () => timeline.connected(),
         onEvent: event => {
             timeline.handle(event);
-            if (event.type === 'delta' && typeof event.text === 'string') ui.streamDraft(event.text);
-            if (event.type === 'step' && Array.isArray(event.pages)) showPages(pagesRead(event));
+            if (event.type === 'delta' && typeof event.text === 'string') ui.streamDraft(event.text, timeline.firstText);
         },
     };
 
@@ -180,9 +173,10 @@ export async function callJustinAI(queryText, callback, currentButton, mainConte
         if (!result.success && state.getActiveBackendUrl()) state.setActiveBackendUrl(null);
 
         if (result.success) {
-            timeline.finish(result.data.stats, result.data.source);
-            showPages(pagesRead(result.data));
             callback(result.data.response.trim() || "I received an empty response. Please try again.", currentButton);
+            // A buffered stream can finish before its first animation frame.
+            if (result.data.source === 'model' && result.data.response.trim()) timeline.firstText();
+            timeline.finish(result.data.stats, result.data.source);
             if (answerId(result.data)) ui.addRating(rateUrl(answeredBy), answerId(result.data));
             ui.addNextQuestion(nextQuestion(result.data));
             if (state.hideWarmupNotice) state.hideWarmupNotice();

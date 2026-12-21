@@ -1,9 +1,5 @@
 // js/chat/steps.js
-// A small timeline of what the assistant is doing, filled in live as the server reports each
-// step: the same steps as the "How this works" diagram. While it works the dots are gold;
-// when the answer arrives every dot takes the color of the path the question took
-// (the same colors as the diagram), and the timeline folds into one line with the totals.
-
+// Live progress becomes a measured breakdown once the last event arrives.
 export const CONNECT = 'connect';
 const CONNECT_LABEL = 'Contacting the server';
 const TICK_MS = 100;
@@ -47,14 +43,28 @@ function element(tag, className, text) {
     return node;
 }
 
+const labels = { prepared: 'Preset lookup', model: 'Model status', scope: 'Scope check', search: 'Hybrid search', answer: 'Writing the answer', reply: 'Quick reply', other: 'Other time' };
+export const share = p => p === 0 ? '0%' : p < .1 ? '<0.1%' : p > 99.9 && p < 100 ? '>99.9%' : Number(p.toFixed(1)) + '%';
+export function splitTimes(total, steps) {
+    const entries = steps.filter(s => s.status !== 'skipped' && Number.isFinite(s.ms) && s.ms >= 0);
+    const used = entries.reduce((sum,s) => sum + s.ms, 0);
+    const base = Math.max(used,total);
+    if (total > used) entries.push({key:'other', label:'Other time', ms:total-used, detail:'transfer & overhead'});
+    return { base, entries: entries.map(s => ({...s, pct: base ? 100*s.ms/base : 0})) };
+}
+
 function buildRow(key, label) {
     const row = element('li', 'step');
     row.dataset.status = 'pending';
     const text = element('span', 'step-text');
     text.append(element('span', 'step-label', label), element('span', 'step-detail'));
     const time = element('span', 'step-time');
-    time.setAttribute('aria-hidden', 'true');
-    row.append(element('span', 'step-dot'), text, element('span', 'step-tokens'), time);
+
+    row.append(element('span', 'step-dot'), text, element('span', 'step-tokens'), time, element('span','step-share'));
+    const track = element('span','step-track');
+    track.setAttribute('aria-hidden','true');
+    track.append(element('span','step-fill'));
+    row.append(track);
     return row;
 }
 
@@ -77,13 +87,19 @@ export function createStepTimeline(message) {
     message.append(report);
 
     const rows = new Map();
-    const times = new Map();
+
+    let firstTextMs = null;
+    const firstText = () => {
+        if (firstTextMs !== null) return;
+        firstTextMs = Math.round(performance.now() - started);
+        summaryLabel.textContent = 'First token in ' + formatCount(firstTextMs) + ' ms · Writing…';
+    };
     let active = null;
     let activeSince = started;
 
     const row = (key, label) => {
         if (!rows.has(key)) {
-            const created = buildRow(key, label || key);
+            const created = buildRow(key, labels[key] || label || key);
             rows.set(key, created);
             list.append(created);
         }
@@ -102,7 +118,7 @@ export function createStepTimeline(message) {
         target.querySelector('.step-tokens').textContent = tokenText(step);
         if (status !== 'skipped') {
             target.querySelector('.step-time').textContent = formatMs(ms);
-            times.set(key, ms);
+
         }
         if (active === key) active = null;
     };
@@ -125,26 +141,51 @@ export function createStepTimeline(message) {
         }
     };
 
-    function addSplit(total) {
-        const bar = element('div', 'step-split');
-        bar.setAttribute('aria-hidden', 'true');
-        let shade = 0;
-        for (const [key, ms] of times) {
-            const piece = element('span', 'step-split-piece');
-            piece.style.flexGrow = String(Math.max(ms, 1));
-            // one color for the whole path; neighbouring steps differ only in strength
-            piece.style.opacity = String(shade++ % 2 ? 0.55 : 1);
-            piece.title = rows.get(key).querySelector('.step-label').textContent + ': ' + formatMs(ms);
-            bar.append(piece);
+    function breakdown(total, stats) {
+        if (!stats?.steps?.length) {
+            list.remove();
+            return;
         }
-        const caption = element('p', 'step-split-caption', 'Where the ' + formatMs(total) + ' went');
-        report.append(caption, bar);
+        // Response headers can arrive after the preset lookup. Never add that
+        // first wait to the server's own measurements.
+        rows.get(CONNECT).remove();
+        const { entries } = splitTimes(total, stats.steps);
+        for (const item of entries) {
+            const { key, ms, pct } = item;
+            const target = row(key, item.label);
+            end(key, { ...item, step: item });
+            target.querySelector('.step-label').textContent = labels[key] || item.label;
+            const detail = target.querySelector('.step-detail');
+            if (key === 'model' && detail.textContent.startsWith('loading')) detail.textContent = 'not yet loaded';
+            if (key === 'scope') detail.textContent = item.status === 'stopped' ? 'outside scope' : 'sent to search';
+            if (key === 'prepared' && item.detail === 'none for this question') detail.textContent = 'no match';
+            target.dataset.measured = 'true';
+            target.querySelector('.step-time').textContent = formatCount(ms) + ' ms';
+            target.querySelector('.step-share').textContent = share(pct);
+            target.querySelector('.step-fill').style.width = pct + '%';
+        }
+        if (firstTextMs !== null) {
+            const milestone = element('div', 'step-total step-first');
+            milestone.title = 'From sending the question to displaying the first answer text. Included in total time.';
+            milestone.append(element('span', 'step-label', 'Time to first token'),
+                element('span', 'step-time', formatCount(firstTextMs) + ' ms'),
+                element('span', 'step-share', total ? share(100 * firstTextMs / total) : '—'));
+            report.append(milestone);
+        }
+        const footer = element('div', 'step-total');
+        const duration = element('span', 'step-time');
+        duration.append(element('span', 'step-seconds', (total / 1000).toFixed(3) + ' s'), element('span', '', formatCount(total) + ' ms'));
+        footer.append(element('span', 'step-label', 'Total time'),
+            duration,
+            element('span', 'step-share', '100%'));
+        report.append(footer);
     }
 
     return {
+        firstText,
         /** The server answered: its own steps follow. */
         connected() {
-            if (active === CONNECT) end(CONNECT, { detail: 'connected' });
+            if (active === CONNECT) { end(CONNECT, { detail: 'connected' }); }
         },
         /** One event from the server's step-by-step reply. */
         handle(event) {
@@ -162,10 +203,11 @@ export function createStepTimeline(message) {
             report.dataset.outcome = OUTCOMES[source] || 'answer';
             this.connected();
             closeOpenSteps('done');
-            const total = performance.now() - started;
+            const total = Math.round(performance.now() - started);
             summaryLabel.textContent = summaryText({ totalMs: total, stats });
+            summaryLabel.title = formatCount(total) + ' ms total';
             elapsed.textContent = '';
-            if (times.size > 1) addSplit(total);
+            breakdown(total, stats);
             report.open = false;
         },
         /** No answer came: mark where it stopped. */

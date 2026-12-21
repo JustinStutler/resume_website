@@ -7,7 +7,7 @@ import { initView } from './wiki/view.js';
 import { initRouter, navigate, currentId } from './wiki/router.js';
 import { initSearch } from './wiki/search.js';
 import { decorateChips } from './wiki/icons.js';
-import { initDock } from './chat/dock.js';
+import { initDock } from './chat/dock.js?v=3';
 import { enabledUpdates } from './updates/selection.js';
 
 const SECTION_IDS = ['academics', 'career', 'projects', 'skills', 'about-this-website'];
