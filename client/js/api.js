@@ -4,7 +4,7 @@
 import { STREAM_TYPE, readEvents, rateUrl } from './chat/stream.js';
 import { createStepTimeline } from './chat/steps.js';
 
-// A normal answer is two model calls on the backend (four with retries, at
+// A normal answer is three model calls on the backend (five with retries, at
 // most 35 s each); past this the request is abandoned instead of spinning.
 export const REQUEST_TIMEOUT_MS = 120000;
 // Recent turns sent as context. The server keeps at most 20 as well.

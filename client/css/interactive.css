@@ -93,12 +93,10 @@
 
 .walk-edge, .walk-lit { fill: none; stroke: var(--node); stroke-width: 2; }
 .walk-edge { opacity: .38; }
-.walk-edge-stop { stroke-dasharray: 7 6; }
-.walk-edge-read { stroke-dasharray: 1 12; stroke-linecap: round; stroke-width: 3; }
 .walk-lit { stroke-width: 3.5; stroke: var(--path); }
 .walk-arrow { fill: var(--node); opacity: .7; }
 .walk-arrow.is-done { fill: var(--path); opacity: 1; }
-.walk-token { fill: var(--path); stroke: var(--bg); stroke-width: 2.5; }
+.walk-token { fill: var(--path); stroke: none; }
 .walk-edge-label {
     position: absolute; z-index: 3; transform: translate(-50%, calc(-100% - 7px)); white-space: nowrap;
     font-size: .78rem; line-height: 1.2; color: var(--ink-soft);

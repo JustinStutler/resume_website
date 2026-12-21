@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { nodes, edges, scenarios } from '../client/js/wiki/walkthrough-data.js';
 import { buildRoute, phaseAt, routeLength, scenarioIndexOf, linePosition, readShare, pulseAt, indexLit, END_MS, READ_MS, READ_SHARE, READ_PULSES } from '../client/js/wiki/walk-route.js';
-import { edgePoints, litDashes } from '../client/js/wiki/walk-diagram.js';
+import { edgePoints, edgeTrack, markedPath, tracePosition } from '../client/js/wiki/walk-diagram.js';
 import { parseFacts } from '../client/js/wiki/project-page.js';
 
 const edgeOf = id => edges.find(edge => edge.id === id);
@@ -104,14 +104,33 @@ test('each situation has one color of its own, shared with the box it ends at', 
     for (const { id, what, why } of nodes) assert.ok(what && why, id + ' explains itself');
 });
 
-test('lines light up as far as the dot has gone, and keep their dashes', () => {
-    assert.deepEqual(litDashes(0, 100, true), [0, 101]);
-    assert.deepEqual(litDashes(40, 100, false), [40, 101]);
-    const dashes = litDashes(20, 100, true);
-    assert.deepEqual(dashes, [7, 6, 7, 101]);
-    assert.equal(dashes.length % 2, 0);
-    // the dotted search-index line keeps its dots while it fills
-    assert.deepEqual(litDashes(15, 100, [1, 12]), [1, 12, 1, 101]);
+test('each segment has complete, centered marks in both the base and animated paths', () => {
+    for (const [kind, width] of [['stop', 7], ['read', 4]]) {
+        for (const size of [16, 22, 25, 31, 44, 53, 112.5]) {
+            const track = edgeTrack([[0, 0], [size, 0]], kind);
+            const { marks } = track;
+            assert.ok(marks.length > 0);
+            assert.ok(marks[0].middle - width / 2 >= 1.5);
+            assert.ok(size - marks.at(-1).middle - width / 2 >= 1.5);
+            assert.equal(markedPath(track, 0), '');
+            for (const mark of marks) {
+                const [x, , end] = mark.d.slice(1).split(/[L ]/).map(Number);
+                assert.ok(Math.abs(end - x - (kind === 'read' ? 0 : width)) < .001);
+                assert.ok(!markedPath(track, (mark.middle - .1) / size).includes(mark.d));
+                assert.ok(markedPath(track, (mark.middle + .1) / size).includes(mark.d));
+            }
+        }
+    }
+});
+
+test('the oval follows bends and clears the arrowheads at either end', () => {
+    const track = edgeTrack([[0, 0], [0, 31], [120, 31], [120, 53]], 'stop');
+    assert.deepEqual(tracePosition(track, 0), { x: 0, y: 6, vertical: true });
+    assert.equal(tracePosition(track, .5).vertical, false);
+    assert.deepEqual(tracePosition(track, 1), { x: 120, y: 47, vertical: true });
+    const mobile = edgeTrack([[9, 0], [25, 0]], 'read');
+    assert.equal(tracePosition(mobile, 0).x, 15);
+    assert.equal(tracePosition(mobile, 1).x, 19);
 });
 
 test('lines join facing boxes straight and others with a bend', () => {

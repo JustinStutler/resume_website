@@ -6,7 +6,8 @@ import { node } from './project-parts.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const ARROW = 9;
 const DASH = 7;
-const GAP = 6;
+const DOT = 4;
+const TRACE_RADIUS = 4.5;
 const TIP_GAP = 10;
 const ICONS = {
     question: '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>',
@@ -50,17 +51,46 @@ export function edgePoints(a, b) {
     return [[out, a.y + a.h], [out, middle], [into, middle], [into, b.y]];
 }
 
-// lit lines keep their line's look: dashes for the lines that end another way, dots for reading
-const PATTERNS = { stop: [DASH, GAP], read: [1, 12] };
+// Each straight run gets whole marks, with room at both ends for a bend or arrow.
+export function edgeTrack(points, kind) {
+    const segments = [], marks = [];
+    let length = 0;
+    for (let i = 1; i < points.length; i++) {
+        const [x, y] = points[i - 1], [u, v] = points[i];
+        const size = Math.hypot(u - x, v - y);
+        if (!size) continue;
+        const dx = (u - x) / size, dy = (v - y) / size;
+        const at = d => [x + dx * d, y + dy * d];
+        segments.push({ start: length, end: length + size, at, vertical: dx === 0 });
+        if (kind !== 'main') {
+            const dot = kind === 'read';
+            const width = dot ? DOT : DASH;
+            const count = Math.min(Math.round(size / (dot ? 11 : 13)), Math.floor((size - 3) / (width + 3)));
+            // Shared corners get half a gap on either side. The round cap itself draws each dot.
+            const pitch = size / Math.max(1, count);
+            for (let n = 0; n < count; n++) {
+                const center = (n + .5) * pitch, half = dot ? 0 : width / 2;
+                const d = 'M' + at(center - half).join(' ') + 'L' + at(center + half).join(' ');
+                marks.push({ middle: length + center, d });
+            }
+        }
+        length += size;
+    }
+    return { segments, marks, length };
+}
 
-/** Dash pattern that shows only the first `shown` of a line `total` long. `dashed` is true for
- * the standard dash, or a [dash, gap] pair. */
-export function litDashes(shown, total, dashed) {
-    if (!dashed || shown <= 0) return [Math.max(shown, 0), total + 1];
-    const [dash, gap] = dashed === true ? [DASH, GAP] : dashed;
-    const pattern = [];
-    for (let at = 0; at < shown; at += dash + gap) pattern.push(Math.min(dash, shown - at), gap);
-    return [...pattern.slice(0, -1), total + 1];
+// Keep both ends of the ellipse clear of the arrow bases, including on the return trip.
+export function tracePosition(track, share) {
+    const inset = Math.min(TRACE_RADIUS + 1.5, track.length / 2);
+    const distance = inset + (track.length - 2 * inset) * share;
+    const segment = track.segments.find(s => distance <= s.end) || track.segments.at(-1);
+    if (!segment) return null;
+    const [x, y] = segment.at(distance - segment.start);
+    return { x, y, vertical: segment.vertical };
+}
+
+export function markedPath(track, share) {
+    return track.marks.filter(mark => mark.middle <= track.length * share).map(mark => mark.d).join('');
 }
 
 // An arrowhead with its tip at `tip`, pointing away from `from`; returns where its base is.
@@ -73,12 +103,16 @@ function arrowHead([x, y], [px, py], path) {
 
 // Ends the line short of the box and puts an arrowhead in the space; a two-way line gets one at
 // each end.
-function drawEdge(points, { line, lit, arrow, arrowBack }) {
+function drawEdge(points, parts) {
+    const { line, lit, arrow, arrowBack, edge } = parts;
     const end = arrowHead(points.at(-1), points.at(-2), arrow);
     const start = arrowBack ? arrowHead(points[0], points[1], arrowBack) : points[0];
-    const d = 'M' + [start, ...points.slice(1, -1), end].map(p => p.join(' ')).join('L');
+    const route = [start, ...points.slice(1, -1), end];
+    parts.track = edgeTrack(route, edge.kind);
+    const solid = edge.kind === 'main';
+    const d = solid ? 'M' + route.map(p => p.join(' ')).join('L') : markedPath(parts.track, 1);
     line.setAttribute('d', d);
-    lit.setAttribute('d', d);
+    lit.setAttribute('d', solid ? d : '');
 }
 
 // A box's pop-up opens on a click, next to the box, and closes on a click anywhere else or Escape.
@@ -133,7 +167,7 @@ function buildLines() {
         return [edge.id, {
             edge,
             line: svgNode('path', { class: 'walk-edge walk-edge-' + edge.kind, style }),
-            lit: svgNode('path', { class: 'walk-lit walk-lit-' + edge.kind, style, 'stroke-dasharray': '0 9999' }),
+            lit: svgNode('path', { class: 'walk-lit walk-lit-' + edge.kind, style }),
             arrow: svgNode('path', { class: 'walk-arrow', style }),
             arrowBack: edge.both ? svgNode('path', { class: 'walk-arrow', style }) : null,
             label: edge.label ? node('span', 'walk-edge-label', edge.label) : null
@@ -149,9 +183,16 @@ export function buildDiagram() {
     const boxes = buildBoxes();
     const lines = buildLines();
     const all = [...lines.values()];
-    const token = svgNode('circle', { class: 'walk-token', r: 8 });
-    // the smaller dot that carries sections up from the index during a search
-    const fetchDot = svgNode('circle', { class: 'walk-fetch', r: 5 });
+    const token = svgNode('ellipse', { class: 'walk-token' });
+    const fetchDot = svgNode('ellipse', { class: 'walk-fetch' });
+    const move = (marker, id, share) => {
+        const point = tracePosition(lines.get(id).track, share);
+        if (!point) return;
+        marker.setAttribute('cx', point.x);
+        marker.setAttribute('cy', point.y);
+        marker.setAttribute('rx', point.vertical ? 2.5 : TRACE_RADIUS);
+        marker.setAttribute('ry', point.vertical ? TRACE_RADIUS : 2.5);
+    };
     svg.append(...all.flatMap(({ line, lit, arrow, arrowBack }) => [line, lit, arrow, ...(arrowBack ? [arrowBack] : [])]), fetchDot, token);
     diagram.append(home, svg, ...boxes.values(), ...all.flatMap(({ label }) => label || []));
     addTips(diagram, boxes);
@@ -172,17 +213,16 @@ export function buildDiagram() {
             parts.label.dataset.line = x1 === x2 ? 'down' : 'across';
         }
     };
-    /** Light up a line from its start to `share` (0 to 1) of its length; returns where that ends. */
     const light = (id, share) => {
-        const { lit, arrow, arrowBack, edge } = lines.get(id);
-        const total = lit.getTotalLength();
-        lit.setAttribute('stroke-dasharray', litDashes(total * share, total, PATTERNS[edge.kind]).join(' '));
-        // an unlit line is hidden outright: with round caps (the dotted line) even its empty first
-        // dash would draw a dot at its start
+        const { lit, arrow, arrowBack, edge, track } = lines.get(id);
+        if (edge.kind === 'main') {
+            lit.setAttribute('stroke-dasharray', [track.length * share, track.length + 1].join(' '));
+        } else {
+            lit.setAttribute('d', markedPath(track, share));
+        }
         lit.classList.toggle('is-off', share <= 0);
         arrow.classList.toggle('is-done', share === 1);
         arrowBack?.classList.toggle('is-done', share === 1);
-        return lit.getPointAtLength(total * share);
     };
-    return { diagram, boxes, lines, token, fetchDot, layout, light };
+    return { diagram, boxes, lines, token, fetchDot, layout, light, move };
 }

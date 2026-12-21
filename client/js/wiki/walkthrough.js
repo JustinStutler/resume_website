@@ -59,7 +59,7 @@ export function buildWalkthrough() {
     root.setAttribute('role', 'group');
     root.setAttribute('aria-label', 'How a question is answered');
 
-    const { diagram, boxes, lines, token, fetchDot, layout, light } = buildDiagram();
+    const { diagram, boxes, lines, token, fetchDot, layout, light, move } = buildDiagram();
     const steps = buildSteps((i, j) => stopAt(i, j));
 
     let current = 0, phases = [], elapsed = 0, last = 0, frame = 0, shown = -1;
@@ -82,7 +82,7 @@ export function buildWalkthrough() {
     });
     for (const [id, element] of boxes) element.addEventListener('click', () => play(scenarioIndexOf(id)));
 
-    const lengthOf = id => lines.get(id).lit.getTotalLength();
+    const lengthOf = id => lines.get(id).track.length;
     const scenario = () => scenarios[current];
 
     // the step whose box pulls sections from the index, and the dotted lines it pulls along
@@ -120,9 +120,7 @@ export function buildWalkthrough() {
             light(id, share);
             lines.get(id).line.classList.toggle('is-read', share > 0);
             if (pulse === null) continue;
-            const point = lines.get(id).lit.getPointAtLength(lines.get(id).lit.getTotalLength() * pulse);
-            fetchDot.setAttribute('cx', point.x);
-            fetchDot.setAttribute('cy', point.y);
+            move(fetchDot, id, pulse);
         }
         fetchDot.classList.toggle('is-moving', pulse !== null);
         boxes.get('wiki').classList.toggle('is-read', readStep >= 0 && indexLit(phase, readStep));
@@ -132,9 +130,9 @@ export function buildWalkthrough() {
         const { index, phase, t } = phaseAt(phases, elapsed);
         if (index !== shown) paintPhase(index);
         if (phase.kind === 'travel') {
-            const point = light(phase.via, linePosition(phase, t));
-            token.setAttribute('cx', point.x);
-            token.setAttribute('cy', point.y);
+            const share = linePosition(phase, t);
+            light(phase.via, share);
+            move(token, phase.via, share);
         }
         paintRead(phase, t);
     }

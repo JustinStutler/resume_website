@@ -69,6 +69,7 @@ export function buildSteps(onStep) {
             card.hidden = !playing;
             items.forEach((item, j) => {
                 item.classList.toggle('is-here', playing && j === here);
+                item.classList.toggle('is-past', playing && j <= litTo && j !== here);
                 item.classList.toggle('is-trail', playing && j + 1 <= litTo);
                 item.setAttribute('aria-pressed', String(playing && frozen && j === here));
             });

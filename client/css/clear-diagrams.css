@@ -49,6 +49,8 @@
 }
 .walk-swatch { width: 8px; height: 8px; border-radius: 50%; }
 .walk-dash { width: 16px; }
+.walk-dash-stop { border: 0; height: 2px; background: linear-gradient(to right, var(--ink-soft) 37.5%, transparent 37.5% 62.5%, var(--ink-soft) 62.5%); }
+.walk-dash-read { background-size: 8px 4px; }
 
 /* ---------- Frame: "RUNS ON MY PC" ---------- */
 .walk-diagram { column-gap: 34px; }
@@ -80,7 +82,6 @@
 .walk-node:is(.is-here, .is-read) svg { color: var(--path); background: color-mix(in srgb, var(--path) 20%, transparent); }
 
 .walk-edge-label { font: 400 .76rem/1.2 var(--cd-sans); }
-.walk-token { stroke: var(--surface); }
 
 /* ---------- Pages chips and pop-ups ---------- */
 .wiki-article .walk-pages li { border-radius: 999px; border-color: var(--cd-hair); font: 400 .82rem/1.4 var(--cd-sans); padding: .3rem .85rem; }
@@ -106,16 +107,16 @@
 
 /* ---------- One smooth run ---------- */
 /* the dot goes into each box it reaches and comes back out of it on the next line */
-.walk-token { r: 8px; transition: r .18s ease-out, opacity .18s; }
-.walk-token.is-inside { r: 0; opacity: 0; }
+.walk-token { transition: opacity .12s; }
+.walk-token.is-inside { opacity: 0; }
 .walk-lit, .walk-arrow { transition: opacity .42s; }
 .walk-node { transition: border-color .3s, box-shadow .3s, background-color .3s; }
 /* the two-way link between search and the index: still, widely spaced dots (they never move);
    one dot travels down with the question and back up with the sections */
-.walk-edge-read, .walk-lit-read { stroke-linecap: round; stroke-width: 5; }
+.walk-edge-read, .walk-lit-read { stroke-linecap: round; stroke-width: 4; }
 .walk-lit.is-off { visibility: hidden; }
-.walk-fetch { fill: var(--path); r: 0; opacity: 0; transition: r .15s ease-out, opacity .15s; }
-.walk-fetch.is-moving { r: 7px; opacity: 1; }
+.walk-fetch { fill: var(--path); opacity: 0; transition: opacity .12s; }
+.walk-fetch.is-moving { opacity: 1; }
 .walk-node { cursor: pointer; }
 .walk-tab.is-playing { color: var(--ink); border-color: var(--node); }
 .walk-tab[aria-pressed="true"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--node) 35%, transparent); }
@@ -184,6 +185,11 @@
    whose box is lit is filled in; a step the diagram is stopped on is also outlined */
 .walk-step.is-trail:not(:last-child)::before { background: var(--node); }
 .walk-step.is-here { background: color-mix(in srgb, var(--node) 7%, transparent); }
+.walk-step.is-past .walk-step-num {
+    background: color-mix(in srgb, var(--node) 24%, var(--surface));
+    border-color: color-mix(in srgb, var(--node) 65%, var(--surface));
+    color: color-mix(in srgb, var(--node) 48%, var(--ink));
+}
 .walk-step.is-here .walk-step-num { color: var(--bg); background: var(--node); border-color: var(--node); }
 .wiki-article .walk-step.is-here .walk-step-title { color: var(--node); }
 .wiki-article .walk-step.is-here .walk-step-quote { color: var(--ink-soft); }
