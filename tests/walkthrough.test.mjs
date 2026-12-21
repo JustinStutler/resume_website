@@ -64,10 +64,16 @@ test('the search-index line is drawn on the way down, kept as trail, and cleared
     assert.equal(readShare({ kind: 'rest', step: 1 }, 0.5, read), 0);
     // the dot goes down to the index with the question, then back up with the sections, then stops
     const trip = READ_SHARE / READ_PULSES;
+    const shortHop = buildRoute(scenarios[1], () => 53).find(p => p.kind === 'travel');
+    assert.equal(READ_MS * trip, shortHop.ms);
+    for (const t of [.25, .5, .75]) {
+        assert.equal(pulseAt(rest, trip * t, read), linePosition(shortHop, t));
+        assert.equal(readShare(rest, trip * t, read), pulseAt(rest, trip * t, read));
+    }
     assert.ok(pulseAt(rest, 0.001, read) < 0.05, 'it starts at the search box');
-    assert.ok(pulseAt(rest, trip * 0.95, read) > 0.95, 'it reaches the index');
-    assert.ok(pulseAt(rest, trip * 1.05, read) > 0.95, 'it turns back at the index');
-    assert.ok(pulseAt(rest, trip * 1.95, read) < 0.05, 'it comes back to the search box');
+    assert.ok(pulseAt(rest, trip * 0.96, read) > 0.95, 'it reaches the index');
+    assert.ok(pulseAt(rest, trip * 1.04, read) > 0.95, 'it turns back at the index');
+    assert.ok(pulseAt(rest, trip * 1.96, read) < 0.05, 'it comes back to the search box');
     assert.equal(pulseAt(rest, READ_SHARE + 0.01, read), null);
     assert.equal(pulseAt({ kind: 'rest', step: read + 1 }, 0.5, read), null);
     // the index box is lit only while it is being searched
@@ -105,7 +111,7 @@ test('each situation has one color of its own, shared with the box it ends at', 
 });
 
 test('each segment has complete, centered marks in both the base and animated paths', () => {
-    for (const [kind, width] of [['stop', 7], ['read', 4]]) {
+    for (const [kind, width] of [['stop', 7], ['read', 3.5]]) {
         for (const size of [16, 22, 25, 31, 44, 53, 112.5]) {
             const track = edgeTrack([[0, 0], [size, 0]], kind);
             const { marks } = track;

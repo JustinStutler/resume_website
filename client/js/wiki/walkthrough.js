@@ -122,7 +122,7 @@ export function buildWalkthrough() {
             if (pulse === null) continue;
             move(fetchDot, id, pulse);
         }
-        fetchDot.classList.toggle('is-moving', pulse !== null);
+        fetchDot.classList.toggle('is-inside', pulse === null);
         boxes.get('wiki').classList.toggle('is-read', readStep >= 0 && indexLit(phase, readStep));
     }
 
@@ -152,7 +152,7 @@ export function buildWalkthrough() {
     }
 
     function tick(now) {
-        elapsed += Math.min(now - last, MAX_FRAME_MS);
+        elapsed += Math.max(0, Math.min(now - last, MAX_FRAME_MS));
         last = now;
         if (phaseAt(phases, elapsed).done) { start(pinned ?? (current + 1) % scenarios.length); return; }
         paint();

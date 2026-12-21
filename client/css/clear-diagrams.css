@@ -97,7 +97,7 @@
     #ed-follow .ed-title { display: flex; align-items: center; min-height: 72px; margin: 0 0 .9rem; }
     #ed-follow .walk-box-key { position: absolute; top: 22px; right: 18px; margin: 0; }
     /* the title sits on the right, just short of the key (its width is measured by walkthrough.js) */
-    #ed-follow .ed-title { justify-content: flex-end; padding-right: calc(var(--walk-key-w, 0px) + 56px); }
+    #ed-follow .ed-title { justify-content: flex-end; padding-right: calc(var(--walk-key-w, 0px) + clamp(56px, 6.5vw, 84px)); }
     /* the card's padding costs the boxes width, so the gaps and box padding give a little back */
     #ed-follow .walk-diagram { column-gap: 28px; }
     #ed-follow .walk-home { inset: 0 calc((100% - 140px) / 6 + 14px); }
@@ -107,16 +107,14 @@
 
 /* ---------- One smooth run ---------- */
 /* the dot goes into each box it reaches and comes back out of it on the next line */
-.walk-token { transition: opacity .12s; }
+.walk-token { transition: opacity .09s; }
 .walk-token.is-inside { opacity: 0; }
 .walk-lit, .walk-arrow { transition: opacity .42s; }
 .walk-node { transition: border-color .3s, box-shadow .3s, background-color .3s; }
 /* the two-way link between search and the index: still, widely spaced dots (they never move);
    one dot travels down with the question and back up with the sections */
-.walk-edge-read, .walk-lit-read { stroke-linecap: round; stroke-width: 4; }
+.walk-edge-read, .walk-lit-read { stroke-linecap: round; stroke-width: 3.5; }
 .walk-lit.is-off { visibility: hidden; }
-.walk-fetch { fill: var(--path); opacity: 0; transition: opacity .12s; }
-.walk-fetch.is-moving { opacity: 1; }
 .walk-node { cursor: pointer; }
 .walk-tab.is-playing { color: var(--ink); border-color: var(--node); }
 .walk-tab[aria-pressed="true"] { box-shadow: 0 0 0 2px color-mix(in srgb, var(--node) 35%, transparent); }
@@ -130,9 +128,15 @@
 .walk-diagram[data-focus="read"] .walk-edge-read { opacity: 1; stroke: var(--ink); }
 
 /* ---------- The steps of the situation playing ---------- */
-.walk-steps { display: block; margin-top: 1.75rem; }
-.walk-steps-card[hidden] { display: none; }
-.walk-steps-card { padding: 0; }
+/* Share one grid cell so the tallest scenario sets the height at every width. */
+.walk-steps { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 1.75rem; }
+.walk-steps-card {
+    grid-area: 1 / 1; align-self: start; min-width: 0; padding: 0;
+    opacity: 0; visibility: hidden; transition: opacity .15s, visibility 0s .15s;
+}
+.walk-steps-card.is-playing {
+    opacity: 1; visibility: visible; transition: opacity .18s .10s, visibility 0s;
+}
 .walk-steps-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .4rem 1rem; margin: 0 0 .6rem; }
 .wiki-article .walk-steps-name { display: flex; align-items: center; gap: .55rem; margin: 0; padding: 0; font: 600 1rem/1.3 var(--cd-sans); color: var(--ink); }
 .wiki-article .walk-steps-name::after { display: none; }
@@ -204,5 +208,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .walk-token, .walk-fetch, .walk-lit, .walk-arrow, .walk-steps-card, .walk-step-num { transition: none; }
+    .walk-token, .walk-lit, .walk-arrow, .walk-steps-card, .walk-step-num { transition: none; }
 }

@@ -37,7 +37,7 @@ function buildCard(scenario, index, onStep) {
     const card = node('article', 'walk-steps-card');
     card.style.setProperty('--node', pathColor(scenario));
     card.dataset.scenario = String(index);
-    card.hidden = index !== 0;
+    card.inert = index !== 0;
     const head = node('div', 'walk-steps-head');
     const name = node('h3', 'walk-steps-name');
     name.innerHTML = walkIcon(scenario.steps.at(-1).at);
@@ -66,7 +66,7 @@ export function buildSteps(onStep) {
             const playing = i === scenario;
             card.classList.toggle('is-playing', playing);
             card.classList.toggle('is-frozen', playing && frozen);
-            card.hidden = !playing;
+            card.inert = !playing;
             items.forEach((item, j) => {
                 item.classList.toggle('is-here', playing && j === here);
                 item.classList.toggle('is-past', playing && j <= litTo && j !== here);

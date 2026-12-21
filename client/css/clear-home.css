@@ -1,6 +1,20 @@
 /* Home: the original look (serif titles with the green rule, gold Ask AI card), plus two things
    kept from the clear-card trial: each section sits in its own card, and the interests are
    outlined chips with a colored dot. */
+/* Match the section cards and leave a narrow gap between the portrait and its ring. */
+.home-overview .home-hero {
+    margin-bottom: 28px;
+    padding: 30px clamp(20px, 4vw, 42px);
+    border: 1px solid var(--card-border);
+    border-radius: 14px;
+}
+.home-overview .home-portrait {
+    box-shadow: 0 0 0 5px var(--surface), 0 0 0 7px var(--accent),
+        0 0 0 11px color-mix(in srgb, var(--accent) 12%, transparent);
+}
+@media (max-width: 700px) {
+    .home-overview .home-hero { gap: 26px; padding: 28px 16px 22px; }
+}
 .home-overview .home-block {
     margin-top: 28px; padding: 6px 42px 30px;
     border: 1px solid var(--card-border); border-radius: 14px;

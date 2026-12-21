@@ -6,7 +6,7 @@ import { node } from './project-parts.js';
 const SVG = 'http://www.w3.org/2000/svg';
 const ARROW = 9;
 const DASH = 7;
-const DOT = 4;
+const DOT = 3.5;
 const TRACE_RADIUS = 4.5;
 const TIP_GAP = 10;
 const ICONS = {
@@ -184,7 +184,7 @@ export function buildDiagram() {
     const lines = buildLines();
     const all = [...lines.values()];
     const token = svgNode('ellipse', { class: 'walk-token' });
-    const fetchDot = svgNode('ellipse', { class: 'walk-fetch' });
+    const fetchDot = svgNode('ellipse', { class: 'walk-token is-inside' });
     const move = (marker, id, share) => {
         const point = tracePosition(lines.get(id).track, share);
         if (!point) return;

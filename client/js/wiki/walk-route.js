@@ -9,11 +9,14 @@ import { scenarios } from './walkthrough-data.js';
 export const DOT_SPEED = 0.36;          // px per ms along a line, forward
 export const BACK_SPEED = 0.6;          // px per ms on the way back
 export const REST_MS = 520;             // time in each box on the way
-export const READ_MS = 2400;            // time in a box that pulls sections from the index, so the pull can be watched
-export const READ_SHARE = 0.65;         // part of READ_MS spent drawing the pull along its line
+const MIN_TRAVEL_MS = 260;
+// Match the short connectors: one trip to the index, one back, then a normal rest.
+export const READ_PULSES = 2;
+const roundTrip = MIN_TRAVEL_MS * READ_PULSES;
+export const READ_MS = REST_MS + roundTrip;
+export const READ_SHARE = roundTrip / READ_MS;
 export const END_MS = 1000;             // the last box stays lit this long before the dot goes back
 export const BACK_REST_MS = 140;        // a short pass through each box on the way back
-const MIN_TRAVEL_MS = 260;
 
 // The situation a box shows when it is clicked: the one it is most about.
 const SCENARIO_OF_BOX = {
@@ -63,7 +66,6 @@ export function phaseAt(phases, elapsed) {
 /** How far along its line the dot is: forward runs from the start, back from the end. */
 export const linePosition = (phase, t) => (phase.back ? 1 - t : t);
 
-export const READ_PULSES = 2;           // one trip down the search-index line with the question, one back up with the sections
 
 // How far through the pulling a forward rest at the reading step is (0 to 1), or null outside it.
 function pullProgress(phase, t, readStep) {
@@ -91,8 +93,7 @@ export function pulseAt(phase, t, readStep) {
     if (pull === null || pull >= 1) return null;
     const trip = Math.floor(pull * READ_PULSES);
     const along = (pull * READ_PULSES) % 1;
-    const eased = along * along * (3 - 2 * along);
-    return trip % 2 === 0 ? eased : 1 - eased;
+    return linePosition({ back: trip % 2 !== 0 }, along);
 }
 
 /** True while the index is being searched: the only time its box is lit. */
