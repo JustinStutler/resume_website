@@ -7,7 +7,7 @@ Qwen to write it. Keep every fact in step with the wiki pages listed under `page
 
 Format: each answer starts with `## ` and the question. Then optional lines
 `also:` (other wordings, separated by `|`), `next:` (the follow-up button) and
-`pages:` (wiki page ids shown as "Read N pages"), a blank line, and the answer
+`pages:` (wiki page ids the answer was written from), a blank line, and the answer
 in the same markdown the model writes: one or two sentences, then up to three
 `### ` sections of `- ` points.
 
@@ -16,7 +16,7 @@ also: What has he built with LLMs? | What LLM projects has Justin built? | Has J
 next: How does the assistant on this website work?
 pages: skills-llm-applications, about-this-website, query-flow
 
-Justin built the AI assistant on this website. It answers questions about him from his own pages, and it is self-hosted locally on his PC.
+Justin built the AI assistant on this website. It answers questions about him from his own pages, and it runs on a locally hosted server.
 
 ### What it does
 - Gives a set reply to greetings and common questions
@@ -31,7 +31,7 @@ also: How does this website work? | How was this site built? | What powers this 
 next: Is he a good fit for an AI Engineer role?
 pages: about-this-website, query-flow, tech-stack
 
-The assistant answers from Justin's own pages, and it is self-hosted locally on his PC.
+The assistant answers from Justin's own pages, and it runs on a locally hosted server.
 
 ### The steps
 - Common questions, like this one, get a **prepared answer** right away
@@ -46,7 +46,7 @@ also: What model does the assistant use? | Which LLM powers this chat? | What mo
 next: How does the assistant on this website work?
 pages: tech-stack, query-flow
 
-The assistant uses **Qwen 2.5 7B**, an open-weight model, self-hosted locally on Justin's PC with Ollama.
+The assistant uses **Qwen 2.5 7B**, an open-weight model, running on a locally hosted server with Ollama.
 
 ### Two models
 - **Qwen 2.5 7B** checks the topic and writes short answers when there’s no set reply

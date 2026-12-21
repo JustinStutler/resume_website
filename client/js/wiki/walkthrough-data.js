@@ -1,5 +1,5 @@
 // The animated walkthrough on How This Website Works.
-// Questions, steps and answers are from real runs of the chat on December 10, 2026
+// Questions, steps and answers are from real runs of the chat on December 21, 2026
 // (answers are trimmed to their first sentence). Update them if server/pipeline.py or
 // server/scope_guard.py changes what happens at a step.
 
@@ -18,8 +18,8 @@ export const nodes = [
       what: 'A small embedding model turns the question into a vector, which is compared with the vector of every section in the index. Keyword matching (BM25) ranks the same sections, and the two rankings are merged. The best sections, up to 8, are pulled in.', why: 'It takes a few hundredths of a second. The site used to have the AI read a map of my pages and pick which to open, which was much slower for about the same answers.' },
     { id: 'write', color: 'ink-soft', title: 'Write the answer', note: 'From those sections',
       what: 'The model uses the selected sections and a short list of key facts to write a reply. The answer appears as the model writes it.', why: 'Using the source material helps keep the answer accurate.' },
-    { id: 'reply', color: 'path-answer', title: 'Answer', note: 'With its sources',
-      what: 'The answer shows up in the chat, with the pages it came from and the time each step took.', why: 'You can open those pages and check it yourself.' },
+    { id: 'reply', color: 'path-answer', title: 'Answer', note: 'From my pages',
+      what: 'The answer shows up in the chat, with the time each step took and the total time.', why: 'You can see what the assistant did and where the time went.' },
     { id: 'offline', color: 'path-offline', title: 'Unavailable', note: 'Try again later',
       what: 'If the browser can’t reach the server, the chat displays a notice and my email address.', why: 'You can still browse the site or contact me directly.' },
     { id: 'ready', color: 'path-prepared', title: 'Preset answer', note: 'Written by me',
@@ -27,7 +27,7 @@ export const nodes = [
     { id: 'refuse', color: 'path-refused', title: 'Out of scope', note: 'Stops here',
       what: 'Off-topic questions get the same short reply every time.', why: 'A preset response keeps the assistant focused on my work and this site.' },
     { id: 'wiki', color: 'ink-soft', title: 'Vector index', note: 'My pages, in sections',
-      what: 'Every page on this site, plus a few private notes, cut into sections. Each section is turned into a vector once, when the server starts, and kept on disk, so a search only has to embed the question.', why: 'The index is built from the same pages you read, so when I fix a page, the website and the AI are both up to date.' },
+      what: 'Every page on this site, plus a few private notes, cut into sections. Each section is turned into a vector once, when the server starts, and kept on disk, so a search only has to embed the question.', why: 'The index is built from the same pages you read, so when I fix a page and restart the server, the website and the AI both have it.' },
     { id: 'unsure', color: 'path-unsure', title: 'No answer', note: 'Contact by email',
       what: 'If the sections don’t cover it, the assistant is told to say so and share my email.', why: 'Saying “I don’t know” is better than a confident wrong answer.' }
 ];
@@ -62,11 +62,11 @@ export const scenarios = [
             { at: 'scope', via: 'prepared-scope', title: 'Is this about Justin?', text: 'The question is about one of my projects, so the server searches my pages.',
               shows: { quote: 'On topic: yes' } },
             { at: 'search', via: 'scope-search', uses: ['search-wiki'], title: 'Hybrid search', text: 'The server compares keywords and meaning to select up to eight sections. These are the pages it found.',
-              shows: { pages: [{ name: 'House Prices', picked: true }, { name: 'Projects' }, { name: 'Robot localization' }, { name: 'Album art capstone' }] } },
+              shows: { pages: [{ name: 'House Prices', picked: true }, { name: 'Projects' }, { name: 'Robot localization' }] } },
             { at: 'write', via: 'search-write', title: 'Write the answer', text: 'The model uses those sections and key facts to write an answer. You see it as it’s written.',
               shows: { quote: 'Reading 8 sections' } },
-            { at: 'reply', via: 'write-reply', title: 'Answer with sources', text: 'The chat lists the source pages so you can check the answer.',
-              shows: { quote: 'Justin developed an end-to-end machine learning pipeline to predict residential home sale prices in Ames, Iowa, as part of the Kaggle House Prices competition.' } }
+            { at: 'reply', via: 'write-reply', title: 'Answer in the chat', text: 'The chat shows the answer, with how long each step took and the total time.',
+              shows: { quote: 'Justin developed a comprehensive machine learning pipeline for predicting residential home sale prices in Ames, Iowa, as part of his Kaggle House Prices competition entry.' } }
         ]
     },
     {

@@ -15,7 +15,7 @@ All of these come from this website's AI assistant.
 
 - Retrieval (RAG): The assistant searches my pages before it answers and writes only from the sections it finds
 - Hybrid search: Keyword matching (BM25) and meaning matching (embeddings from nomic-embed-text) combined into one ranking
-- Prepared answers: Common questions get an answer I wrote and checked, with no model call
+- Prepared answers: Common questions get an answer I wrote and checked, without the AI writing a new one
 - Prompt design: Separate prompts for checking that a question is on topic and for writing the answer
 - Grounded answers: Replies come from the sections it found plus a short list of key facts, and off-topic questions get a set reply
 - Streaming: The answer appears as it is written, and each step shows its time and token count
