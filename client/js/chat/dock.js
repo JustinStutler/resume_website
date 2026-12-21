@@ -69,8 +69,14 @@ export function initDock() {
     const ctx = { dom: { chatWindow, userInput, sendBtn }, state, config: Config, ui: UI, api: API };
     UI.initAppContext(ctx);
 
-    const open = () => { dock.classList.add('open'); toggle.setAttribute('aria-expanded', 'true'); };
-    const close = () => { dock.classList.remove('open'); toggle.setAttribute('aria-expanded', 'false'); };
+    const setOpen = expanded => {
+        dock.classList.toggle('open', expanded);
+        toggle.setAttribute('aria-expanded', String(expanded));
+        toggle.title = expanded ? 'Collapse chat' : 'Expand chat';
+        toggle.setAttribute('aria-label', toggle.title);
+    };
+    const open = () => setOpen(true);
+    const close = () => setOpen(false);
 
     let greeted = false;
     const ensureGreeting = () => {
